@@ -9,7 +9,7 @@
 |5|AAAI|PantheonRL-A MARL Library for Dynamic Training Interactions||||
 |6|AAAI|Successor Features Based Multi-Agent RL for Event-Based Decentralized MDPs||||
 |7|AAMAS|Benchmarking MARL onLong Horizon Sequential Multi-Objective Tasks||||
-|8|AAMAS|CADP Towards Beer Centralized Learning for Decentralized||||
+|8|AAMAS|CADP Towards Better Centralized Learning for Decentralized||||
 |9|AAMAS|Centralized Model and Exploration Policy for Multi-Agent RL||||
 |10|AAMAS|From Explicit Communication to Tacit Cooperation A Novel Paradigm for Cooperative MARL||||
 |11|AAMAS|Get It in Writing-Formal Contracts Mitigate Social Dilemmas in Multi-Agent RL||||
@@ -18,17 +18,17 @@
 |14|AAMAS|Off-the-Grid MARL Datasets and Baselines for Offline Multi-Agent Reinforcement Learning||||
 |15|AAMAS|Phantom - A RL-driven Multi-Agent Framework to Model Complex Systems||||
 |16|AAMAS|Sample and Communication Efficient Fully Decentralized MARL Policy Evaluation via a New Approach Local TD Update.||||
-|17|basic|(IPPO)Is Independent Learning All You Need in the StarCraft Multi-Agent Challenge||||
+|17|basic/??|(IPPO)Is Independent Learning All You Need in the StarCraft Multi-Agent Challenge||||
 |18|basic/NeurIPS|(MAPPO)The Surprising Effectiveness of PPO in Cooperative Multi-Agent Games||||
 |19|basic/ICML|(QTRAN)Learning to Factorize with Transformation for Cooperative Multi-Agent Reinforcement learning||||
 |20|basic/NeurIPS|1_(MADDPG)_Multi-Agent Actor-Critic for Mixed Cooperative-Competitive Environments||||
 |21|basic/AAAI|2_(COMA)_Counterfactual Multi-Agent Policy Gradients||||
 |22|basic/ICML|3_QMIX-Monotonic Value Function Factorisation for Deep Multi-Agent Reinforcement Learning||||
 |23|basic/AAMAS|4_(VDN)_Value Decomposition Networks for Cooperative Multi-Agent Reinforcement Learning||||
-|24|communication|(TarMAC)Targeted Multi-Agent Communication||||
-|25|communication|Learning Multiagent Communication with Backpropagation||||
-|26|communication|Learning to Communicate with Deep Multi-Agent Reinforcement Learning||||
-|27|communication|Learning When to Communicate in Multi-Agent Reinforcement Learning||||
+|24|basic/ICML|(TarMAC)Targeted Multi-Agent Communication||||
+|25|basic/NeurIPS|Learning Multiagent Communication with Backpropagation||||
+|26|basic/NeurIPS|Learning to Communicate with Deep Multi-Agent Reinforcement Learning||||
+|27||||||
 |28|env|Google Research Football-A Novel Reinforcement Learning Environment||||
 |29|env|OpenSpiel-A Framework for Reinforcement Learning in Games||||
 |30|env|SMACv1||||
