@@ -18,13 +18,13 @@
 |14|AAMAS|Off-the-Grid MARL Datasets and Baselines for Offline Multi-Agent Reinforcement Learning||||
 |15|AAMAS|Phantom - A RL-driven Multi-Agent Framework to Model Complex Systems||||
 |16|AAMAS|Sample and Communication Efficient Fully Decentralized MARL Policy Evaluation via a New Approach Local TD Update.||||
-|17|basic papers|(IPPO)Is Independent Learning All You Need in the StarCraft Multi-Agent Challenge||||
-|18|basic papers|(MAPPO)The Surprising Effectiveness of PPO in Cooperative Multi-Agent Games||||
-|19|basic papers|(QTRAN)Learning to Factorize with Transformation for Cooperative Multi-Agent Reinforcement learning||||
-|20|basic papers|1_(MADDPG)_Multi-Agent Actor-Critic for Mixed Cooperative-Competitive Environments||||
-|21|basic papers|2_(COMA)_Counterfactual Multi-Agent Policy Gradients||||
-|22|basic papers|3_QMIX-Monotonic Value Function Factorisation for Deep Multi-Agent Reinforcement Learning||||
-|23|basic papers|4_(VDN)_Value Decomposition Networks for Cooperative Multi-Agent Reinforcement Learning||||
+|17|basic|(IPPO)Is Independent Learning All You Need in the StarCraft Multi-Agent Challenge||||
+|18|basic/NeurIPS|(MAPPO)The Surprising Effectiveness of PPO in Cooperative Multi-Agent Games||||
+|19|basic/ICML|(QTRAN)Learning to Factorize with Transformation for Cooperative Multi-Agent Reinforcement learning||||
+|20|basic/NeurIPS|1_(MADDPG)_Multi-Agent Actor-Critic for Mixed Cooperative-Competitive Environments||||
+|21|basic/AAAI|2_(COMA)_Counterfactual Multi-Agent Policy Gradients||||
+|22|basic/ICML|3_QMIX-Monotonic Value Function Factorisation for Deep Multi-Agent Reinforcement Learning||||
+|23|basic/AAMAS|4_(VDN)_Value Decomposition Networks for Cooperative Multi-Agent Reinforcement Learning||||
 |24|communication|(TarMAC)Targeted Multi-Agent Communication||||
 |25|communication|Learning Multiagent Communication with Backpropagation||||
 |26|communication|Learning to Communicate with Deep Multi-Agent Reinforcement Learning||||
@@ -58,5 +58,13 @@
 |54|surveys|Multi-agent deep reinforcement learning a survey||||
 |55|surveys|Multi-Agent Reinforcement Learning-A Selective Overview of Theories and Algorithms||||
 |56|surveys|The_world_of_Independent_learners_is_not_Markovian||||
+|57|basic/ICML|Mean Field Multi-Agent Reinforcement Learning||||
+|58|basic/ICML|Stabilising Experience Replay for Deep Multi-Agent Reinforcement Learning||||
+|59|basic/ICML|Actor-Attention-Critic for Multi-Agent Reinforcement Learning||||
+|60|basic/ICML|Deep Decentralized Multi-task Multi-Agent Reinforcement Learning under Partial Observability||||
+|61|basic/NeurIPS|Multi-Agent Common Knowledge Reinforcement Learning||||
+|62|basic/AAMAS|Multi-Agent Reinforcement Learning in Sequential Social Dilemmas||||
+|63|basic/ICLR|Graph Convolutional Reinforcement Learning||||
+|64|basicICML|Multi-Agent Reinforcement Learning: Independent vs. Cooperative Agents||||
 
 
