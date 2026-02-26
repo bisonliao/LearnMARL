@@ -1,1 +1,62 @@
 # learn MARL
+
+|  | venu/year | title | main idea | classification | pros and cons |
+| ---- | ---- | ---- | ---- | ---- | ---- |
+|1|AAAI|Cooperative Policy Agreement-Learning Diverse Policy for Offline MARL||||
+|2|AAAI|GRSN-Gated Recurrent Spiking Neurons for POMDPs and MARL||||
+|3|AAAI|Investigating Relational State Abstraction in Collaborative MARL||||
+|4|AAAI|LNS2+RL-Combining Multi-agent Reinforcement Learning with Large Neighborhood Search in Multi-agent Path Finding||||
+|5|AAAI|PantheonRL-A MARL Library for Dynamic Training Interactions||||
+|6|AAAI|Successor Features Based Multi-Agent RL for Event-Based Decentralized MDPs||||
+|7|AAMAS|Benchmarking MARL onLong Horizon Sequential Multi-Objective Tasks||||
+|8|AAMAS|CADP Towards Beer Centralized Learning for Decentralized||||
+|9|AAMAS|Centralized Model and Exploration Policy for Multi-Agent RL||||
+|10|AAMAS|From Explicit Communication to Tacit Cooperation A Novel Paradigm for Cooperative MARL||||
+|11|AAMAS|Get It in Writing-Formal Contracts Mitigate Social Dilemmas in Multi-Agent RL||||
+|12|AAMAS|Incentive-based MARL Approach for Commons Dilemmas in Property-based Environments||||
+|13|AAMAS|JaxMARL-Multi-Agent RL Environments and Algorithms in JAX||||
+|14|AAMAS|Off-the-Grid MARL Datasets and Baselines for Offline Multi-Agent Reinforcement Learning||||
+|15|AAMAS|Phantom - A RL-driven Multi-Agent Framework to Model Complex Systems||||
+|16|AAMAS|Sample and Communication Efficient Fully Decentralized MARL Policy Evaluation via a New Approach Local TD Update.||||
+|17|basic papers|(IPPO)Is Independent Learning All You Need in the StarCraft Multi-Agent Challenge||||
+|18|basic papers|(MAPPO)The Surprising Effectiveness of PPO in Cooperative Multi-Agent Games||||
+|19|basic papers|(QTRAN)Learning to Factorize with Transformation for Cooperative Multi-Agent Reinforcement learning||||
+|20|basic papers|1_(MADDPG)_Multi-Agent Actor-Critic for Mixed Cooperative-Competitive Environments||||
+|21|basic papers|2_(COMA)_Counterfactual Multi-Agent Policy Gradients||||
+|22|basic papers|3_QMIX-Monotonic Value Function Factorisation for Deep Multi-Agent Reinforcement Learning||||
+|23|basic papers|4_(VDN)_Value Decomposition Networks for Cooperative Multi-Agent Reinforcement Learning||||
+|24|communication|(TarMAC)Targeted Multi-Agent Communication||||
+|25|communication|Learning Multiagent Communication with Backpropagation||||
+|26|communication|Learning to Communicate with Deep Multi-Agent Reinforcement Learning||||
+|27|communication|Learning When to Communicate in Multi-Agent Reinforcement Learning||||
+|28|env|Google Research Football-A Novel Reinforcement Learning Environment||||
+|29|env|OpenSpiel-A Framework for Reinforcement Learning in Games||||
+|30|env|SMACv1||||
+|31|ICLR|Dealing with Non-Stationarity in MARL via Trust-Region Decomposition||||
+|32|ICLR|Exploiting Structure in Offline Multi-Agent RL-The Benefits of Low Interaction Rank||||
+|33|ICLR|Jensen-Shannon Divergence in Safe Multi- Agent RL||||
+|34|ICLR|Sample-Efficient Multi-Agent RL-An Optimization Perspective||||
+|35|ICLR|UPDeT-Universal Multi-agent RL via Policy Decoupling with Transformers||||
+|36|ICML|ICML-2022-Policy Diagnosis via Measuring Role Diversity in Cooperative Multi-agent RL||||
+|37|ICML|ICML-2022-The Power of Exploiter Provable Multi-Agent RL in Large State Spaces||||
+|38|ICML|ICML-2023-Partially Observable Multi-agent RL with (Quasi-)Efficiency The Blessing of Information Sharing||||
+|39|ICML|ICML-2025-Incentivize without Bonus Provably Efficient Model-based Online Multi-agent RL for Markov Games||||
+|40|ICML|ICML-2025-Sable-a Performant, Efficient and Scalable Sequence Model for MARL||||
+|41|IJCAI|CADP-Towards Better Centralized Learning for Decentralized Execution in MARL||||
+|42|NeurIPS|NeurIPS-2020-Flatland Competition 2020-MAPF and MARL for Efficient||||
+|43|NeurIPS|NeurIPS-2020-model-based-multi-agent-rl-in-zero-sum-markov-games-with-near-optimal-sample-complexity-Paper||||
+|44|NeurIPS|NeurIPS-2021-pessimism-meets-invariance-provably-efficient-offline-mean-field-multi-agent-rl-Paper||||
+|45|NeurIPS|NeurIPS-2022-distributed-influence-augmented-local-simulators-for-parallel-marl-in-large-networked-systems-Paper-Conference||||
+|46|NeurIPS|NeurIPS-2022-minimax-optimal-multi-agent-rl-in-markov-games-with-a-generative-model-Paper-Conference||||
+|47|NeurIPS|NeurIPS-2022-relational-reasoning-via-set-transformers-provable-efficiency-and-applications-to-marl-Paper-Conference||||
+|48|NeurIPS|NeurIPS-2022-towards-a-standardised-performance-evaluation-protocol-for-cooperative-marl-Paper-Conference||||
+|49|NeurIPS|NeurIPS-2023-alberdice-addressing-out-of-distribution-joint-actions-in-offline-multi-agent-rl-via-alternating-stationary-distribution-correction-estimation-Paper-Conference||||
+|50|NeurIPS|NeurIPS-2023-dual-self-awareness-value-decomposition-framework-without-individual-global-max-for-cooperative-marl-Paper-Conference||||
+|51|NeurIPS|NeurIPS-2023-imp-marl-a-suite-of-environments-for-large-scale-infrastructure-management-planning-via-marl-Paper-Datasets_and_Benchmarks||||
+|52|NeurIPS|NeurIPS-2023-scalable-primal-dual-actor-critic-method-for-safe-multi-agent-rl-with-general-utilities-Paper-Conference||||
+|53|NeurIPS|NeurIPS-2024-dispelling-the-mirage-of-progress-in-offline-marl-through-standardised-baselines-and-evaluation-Paper-Datasets_and_Benchmarks_Track||||
+|54|surveys|Multi-agent deep reinforcement learning a survey||||
+|55|surveys|Multi-Agent Reinforcement Learning-A Selective Overview of Theories and Algorithms||||
+|56|surveys|The_world_of_Independent_learners_is_not_Markovian||||
+
+
