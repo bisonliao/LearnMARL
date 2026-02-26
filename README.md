@@ -28,7 +28,7 @@
 |24|basic/ICML|(TarMAC)Targeted Multi-Agent Communication||||
 |25|basic/NeurIPS|Learning Multiagent Communication with Backpropagation||||
 |26|basic/NeurIPS|Learning to Communicate with Deep Multi-Agent Reinforcement Learning||||
-|27||||||
+|27|basic/NeurIPS|(MAT)Multi-Agent Reinforcement Learning is a Sequence Modeling Problem||||
 |28|env|Google Research Football-A Novel Reinforcement Learning Environment||||
 |29|env|OpenSpiel-A Framework for Reinforcement Learning in Games||||
 |30|env|SMACv1||||
