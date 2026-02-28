@@ -21,10 +21,10 @@
 |17|basic/??|(IPPO)Is Independent Learning All You Need in the StarCraft Multi-Agent Challenge||||
 |18|basic/NeurIPS|(MAPPO)The Surprising Effectiveness of PPO in Cooperative Multi-Agent Games||||
 |19|basic/ICML|(QTRAN)Learning to Factorize with Transformation for Cooperative Multi-Agent Reinforcement learning||||
-|20|basic/NeurIPS|1_(MADDPG)_Multi-Agent Actor-Critic for Mixed Cooperative-Competitive Environments||||
-|21|basic/AAAI|2_(COMA)_Counterfactual Multi-Agent Policy Gradients||||
-|22|basic/ICML|3_QMIX-Monotonic Value Function Factorisation for Deep Multi-Agent Reinforcement Learning||||
-|23|basic/AAMAS|4_(VDN)_Value Decomposition Networks for Cooperative Multi-Agent Reinforcement Learning||||
+|20|NeurIPS(2020)|**1 (MADDPG)Multi-Agent Actor-Critic for Mixed Cooperative-Competitive Environments**|N个agent，每个agent 使用DDPG算法，他们之间不共享神经网络，也不共享Replay Buffer。actor输入局部观测，critic输入上帝视角（所有agent的观测+所有agent的动作都输入），为actor的优化提供方向。|竞争/合作/mix|竞合场景都适合；由于critic输入上帝视角，所以扩展性不好|
+|21|basic/AAAI|2 (COMA)Counterfactual Multi-Agent Policy Gradients||||
+|22|basic/ICML|3 QMIX-Monotonic Value Function Factorisation for Deep Multi-Agent Reinforcement Learning||||
+|23|basic/AAMAS|4(VDN)Value Decomposition Networks for Cooperative Multi-Agent Reinforcement Learning||||
 |24|basic/ICML|(TarMAC)Targeted Multi-Agent Communication||||
 |25|basic/NeurIPS|Learning Multiagent Communication with Backpropagation||||
 |26|basic/NeurIPS|Learning to Communicate with Deep Multi-Agent Reinforcement Learning||||
