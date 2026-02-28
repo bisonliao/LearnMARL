@@ -1,0 +1,6 @@
+# PyTorch 版本 MADDPG 依赖（与 train_torch.py 等 _torch 文件对应）
+torch>=1.9.0
+numpy>=1.14.0
+pettingzoo[mpe]>=1.24.0
+# 动作空间类型：gymnasium 或 gym 二选一即可
+gymnasium>=0.29.0
