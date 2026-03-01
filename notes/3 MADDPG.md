@@ -394,3 +394,208 @@ else:  # good
 | **simple_tag** | 通用 | 自身速度 + 自身位置 + 地标相对位置 + 其他智能体相对位置 + 其他 good 速度 | 16 | `simple_tag.py:131-146` |
 | **simple_world_comm** | Leader/Adversary | 自身速度 + 自身位置 + 实体相对位置 + 其他智能体相对位置（含森林遮挡）+ 其他 good 速度 + 是否在森林×2 + 领导通信 | 变长 | `simple_world_comm.py:224-286` |
 | **simple_world_comm** | Good | 同上但无领导通信 | 变长 | 同上 |
+
+### 10、MPE（PettingZoo）多智能体通信机制
+
+> 目标：回答“每个 agent 掌握的私有信息，如何通过通信传给其他 agent，并在后续决策中发生作用？”
+>
+
+---
+
+
+#### 1. 整体框架：通信信息如何流转并起作用
+
+##### 1.1 通信在 MPE 里“是什么”
+
+在 MPE（PettingZoo 的 `mpe` 场景）里，**通信不是独立 API / 独立通道**，而是被建模为**动作向量的一部分**。对 agent \(i\) 在时刻 \(t\) 的动作常写作：
+
+$$
+a_i^t = (u_i^t, c_i^t)
+$$
+
+
+- u: 物理动作（移动/推力等）
+- c: 通信动作（要“说”的信息向量）
+
+环境对通信做的事可以概括成两步：
+
+- **写入（Send 的落地）**：从 action 中取出 
+  $$
+  c_i^t
+  $$
+  写入agent 的状态（例如 `agent.action.c`/`agent.state.c` 一类字段，具体字段名由 MPE 实现决定）。
+
+- **暴露（Receive 的实现）**：在构造下一步观测 
+  $$
+  o_j^{t+1}
+  $$
+  时，把其他 agent 的通信信息拼进来，使 agent \(j\) 能“听到”别人刚才说了什么。
+
+> 重要：环境不会替你“理解消息语义”。通信语义完全由策略学习决定（也就是“协议”）。
+
+##### 1.2 你关心的“私有信息→传出去→发生作用”的最小闭环
+
+把一条“待学习通信”的信息流写成最小闭环（按时间顺序）：
+
+1) **私有信息出现在某些 agent 的观测里**  
+某些任务中，关键信息只在少数 agent 的观测 
+$$
+o_i^t
+$$
+中出现（你说的“各自知道但他人不知道的信息”）。
+
+2) **策略把观测映射为动作（含通信）**  
+agent 用 \(\pi_i\) 产生动作 
+$$
+a_i^t=(u_i^t,c_i^t)
+$$
+。此处的 \(c\) 就是把私有信息编码成“消息”的地方。
+
+3) **环境 step：接收通信并生成下一步观测**  
+环境执行一步后，把 
+$$
+c_i^t
+$$
+ 作为可被观测的状态量写入，并在返回的
+$$
+o_j^{t+1}
+$$
+中暴露（“别人能听到”）。
+
+4) **他人用“听到的通信”影响下一步决策**  
+agent \(j\) 在 \(t+1\) 用 
+$$
+o_j^{t+1}
+$$
+（包含 comm 特征）产生 
+$$
+a_j^{t+1}
+$$
+。因此通信通过改变别人动作，影响未来轨迹与回报。
+
+5) **通信为什么能学出来（学习信号来源）**  
+通信动作 \(c_i^t\) 通常不直接被奖励，但它会改变其他 agent 的行为，进而改变未来回报。以 MADDPG 为例，critic 可看到多 agent 的联合 \((o_1..o_n, a_1..a_n)\)，反向传播时会给 actor 梯度，从而学到“怎么说更有利于任务”的编码方式（协议）。
+
+##### 1.3 两句关键结论（对应你的疑问）
+
+- **信息怎么传**：把私有信息编码进 \(c_i^t\)（通信动作维度）→ 环境把它并入其他 agent 的下一步观测。
+- **怎么发生作用**：他人的策略输入包含 comm → 改变动作 → 改变回报 → 通过 critic/梯度把“该怎么说”学出来。
+- 因此只要环境把其他 agent 的通信信息拼进了观测，这个信息就会自然地出现在：
+
+$$
+o_j^{t+1} \rightarrow \pi_j(o_j^{t+1}) \rightarrow a_j^{t+1}
+$$
+
+
+
+#### 2. 以 simple_reference 为例的具体实现
+
+##### 2.1 场景设定与“谁知道什么”
+
+- **设定**：2 个 agent，3 个地标（红/绿/蓝）。每个 agent 的“目标地标”仅由**对方**知道，自己不知道；集体奖励希望两人都到达各自目标。
+- **私有信息**：Agent 0 知道“Agent 1 该去哪个地标”（存在 Agent 0 的 `goal_b`）；Agent 1 知道“Agent 0 该去哪个地标”（存在 Agent 1 的 `goal_b`）。需要靠通信把“你的目标是哪个”传给对方，并靠对方发来的通信知道自己该去哪个。
+
+##### 2.2 代码位置与信息流
+
+###### （1）通信维度与“可通信”的打开
+
+- **文件**：`multiagent/scenarios/simple_reference.py`
+- **位置**：`make_world()` 内（约第 24–26 行）
+- **内容**：`world.dim_c = 10`，且不设置 `agent.silent`，故两 agent 都有长度为 10 的通信动作与 `state.c`。
+
+```python
+world.dim_c = 10
+world.agents = [Agent() for i in range(2)]
+# 未设置 agent.silent，故默认 False，可通信
+```
+
+###### （2）私有信息的设定（谁该去哪个地标）
+
+- **文件**：`multiagent/scenarios/simple_reference.py`
+- **位置**：`reset_world()` 内（约第 50–54 行）
+- **含义**：`goal_a` = 对方 agent，`goal_b` = 对方的目标地标（即“我”要告诉对方、对方该去的那一个）。观测里会用 `goal_b.color` 等，让“我”的策略有输入以便编码成通信。
+
+```python
+world.agents[0].goal_a = world.agents[1]
+world.agents[0].goal_b = np.random.choice(world.landmarks)   # Agent 1 该去的
+world.agents[1].goal_a = world.agents[0]
+world.agents[1].goal_b = np.random.choice(world.landmarks)   # Agent 0 该去的
+```
+
+###### （3）观测中“收到”的通信：`comm = other.state.c`
+
+- **文件**：`multiagent/scenarios/simple_reference.py`
+- **位置**：`observation()` 内（约第 102–108 行）
+- **含义**：每个 agent 的观测里包含**其他 agent 的 `state.c`**，即本步对方对外可见的通信；策略用其解码“我该去哪个地标”并移动。同时观测里包含 `goal_color[1] = agent.goal_b.color`，即己方已知的对方目标颜色，供策略编码成自己要发出的 `c`。
+
+```python
+comm = []
+for other in world.agents:
+    if other is agent:
+        continue
+    comm.append(other.state.c)
+return np.concatenate([agent.state.p_vel] + entity_pos + [goal_color[1]] + comm)
+```
+
+###### （4）动作空间中的通信分量
+
+- **文件**：`multiagent/environment.py`
+- **位置**：`MultiAgentEnv.__init__()` 内（约第 54–70 行）
+- **含义**：若 `not agent.silent`，则为该 agent 增加长度为 `world.dim_c` 的通信动作空间（离散或连续），并与物理动作一起组成联合动作空间（如 `MultiDiscrete`）。策略输出的动作里对应一段即“通信分量”。
+
+###### （5）策略输出 → `action.c` 的写入
+
+- **文件**：`multiagent/environment.py`
+- **位置**：`_set_action()` 内（约第 217–224 行）
+- **含义**：解析出通信分量后，写入 `agent.action.c`（离散时为 one-hot，连续时为向量）。本步随后会由 `world.step()` 同步到 `state.c`。
+
+```python
+if not agent.silent:
+    if self.discrete_action_input:
+        agent.action.c = np.zeros(self.world.dim_c)
+        agent.action.c[action[0]] = 1.0
+    else:
+        agent.action.c = action[0]
+```
+
+###### （6）`action.c` → `state.c`：对外可见的通信内容
+
+- **文件**：`multiagent/core.py`
+- **位置**：`World.update_agent_state()`（约第 195–204 行）
+- **含义**：在 `world.step()` 末尾对每个 agent 调用；若非 `silent`，则 `state.c = action.c + 噪声`（若有 `c_noise`）。之后本步或下一步的 `observation()` 里，其他 agent 读到的就是 `state.c`。
+
+```python
+def update_agent_state(self, agent):
+    if agent.silent:
+        agent.state.c = np.zeros(self.dim_c)
+    else:
+        noise = ...  # 可选
+        agent.state.c = agent.action.c + noise
+```
+
+###### （7）单步调用顺序（保证本步发出的通信本步被看到）
+
+- **文件**：`multiagent/environment.py`
+- **位置**：`step()`（约第 108–114 行）
+- **顺序**：先对所有 agent `_set_action(action_n[i], ...)`（写满 `action.c`），再 `self.world.step()`（物理更新 + `update_agent_state` 写满 `state.c`），再对每个 agent `_get_obs(agent)`（观测里用 `other.state.c`）。因此本步发出的通信会在本步返回的 `obs_n` 中作为对方的 `comm` 出现。
+
+##### 2.3 simple_reference 中的信息流小结
+
+| 角色 | 私有信息（己知、他不知） | 通过通信发出 | 通过观测接收 | 行为 |
+|------|---------------------------|--------------|--------------|------|
+| Agent 0 | Agent 1 的目标地标（`goal_b`） | 将“目标”编码进 `action.c` → `state.c` | 从观测中的 `comm` 得到 Agent 1 的 `state.c` | 解码后移动到自己该去的地标 |
+| Agent 1 | Agent 0 的目标地标（`goal_b`） | 将“目标”编码进 `action.c` → `state.c` | 从观测中的 `comm` 得到 Agent 0 的 `state.c` | 解码后移动到自己该去的地标 |
+
+- **编码**：观测里有 `goal_b.color`（对方目标颜色），策略学习把其编码成 `dim_c` 维向量发出。
+- **解码**：观测里有对方的 `state.c`，策略学习根据其与地标位置/颜色输出移动方向，使己方靠近正确地标。
+- **奖励**：集体奖励 = 对方离对方目标越近，己方奖励越高，从而鼓励正确指路与正确移动，通信语义由学习涌现。
+
+---
+
+#### 3. 可保存的要点摘要
+
+1. **信道**：`dim_c` 维向量；内容由策略输出，环境只做“写入 `action.c` → 同步到 `state.c` → 在观测中暴露给其他 agent”。
+2. **发出**：策略输出通信分量 → `_set_action` 写 `action.c` → `World.update_agent_state` 写 `state.c`。
+3. **接收**：场景在 `observation()` 里把 `other.state.c` 拼进 `comm`，策略从观测中读取并解码。
+4. **无协议**：环境不定义“第几维表示什么”；谁该知道什么、怎么编码解码，完全由场景设计（谁进观测、谁进奖励）与策略学习决定。
+5. **simple_reference**：两人互相知道对方目标、自己目标未知；观测里既有己方已知的对方目标信息（用于编码），也有对方发来的 `state.c`（用于解码移动），通信机制通过上述数据流在代码中实现。
