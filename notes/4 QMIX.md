@@ -50,3 +50,4 @@ VDN方法里，每个agent有自己的局部观测和行为，对应一个动作
 
 特别注意：科学上网的全局代理会影响wsl/linux下的python进程连SC2进程，所以需要移除代理。
 
+另外，让AI根据epymarl的实现为我整合了[单文件实现的qmix代码](code/qmix.py)

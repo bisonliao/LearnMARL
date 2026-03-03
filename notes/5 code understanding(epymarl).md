@@ -155,7 +155,37 @@ argv[5] = "env_args.map_name=3s5z"
 | `src/components/action_selectors.py` | 动作选择：如 `epsilon_greedy`，用于探索/评估 |
 | `src/components/episode_buffer.py` | 经验回放：`ReplayBuffer`、`EpisodeBatch`，按 episode 存、按 batch 采样 |
 
----
+```shell
+你: python src/main.py --config=qmix --env-config=sc2 with env_args.map_name="2s3z"
+        │
+        ▼
+┌─────────────────────────────────────────────────────────────────┐
+│  if __name__ == "__main__":   （只跑一次）                        │
+│    params = sys.argv 的拷贝                                      │
+│    读 default.yaml → 用 _get_config 读 env/alg yaml → 合并 config_dict  │
+│    ex.add_config(config_dict)   # 把“基础配置”交给 Sacred         │
+│    设置 FileStorageObserver、结果路径                             │
+│    ex.run_commandline(params)   # 把控制权交给 Sacred             │
+└─────────────────────────────────────────────────────────────────┘
+        │
+        ▼
+┌─────────────────────────────────────────────────────────────────┐
+│  Sacred 内部：                                                   │
+│    解析 params 里的 "with env_args.map_name=2s3z" 等              │
+│    把覆盖项合并进 config → 得到最终 _config                         │
+│    选“默认命令” → 就是 @ex.main 标记的函数                          │
+│    调用 my_main(_run, _config, _log)                             │
+└─────────────────────────────────────────────────────────────────┘
+        │
+        ▼
+┌─────────────────────────────────────────────────────────────────┐
+│  my_main(_run, _config, _log):   （Sacred 调用的入口）            │
+│    用 _config 设随机种子、把 seed 写进 env_args                    │
+│    run(_run, config, _log)   # 你真正的训练/评估逻辑               │
+└─────────────────────────────────────────────────────────────────┘
+```
+
+
 
 ## 2. 关键配置文件
 
@@ -477,7 +507,7 @@ SMAC 的观测里对**视野内每个单位**都带 **unit_type**（以及 healt
 
 ---
 
-## 8. 代码调用链（便于对照）
+## 8. 代码调用链
 
 - **环境创建**：`main.py` 合并配置 → `run.py` 的 `run_sequential` → `EpisodeRunner.__init__` 里 `register_smac()` 后 `env = env_REGISTRY["sc2"](**env_args, ...)` → `SMACWrapper(StarCraft2Env(map_name="2s3z", ...))`。
 - **每步数据**：`EpisodeRunner.run()` 内：
@@ -486,4 +516,12 @@ SMAC 的观测里对**视野内每个单位**都带 **unit_type**（以及 healt
   - `reward, terminated, info` = `env.step(actions)`。
 - **维度**：`n_agents`、`n_actions`、`state_shape`、`obs_shape`、`episode_limit` 均来自 `runner.get_env_info()`，即 SMAC 的 `get_env_info()`。
 
+## 9. 训练收敛情况
 
+执行
+
+```shell
+python src/main.py --config=qmix --env-config=sc2 with env_args.map_name="2s3z"
+```
+
+![image-20260303135032730](img/image-20260303135032730.png)
