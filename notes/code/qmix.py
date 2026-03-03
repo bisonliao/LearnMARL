@@ -124,7 +124,7 @@ class Config:
     # 观测开关：控制 env 返回的 obs/state 里包含哪些特征
     obs_all_health: bool = True  # obs 中是否包含视野内所有单位血量
     obs_own_health: bool = True  # obs 中是否包含己方单位血量
-    obs_last_action: bool = False  # obs 中是否包含己方上一拍动作（env 侧）
+    obs_last_action: bool = False  # 若 True，SMAC 会在 get_obs() 返回的 obs 里包含上一拍动作（obs_shape 会更大）；与下面 obs_last_action_input 二选一，避免重复
     obs_pathing_grid: bool = False  # 是否包含路径可行走格子信息
     obs_terrain_height: bool = False  # 是否包含地形高度
     obs_timestep_number: bool = False  # 是否包含当前步数
@@ -166,9 +166,9 @@ class Config:
     # --- 网络结构 ---
     # agent（每个单位共用一个网络）
     hidden_dim: int = 64  # 隐层维度
-    use_rnn: bool = False  # 是否用 GRU；False 时用线性层代替，与 qmix.yaml 一致
+    use_rnn: bool = False  # 论文用 GRU（DRQN）；False 时用线性层（项目 qmix.yaml 默认 False，可改为 True 对齐论文）
     obs_agent_id: bool = True  # 是否在 agent 输入里加 agent 的 one-hot id
-    obs_last_action_input: bool = False  # 是否在 agent 输入里加上一拍动作的 one-hot（与 env 的 obs_last_action 不同）
+    obs_last_action_input: bool = False  # 论文 Q_a(τ_a, u_a)：在 MAC 输入里显式拼上一拍动作 one-hot。若上面 obs_last_action=True（env 已在 obs 里含上一拍），则此处应 False 避免重复
     # mixer（QMIX 超网络）
     mixing_embed_dim: int = 32  # 混合层隐层维度
     hypernet_layers: int = 2  # 超网络层数（1 或 2）
@@ -595,10 +595,11 @@ class EpisodeRunner:
 
         episode_win = 0.0
         last_info: Dict[str, int] = {}
+        last_act: Optional[np.ndarray] = None  # (n_agents,) 上一拍动作索引，供 obs_last_action_input
 
         while not terminated and t < self.episode_limit:
-            # select action
-            q = mac.forward(obs_t, avail_t, t=t, test_mode=test_mode, device=device)  # (A, U)
+            last_actions_onehot = np.eye(self.n_actions, dtype=np.float32)[last_act] if last_act is not None else None  # (A, U)
+            q = mac.forward(obs_t, avail_t, t=t, test_mode=test_mode, device=device, last_actions_onehot=last_actions_onehot)  # (A, U)
             if test_mode:
                 eps = self.cfg.evaluation_epsilon
             else:
@@ -616,6 +617,7 @@ class EpisodeRunner:
             terminated_arr[t, 0] = 1.0 if terminated else 0.0
             filled[t, 0] = 1.0
             actions[t] = act
+            last_act = act
 
             if isinstance(info, dict) and info.get("battle_won", False):
                 episode_win = 1.0
@@ -711,8 +713,12 @@ class BasicMAC:
         self.hidden: Optional[th.Tensor] = None
 
     def init_hidden(self, device: th.device):
-        # batch_size_run 固定为 1，所以 batch*n_agents = n_agents
+        # batch_size_run 固定为 1，所以 batch*n_agents = n_agents（采样时用）
         self.hidden = self.agent.init_hidden(self.n_agents, device=device)
+
+    def init_hidden_batch(self, batch_size: int, device: th.device) -> None:
+        """训练时对整批 episode 重置 hidden，与项目原实现一致：一次 (B*A, H)。"""
+        self.hidden = self.agent.init_hidden(batch_size * self.n_agents, device=device)
 
     def _build_inputs(
         self,
@@ -728,18 +734,44 @@ class BasicMAC:
             xs.append(th.eye(self.n_agents, device=device))
         return th.cat(xs, dim=1)  # (A, input_dim)
 
+    def _build_inputs_batch(
+        self,
+        obs: th.Tensor,  # (B, A, O) on device
+        last_actions_onehot: Optional[th.Tensor],  # (B, A, U) or None
+        device: th.device,
+    ) -> th.Tensor:
+        """整批构建输入；obs_agent_id 时每条 episode 一份 eye；obs_last_action_input 时用 last_actions_onehot。"""
+        B, A, _ = obs.shape
+        xs = [obs.reshape(B * A, -1)]
+        if self.cfg.obs_last_action_input:
+            if last_actions_onehot is not None:
+                xs.append(last_actions_onehot.reshape(B * A, -1))
+            else:
+                xs.append(th.zeros(B * A, self.n_actions, device=device))
+        if self.cfg.obs_agent_id:
+            eye = th.eye(self.n_agents, device=device).unsqueeze(0).expand(B, -1, -1)
+            xs.append(eye.reshape(B * A, -1))
+        return th.cat(xs, dim=1)  # (B*A, input_dim)
+
     @th.no_grad()
-    def forward(self, obs: np.ndarray, avail: np.ndarray, t: int, test_mode: bool, device: th.device) -> th.Tensor:
+    def forward(
+        self,
+        obs: np.ndarray,
+        avail: np.ndarray,
+        t: int,
+        test_mode: bool,
+        device: th.device,
+        last_actions_onehot: Optional[np.ndarray] = None,  # (A, U)，上一拍动作 one-hot，t>=1 时由 runner 传入
+    ) -> th.Tensor:
         """
         返回每个 agent 的 q_values: (A, U)
         """
         assert self.hidden is not None
         obs_t = th.from_numpy(obs).float().to(device)
         if self.cfg.obs_last_action_input:
-            if t == 0:
-                last_a = th.zeros(self.n_agents, self.n_actions, device=device)
+            if last_actions_onehot is not None:
+                last_a = th.from_numpy(last_actions_onehot).float().to(device)
             else:
-                # 简化：在 runner 里没缓存 last action one-hot，这里用 0（你若需要可扩展）
                 last_a = th.zeros(self.n_agents, self.n_actions, device=device)
         else:
             last_a = None
@@ -754,23 +786,51 @@ class BasicMAC:
         q[avail_t == 0] = -1e10
         return q
 
-    def forward_torch(self, obs_t: th.Tensor, avail_t: th.Tensor, t: int, device: th.device) -> th.Tensor:
+    def forward_torch(
+        self,
+        obs_t: th.Tensor,
+        avail_t: th.Tensor,
+        t: int,
+        device: th.device,
+        last_actions_onehot: Optional[th.Tensor] = None,  # (A, U)
+    ) -> th.Tensor:
         """
         obs_t: (A, O) on device
         avail_t: (A, U) on device (0/1)
         """
         assert self.hidden is not None
         if self.cfg.obs_last_action_input:
-            if t == 0:
-                last_a = th.zeros(self.n_agents, self.n_actions, device=device)
-            else:
-                last_a = th.zeros(self.n_agents, self.n_actions, device=device)
+            last_a = last_actions_onehot if last_actions_onehot is not None else th.zeros(self.n_agents, self.n_actions, device=device)
         else:
             last_a = None
 
         x = self._build_inputs(obs_t, last_a, device=device)
         q, h2 = self.agent(x, self.hidden)
         self.hidden = h2
+        q = q.clone()
+        q[avail_t == 0] = -1e10
+        return q
+
+    def forward_torch_batch(
+        self,
+        obs_t: th.Tensor,  # (B, A, O)
+        avail_t: th.Tensor,  # (B, A, U)
+        t: int,
+        device: th.device,
+        last_actions: Optional[th.Tensor] = None,  # (B, A) long，上一拍动作索引，t>=1 时由 learner 传入
+    ) -> th.Tensor:
+        """
+        整批单步前向（与项目原实现一致：每步一次 forward 处理 B 条 episode），返回 (B, A, U)。
+        """
+        assert self.hidden is not None
+        B = obs_t.shape[0]
+        last_onehot = None
+        if self.cfg.obs_last_action_input and last_actions is not None:
+            last_onehot = F.one_hot(last_actions.clamp(0, self.n_actions - 1), self.n_actions).float()
+        x = self._build_inputs_batch(obs_t, last_onehot, device=device)
+        q, h2 = self.agent(x, self.hidden)
+        self.hidden = h2
+        q = q.view(B, self.n_agents, self.n_actions)
         q = q.clone()
         q[avail_t == 0] = -1e10
         return q
@@ -851,33 +911,27 @@ class QMixLearner:
             self.rew_ms.update(rewards)
             rewards = (rewards - self.rew_ms.mean) / th.sqrt(self.rew_ms.var)
 
-        # --- compute Q for chosen actions (live mac) ---
-        # We do a simple unrolled forward over time with shared agent net.
-        # For simplicity, hidden state is not carried across different episodes in batch (reset per episode).
-        mac_q = []
+        # --- compute Q for chosen actions (live mac)：按时间步整批前向（与项目原实现一致，避免 B*T 次小 forward）---
         self.mac.agent.train()
-        for b in range(B):
-            self.mac.init_hidden(device=device)
-            q_b = []
-            for t in range(T + 1):
-                q = self.mac.forward_torch(obs[b, t], avail[b, t], t=t, device=device)  # (A, U)
-                q_b.append(q)
-            mac_q.append(th.stack(q_b, dim=0))
-        mac_q = th.stack(mac_q, dim=0)  # (B, T+1, A, U)
+        self.mac.init_hidden_batch(B, device=device)
+        mac_q = []
+        for t in range(T + 1):
+            last_actions = actions[:, t - 1] if t >= 1 else None  # (B, A) 上一拍动作索引
+            q = self.mac.forward_torch_batch(obs[:, t], avail[:, t], t=t, device=device, last_actions=last_actions)  # (B, A, U)
+            mac_q.append(q)
+        mac_q = th.stack(mac_q, dim=1)  # (B, T+1, A, U)
 
         chosen_q = th.gather(mac_q[:, :-1], dim=3, index=actions.unsqueeze(-1)).squeeze(-1)  # (B, T, A)
 
-        # --- target max Q (target mac) ---
-        target_q = []
+        # --- target max Q (target mac)：同样按时间步整批前向 ---
         self.target_mac.agent.eval()
-        for b in range(B):
-            self.target_mac.init_hidden(device=device)
-            q_b = []
-            for t in range(T + 1):
-                q = self.target_mac.forward_torch(obs[b, t], avail[b, t], t=t, device=device)  # (A, U)
-                q_b.append(q)
-            target_q.append(th.stack(q_b, dim=0))
-        target_q = th.stack(target_q, dim=0)  # (B, T+1, A, U)
+        self.target_mac.init_hidden_batch(B, device=device)
+        target_q = []
+        for t in range(T + 1):
+            last_actions = actions[:, t - 1] if t >= 1 else None
+            q = self.target_mac.forward_torch_batch(obs[:, t], avail[:, t], t=t, device=device, last_actions=last_actions)  # (B, A, U)
+            target_q.append(q)
+        target_q = th.stack(target_q, dim=1)  # (B, T+1, A, U)
 
         target_q = target_q[:, 1:]  # (B, T, A, U) aligned to next step
         avail_next = avail[:, 1:]  # (B, T, A, U)
@@ -1167,9 +1221,9 @@ def train(cfg: Config, args: argparse.Namespace) -> None:
         # periodic log（与项目原 runner 一致：上报过去间隔内的胜率、伤亡均值；train/ 为最近一局与 learner 指标）
         if runner.t_env - last_log >= cfg.log_interval:
             n = max(1, log_n_episodes)
-            tb.add_scalar("stats/battle_won_mean", log_wins_sum / n, runner.t_env)
-            tb.add_scalar("stats/dead_allies_mean", log_dead_allies_sum / n, runner.t_env)
-            tb.add_scalar("stats/dead_enemies_mean", log_dead_enemies_sum / n, runner.t_env)
+            tb.add_scalar("train/battle_won_mean", log_wins_sum / n, runner.t_env)
+            tb.add_scalar("train/dead_allies_mean", log_dead_allies_sum / n, runner.t_env)
+            tb.add_scalar("train/dead_enemies_mean", log_dead_enemies_sum / n, runner.t_env)
             log_n_episodes = 0
             log_wins_sum = 0
             log_dead_allies_sum = 0

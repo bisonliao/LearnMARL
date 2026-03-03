@@ -51,3 +51,19 @@ VDN方法里，每个agent有自己的局部观测和行为，对应一个动作
 特别注意：科学上网的全局代理会影响wsl/linux下的python进程连SC2进程，所以需要移除代理。
 
 另外，让AI根据epymarl的实现为我整合了[单文件实现的qmix代码](code/qmix.py)
+
+训练/测试效果：
+
+![image-20260303181827055](img/image-20260303181827055.png)
+
+评测：
+
+```shell
+~/epymarl$ python one_file_done/qmix.py --evaluate --checkpoint_path results/one_file_qmix/qmix_2s3z_seed42_20260303-160755/checkpoints/t_env_1250682.pt --test_nepisode 20 --render
+
+pygame 2.6.1 (SDL 2.28.4, Python 3.10.18)
+Hello from the pygame community. https://www.pygame.org/contribute.html
+[eval ckpt t_env=1250682] test/return_mean=20.008 test/return_std=0.019 test/battle_won_mean=1.000 test/dead_allies_mean=0.950 test/dead_enemies_mean=5.000
+ 
+```
+
