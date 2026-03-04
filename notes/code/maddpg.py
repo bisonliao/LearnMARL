@@ -802,8 +802,14 @@ class MADDPGLearner:
         mask = 1.0 - terminated  # (B, T, A, 1)
 
         if self.cfg.standardise_rewards and self.rew_ms is not None:
-            self.rew_ms.update(rewards)
-            rewards = (rewards - self.rew_ms.mean) / th.sqrt(self.rew_ms.var)
+            # 只用有效步的 reward 更新 running mean/std，避免 padding 的 0 污染统计
+            valid_reward_mask = (mask[:, :, 0, 0] > 0.5).reshape(-1)  # (B*T,) 与 rewards (B,T,1) 对齐
+            rewards_flat = rewards.reshape(-1, 1)
+            if valid_reward_mask.any():
+                self.rew_ms.update(rewards_flat[valid_reward_mask])
+            var_safe = self.rew_ms.var.clamp(min=1e-2)  # 方差下界，避免 sqrt(var) 过小导致标准化后爆炸
+            rewards = (rewards - self.rew_ms.mean) / th.sqrt(var_safe)
+            rewards = th.clamp(rewards, -10.0, 10.0)  # 限制标准化奖励范围，防止单批极大值推高 target
 
         # common_reward=True：env 只给一份团队奖励 (B,T,1)，expand 成 (B,T,A,1) 以便与 critic 的 (B,T,A,1) 对齐；数值相同，仍是团队奖励
         rewards = rewards.expand(-1, -1, self.n_agents).unsqueeze(-1)  # (B, T, A, 1)
@@ -828,10 +834,20 @@ class MADDPGLearner:
 
         # TD target: r + gamma * (1-done) * Q_target(s',a')；reshape 成 (-1,1) 与 q_taken 对齐
         targets = rewards.reshape(-1, 1) + self.cfg.gamma * (1.0 - terminated.reshape(-1, 1)) * target_vals.reshape(-1, 1).detach()
+        # 限制 target 范围，防止 Q/target 互相推高导致爆炸（reward_win=200 时 episode return 量级约数百～数千）
+        max_target = float(max(5000.0, self.cfg.reward_win * 50))
+        targets = th.clamp(targets, -max_target, max_target)
 
         td_error = q_taken.view(-1, 1) - targets.detach()  # 当前 critic 的 Q 与 target 的差；targets.detach() 不反传
-        masked_td_error = td_error * mask.reshape(-1, 1)  # padding 与已终止步 mask 掉，不参与 loss
-        critic_loss = (masked_td_error ** 2).mean()  # MSE，只对 mask=1 的位置有效（mean 前已被 0 掉无效位）
+        mask_flat = mask.reshape(-1, 1)
+        masked_td_error = td_error * mask_flat  # padding 与已终止步置 0，只保留有效步的误差（用于日志 td_error_abs 与后续 loss）
+        mask_sum = mask_flat.sum().clamp(min=1.0)  # 只对有效步求平均，避免 padding 稀释梯度（原项目截断到 max_t_filled 且未用 filled mask，此处显式按有效步平均）
+        # 基于 masked_td_error 裁剪：无效位已是 0，只对有效步的误差做 clamp，语义与「只对有效步算 loss」一致
+        max_td_for_loss = 100.0
+        td_for_loss = th.clamp(masked_td_error, -max_td_for_loss, max_td_for_loss)
+        # Huber(td_for_loss)：|error|>max_td 的样本因 clamp 梯度为 0，不参与更新，避免把 Q 往极端推
+        huber_delta = 10.0
+        critic_loss = (F.smooth_l1_loss(td_for_loss, th.zeros_like(td_for_loss), beta=huber_delta, reduction="none") * mask_flat).sum() / mask_sum
 
         self.critic_optim.zero_grad(set_to_none=True)
         critic_loss.backward()
@@ -866,8 +882,9 @@ class MADDPGLearner:
         pis[pis == -1e10] = 0.0  # 不可用动作被 mask 成 -1e10，这里置 0 避免参与 reg 时数值爆炸
 
         q_pi = self.critic(critic_inputs[:, :-1], new_actions).reshape(-1, 1)  # 用「当前 policy 采样的 joint」得到的 Q，用于 policy gradient
-        mask_flat = mask.reshape(-1, 1)
-        pg_loss = -(q_pi * mask_flat).mean() + self.cfg.reg * (pis.reshape(-1, 1) ** 2).mean()  # 最大化 Q + L2 正则 on logits
+        # 两项都只对有效步平均：Q 项用 mask_flat；正则项用 mask (B,T,A,1) 与 pis (B,T,A,U) 对齐，分母为有效 (b,t,a,u) 个数以保持与原先 .mean() 量级一致
+        reg_denom = (mask_sum * self.n_actions).clamp(min=1.0)
+        pg_loss = -(q_pi * mask_flat).sum() / mask_sum + self.cfg.reg * (pis ** 2 * mask).sum() / reg_denom
 
         self.agent_optim.zero_grad(set_to_none=True)
         pg_loss.backward()  # 梯度只通过 new_actions 里未 detach 的那一维反传到对应 agent 的 π
@@ -888,9 +905,9 @@ class MADDPGLearner:
             "critic_loss": float(critic_loss.item()),
             "critic_grad_norm": float(critic_grad_norm.item() if isinstance(critic_grad_norm, th.Tensor) else critic_grad_norm),
             "agent_grad_norm": float(agent_grad_norm.item() if isinstance(agent_grad_norm, th.Tensor) else agent_grad_norm),
-            "td_error_abs": float(masked_td_error.abs().sum().item() / (mask_flat.sum().clamp(min=1.0).item())),
-            "q_taken_mean": float(q_taken.sum().item() / (mask_flat.sum().clamp(min=1.0).item())),
-            "target_mean": float(targets.sum().item() / (mask_flat.sum().clamp(min=1.0).item())),
+            "td_error_abs": float(masked_td_error.abs().sum().item() / mask_sum.item()),
+            "q_taken_mean": float((q_taken.view(-1, 1) * mask_flat).sum().item() / mask_sum.item()),
+            "target_mean": float((targets * mask_flat).sum().item() / mask_sum.item()),
             "pg_loss": float(pg_loss.item()),
         }
 
