@@ -2,6 +2,9 @@
 """
 MADDPG (single-file, no Sacred) for SMAC/SC2.
 
+如果使用rnn,就需要按episode采样+episode补齐+episode计算前向传播和构建计算图，搞了一天也不能很好的收敛。
+后来去掉了rnn，只需要按时间步采样，也没有了按episode补齐和BPTT的复杂性，能够收敛。
+
 ================================================================================
 关键函数/类的调用关系（自上而下为「谁调谁」）
 ================================================================================
@@ -150,7 +153,8 @@ class RunningMeanStd:
         m_a = self.var * self.count
         m_b = batch_var * batch_count
         m2 = m_a + m_b + delta.square() * self.count * batch_count / tot
-        new_var = (m2 / tot).clamp(min=1e-8)
+        # 对齐 src/components/standarize_stream.py：不对 var 做额外 clamp
+        new_var = (m2 / tot)
         self.mean = new_mean
         self.var = new_var
         self.count = float(tot)
@@ -215,18 +219,13 @@ class Config:
     # --- Network (对齐 src/config/algs/maddpg.yaml) ---
     obs_agent_id: bool = True  # actor/critic 输入是否拼 agent_id
     obs_last_action_input: bool = False  # 是否在 actor 输入拼上一拍动作（maddpg.yaml: obs_last_action False）
-    # 若为 False，critic 只使用全局 state（+ agent_id 等），不拼个体 obs，因此要求 env 返回的 state 信息足够全面。
-    # SC2/SMAC 的 get_state()（smac/env/starcraft2/starcraft2.py）返回一维向量，由 get_state_dict() 展平得到：
-    #   - 己方 n_agents 个单位：每单位 [health(归一化), energy/cooldown, rel_x, rel_y(相对地图中心), 可选 shield, 可选 unit_type one-hot]
-    #   - 敌方 n_enemies 个单位：每单位 [health(归一化), rel_x, rel_y, 可选 shield, 可选 unit_type one-hot]
-    #   - 若 state_last_action/state_timestep_number 开启，还会拼上 last_action、timestep。维度由 env_info["state_shape"] 给出（与地图相关）。
     obs_individual_obs: bool = False  # critic 输入是否拼个体 obs（maddpg.yaml: False）
-    use_rnn: bool = True  # actor 是否用 GRU（maddpg.yaml: True）
+    use_rnn: bool = False  # actor 是否用 GRU；False 时为纯 MLP，无 DRQN，与按 transition 采样搭配
     hidden_dim: int = 128  # actor/critic 隐层维度（maddpg.yaml）
 
-    # --- Replay / batch (对齐 maddpg.yaml) ---
-    buffer_size_episodes: int = 50_000  # replay buffer 容量（按 episode 计，maddpg.yaml），还是因为use rnn导致需要bptt，所以是按episode计
-    batch_size: int = 32  # 每次训练采样 episode 数（maddpg.yaml）
+    # --- Replay / batch：按时间步（transition）采样，无 padding ---
+    buffer_size: int = 500_000  # replay 容量（transition 条数），标准 DDPG 按条采样
+    batch_size: int = 32  # 每次训练采样的 transition 数
 
     # --- Target update (对齐 maddpg.yaml) ---
     target_update_interval_or_tau: float = 200  # >1 时表示“每多少 episode 硬更新”，<=1 表示 soft tau（maddpg_learner.py）
@@ -439,93 +438,60 @@ class MADDPGCritic(nn.Module):
 
 
 @dataclass
-class Episode:
-    """
-    存一条 episode（长度 T，T <= episode_limit），并保留到 T+1 的最后一个 state/obs。
-
-    为了对齐项目的 EpisodeBatch 行为，这里把 reward/terminated 也存成 (T+1, ...)：
-    - 前 T 个时间步是有效 transition 的 reward/terminated
-    - 最后一个时间步 (t=T) 为 dummy 0（便于 learner 使用 [:, :-1] 与 [:, 1:] 对齐）
-    """
-
-    obs: np.ndarray  # (T+1, A, O)
-    state: np.ndarray  # (T+1, S)
-    avail: np.ndarray  # (T+1, A, U) 0/1
-    actions: np.ndarray  # (T+1, A) 最后一拍 action 为 dummy（或最后一次选的 action）
-    reward: np.ndarray  # (T+1, 1) 公共回报；最后一拍为 0
-    terminated: np.ndarray  # (T+1, 1) 前 T 表示终止 transition；最后一拍为 0
-    filled: np.ndarray  # (T+1, 1) 有效位置为 1，padding 为 0（用于 pad）
-    win: float  # 该 episode 是否胜利（0/1）
-    dead_allies: int = 0  # 我方伤亡（info["dead_allies"]）
-    dead_enemies: int = 0  # 敌方伤亡（info["dead_enemies"]）
+class Transition:
+    """单步 transition (s, a, r, s', done)，用于按时间步采样的 replay，无 padding。"""
+    obs: np.ndarray          # (A, O)
+    state: np.ndarray       # (S,)
+    avail: np.ndarray       # (A, U)
+    actions: np.ndarray     # (A,) int
+    reward: float
+    next_obs: np.ndarray    # (A, O)
+    next_state: np.ndarray # (S,)
+    next_avail: np.ndarray  # (A, U)
+    terminated: float       # 0 or 1
 
 
-class EpisodeReplayBuffer:
-    """
-    按 episode 存储的 replay buffer（与项目 ReplayBuffer 概念一致，但实现更直接）。
+class TransitionReplayBuffer:
+    """按 transition 存储与采样，标准 DDPG 用法，无时间维、无 padding。"""
 
-    - 存：Episode（变长）
-    - 采样：按 batch_size 随机采样 N 条 episode，并 pad 到 batch 内最大长度
-    """
-
-    def __init__(self, capacity_episodes: int):
-        self.capacity = int(capacity_episodes)
-        self.episodes: List[Episode] = []
+    def __init__(self, capacity: int):
+        self.capacity = int(capacity)
+        self._storage: List[Transition] = []
+        self._idx = 0
 
     def __len__(self) -> int:
-        return len(self.episodes)
+        return len(self._storage)
 
-    def insert(self, ep: Episode) -> None:
-        if len(self.episodes) >= self.capacity:
-            # FIFO：对齐常见 replay 行为（项目 buffer_index 环形写入，这里用 pop(0) 更直观）
-            self.episodes.pop(0)
-        self.episodes.append(ep)
+    def insert(self, trans: Transition) -> None:
+        if len(self._storage) < self.capacity:
+            self._storage.append(trans)
+        else:
+            self._storage[self._idx] = trans
+        self._idx = (self._idx + 1) % self.capacity
 
     def can_sample(self, batch_size: int) -> bool:
-        return len(self.episodes) >= int(batch_size)
+        return len(self._storage) >= int(batch_size)
 
     def sample(self, batch_size: int, n_actions: int, device: th.device) -> Dict[str, th.Tensor]:
-        """
-        返回 pad 后的 batch 张量（CPU 上构建，再 move 到 device）。
-
-        返回键对齐 learner 需要：
-        - obs: (B, T+1, A, O)
-        - state: (B, T+1, S)
-        - avail_actions: (B, T+1, A, U)
-        - actions: (B, T+1, A) long
-        - actions_onehot: (B, T+1, A, U)
-        - reward: (B, T+1, 1)
-        - terminated: (B, T+1, 1)
-        - filled: (B, T+1, 1)
-        """
-        idx = np.random.choice(len(self.episodes), size=int(batch_size), replace=False)
-        eps = [self.episodes[i] for i in idx]
-        max_len = max(ep.obs.shape[0] for ep in eps)  # = max(T+1)
-        B = len(eps)
-        A = eps[0].obs.shape[1]
-        O = eps[0].obs.shape[2]
-        S = eps[0].state.shape[1]
+        """随机采样 batch_size 条 transition，返回 (B, ...)，无时间维。"""
+        n = len(self._storage)
+        idx = np.random.choice(n, size=int(batch_size), replace=(n < batch_size))
+        trans_list = [self._storage[i] for i in idx]
+        B = len(trans_list)
+        A = trans_list[0].obs.shape[0]
+        O = trans_list[0].obs.shape[1]
+        S = trans_list[0].state.shape[0]
         U = int(n_actions)
 
-        def pad_arr(arr: np.ndarray, target_len: int, pad_value=0):
-            t = arr.shape[0]
-            if t == target_len:
-                return arr
-            pad_shape = (target_len - t,) + arr.shape[1:]
-            pad = np.full(pad_shape, pad_value, dtype=arr.dtype)
-            return np.concatenate([arr, pad], axis=0)
-
-        obs = np.stack([pad_arr(ep.obs, max_len, 0.0) for ep in eps], axis=0)
-        state = np.stack([pad_arr(ep.state, max_len, 0.0) for ep in eps], axis=0)
-        avail = np.stack([pad_arr(ep.avail, max_len, 0) for ep in eps], axis=0)
-        actions = np.stack([pad_arr(ep.actions, max_len, 0) for ep in eps], axis=0)
-        reward = np.stack([pad_arr(ep.reward, max_len, 0.0) for ep in eps], axis=0)
-        terminated = np.stack([pad_arr(ep.terminated, max_len, 1.0) for ep in eps], axis=0)
-        filled = np.stack([pad_arr(ep.filled, max_len, 0.0) for ep in eps], axis=0)
-
-        # 对 padding 位置：把 terminated=1，确保 learner 的 mask=1-terminated 可以忽略 padding（避免项目实现里的潜在 pad 问题）
-        # 这不改变“训练方式”的核心逻辑，但能保证 pad 不参与 loss。
-        terminated = np.maximum(terminated, 1.0 - filled)
+        obs = np.stack([t.obs for t in trans_list], axis=0)
+        state = np.stack([t.state for t in trans_list], axis=0)
+        avail = np.stack([t.avail for t in trans_list], axis=0)
+        actions = np.stack([t.actions for t in trans_list], axis=0)
+        reward = np.array([t.reward for t in trans_list], dtype=np.float32).reshape(B, 1)
+        next_obs = np.stack([t.next_obs for t in trans_list], axis=0)
+        next_state = np.stack([t.next_state for t in trans_list], axis=0)
+        next_avail = np.stack([t.next_avail for t in trans_list], axis=0)
+        terminated = np.array([t.terminated for t in trans_list], dtype=np.float32).reshape(B, 1)
 
         actions_t = th.from_numpy(actions).long()
         actions_onehot = F.one_hot(actions_t.clamp(0, U - 1), U).float()
@@ -537,10 +503,13 @@ class EpisodeReplayBuffer:
             "actions": to_device(actions_t, device),
             "actions_onehot": to_device(actions_onehot, device),
             "reward": to_device(th.from_numpy(reward).float(), device),
+            "next_obs": to_device(th.from_numpy(next_obs).float(), device),
+            "next_state": to_device(th.from_numpy(next_state).float(), device),
+            "next_avail_actions": to_device(th.from_numpy(next_avail).long(), device),
             "terminated": to_device(th.from_numpy(terminated).float(), device),
-            "filled": to_device(th.from_numpy(filled).float(), device),
         }
         return batch
+
 
 
 # -----------------------------
@@ -664,6 +633,37 @@ class MADDPGMAC:
         logits = self.forward(batch, t=t)  # (B, A, U)
         return onehot_from_logits(logits)
 
+    def forward_transition(self, batch: Dict[str, th.Tensor], next_state: bool = False) -> th.Tensor:
+        """
+        单步前向（无 RNN hidden）：用于 transition batch，shape 均为 (B, A, ...)。
+        next_state=True 时用 next_obs/next_avail_actions，last_action 用本 transition 的 actions_onehot（导致 s' 的动作）。
+        """
+        if next_state:
+            obs_t = batch["next_obs"]
+            avail_t = batch["next_avail_actions"]
+            last_a = batch["actions_onehot"] if self.cfg.obs_last_action_input else None
+        else:
+            obs_t = batch["obs"]
+            avail_t = batch["avail_actions"]
+            last_a = batch["actions_onehot"] if self.cfg.obs_last_action_input else None
+        B, A, _ = obs_t.shape
+        device = obs_t.device
+        if last_a is None and self.cfg.obs_last_action_input:
+            last_a = th.zeros(B, A, self.n_actions, device=device)
+        x = self._build_inputs(obs_t, last_a, device=device)
+        h0 = self.agent.init_hidden(device=device)
+        h0 = h0.expand(B * A, -1)
+        logits, _ = self.agent(x, h0)
+        logits = logits.view(B, A, -1)
+        logits = logits.clone()
+        logits[avail_t == 0] = -1e10
+        return logits
+
+    def target_actions_transition(self, batch: Dict[str, th.Tensor], next_state: bool = True) -> th.Tensor:
+        """target policy 在 transition batch 上：对 s' 选 one-hot action（用于 TD target）。"""
+        logits = self.forward_transition(batch, next_state=next_state)
+        return onehot_from_logits(logits)
+
     def load_state(self, other: "MADDPGMAC") -> None:
         """复制参数（hard update 用）。"""
         self.agent.load_state_dict(other.agent.state_dict())
@@ -769,6 +769,23 @@ class MADDPGLearner:
 
         return th.cat(xs, dim=-1)
 
+    def _build_critic_inputs_transition(self, batch: Dict[str, th.Tensor], next_state: bool = False) -> th.Tensor:
+        """Transition batch：无时间维，返回 (B, A, in_dim)。"""
+        state = batch["next_state"] if next_state else batch["state"]
+        obs = batch["next_obs"] if next_state else batch["obs"]
+        actions_onehot = batch["actions_onehot"]
+        B = state.shape[0]
+        device = state.device
+        state_exp = state.unsqueeze(1).expand(-1, self.n_agents, -1)  # (B, A, S)
+        xs = [state_exp]
+        if self.cfg.obs_individual_obs:
+            xs.append(obs)
+        if self.cfg.obs_last_action_input:
+            xs.append(actions_onehot)
+        if self.cfg.obs_agent_id:
+            xs.append(th.eye(self.n_agents, device=device).unsqueeze(0).expand(B, -1, -1))
+        return th.cat(xs, dim=-1)
+
     def _update_targets_hard(self) -> None:
         """hard update：对齐原实现。"""
         self.target_mac.load_state(self.mac)
@@ -781,117 +798,64 @@ class MADDPGLearner:
         for tp, p in zip(self.target_critic.parameters(), self.critic.parameters()):
             tp.data.copy_(tp.data * (1.0 - tau) + p.data * tau)
 
-    def train_batch(self, batch: Dict[str, th.Tensor], t_env: int, tb=None) -> Dict[str, float]:
+ 
+    def train_batch_transition(self, batch: Dict[str, th.Tensor], t_env: int, tb=None) -> Dict[str, float]:
         """
-        用一个 episode batch 做一次 learner 更新（critic + actor）。
+        按 transition 的 batch 更新（无时间维、无 padding，标准 DDPG）。
+        batch 含 obs, state, actions_onehot, reward, next_obs, next_state, terminated, avail_actions, next_avail_actions，均为 (B, ...)。
 
-        batch 需要包含（pad 后）：
-        - reward: (B, T+1, 1)
-        - terminated: (B, T+1, 1)
-        - actions_onehot: (B, T+1, A, U)
-        - avail_actions: (B, T+1, A, U)
-        - obs/state 等
+        为何 (B, A, dim) 不挤成 (B*A, dim) 也能工作：Critic 是 MLP，PyTorch 的 Linear 只对最后一维做矩阵乘，
+        前几维 (B, A) 都当作 batch 维，故 (B, A, in_dim) -> Linear -> (B, A, 1) 与 (B*A, in_dim) -> Linear -> (B*A, 1) 再 reshape 等价。
+        Actor 侧在 _build_inputs/forward_transition 里已把 obs 展成 (B*A, input_dim)，所以仍是按「条」前向。
         """
         device = self.device
         B = batch["obs"].shape[0]
-        TT = batch["obs"].shape[1]  # = T+1
-
-        rewards = batch["reward"][:, :-1]  # (B, T, 1)
-        terminated = batch["terminated"][:, :-1].float()  # (B, T, 1)
-        terminated = terminated.unsqueeze(2).expand(-1, -1, self.n_agents, -1)  # (B, T, A, 1)
-        mask = 1.0 - terminated  # (B, T, A, 1)
+        rewards = batch["reward"]  # (B, 1)
+        terminated = batch["terminated"].float().unsqueeze(2).expand(-1, -1, self.n_agents).unsqueeze(-1)  # (B, A, 1)
 
         if self.cfg.standardise_rewards and self.rew_ms is not None:
-            # 只用有效步的 reward 更新 running mean/std，避免 padding 的 0 污染统计
-            valid_reward_mask = (mask[:, :, 0, 0] > 0.5).reshape(-1)  # (B*T,) 与 rewards (B,T,1) 对齐
-            rewards_flat = rewards.reshape(-1, 1)
-            if valid_reward_mask.any():
-                self.rew_ms.update(rewards_flat[valid_reward_mask])
-            var_safe = self.rew_ms.var.clamp(min=1e-2)  # 方差下界，避免 sqrt(var) 过小导致标准化后爆炸
-            rewards = (rewards - self.rew_ms.mean) / th.sqrt(var_safe)
-            rewards = th.clamp(rewards, -10.0, 10.0)  # 限制标准化奖励范围，防止单批极大值推高 target
+            self.rew_ms.update(rewards)
+            rewards = (rewards - self.rew_ms.mean) / th.sqrt(self.rew_ms.var)
+        rewards = rewards.expand(-1, self.n_agents).unsqueeze(-1)  # (B, A, 1)
 
-        # common_reward=True：env 只给一份团队奖励 (B,T,1)，expand 成 (B,T,A,1) 以便与 critic 的 (B,T,A,1) 对齐；数值相同，仍是团队奖励
-        rewards = rewards.expand(-1, -1, self.n_agents).unsqueeze(-1)  # (B, T, A, 1)
+        critic_inputs_cur = self._build_critic_inputs_transition(batch, next_state=False)   # (B, A, in_dim)
+        critic_inputs_next = self._build_critic_inputs_transition(batch, next_state=True)
+        actions_onehot = batch["actions_onehot"]
+        joint_actions = actions_onehot.view(B, 1, self.n_agents * self.n_actions).expand(-1, self.n_agents, -1)  # (B, A, A*U)
+        q_taken = self.critic(critic_inputs_cur, joint_actions.detach())  # (B, A, 1)
 
-        # ---- train critic（整条 episode 的 transition 一起算 TD，等价 BPTT 按时间展开）----
-        critic_inputs = self._build_critic_inputs(batch)  # (B, T+1, A, in_dim) 含 state/agent_id 等，供 critic 吃
-        actions_onehot = batch["actions_onehot"]  # (B, T+1, A, U) 真实执行的动作为 one-hot
-        # 把 joint action 变成 (B, T+1, 1, A*U) 再 expand 成 (B, T+1, A, A*U)：每个 agent 的 critic 输入都带「全员的 joint action」
-        joint_actions = actions_onehot.view(B, TT, 1, self.n_agents * self.n_actions).expand(-1, -1, self.n_agents, -1)
-        q_taken = self.critic(critic_inputs[:, :-1], joint_actions[:, :-1].detach())  # 用 t=0..T-1 的 (s,a) 估 Q；.detach() 不把 critic 梯度反传到 actor
-        q_taken = q_taken.view(B, -1, 1)  # (B, T*A, 1) 压平方便后面和 targets 逐元素算 TD
+        target_actions = self.target_mac.target_actions_transition(batch, next_state=True)  # (B, A, U)
+        target_joint = target_actions.view(B, 1, self.n_agents * self.n_actions).expand(-1, self.n_agents, -1)
+        target_vals = self.target_critic(critic_inputs_next, target_joint.detach())  # (B, A, 1)
 
-        # 用 target 网络算「下一时刻」的 Q 作为 bootstrap（对应 TD 的 r + gamma * Q(s',a')）
-        self.target_mac.init_hidden(B, device=device)  # 每条 episode 的 RNN 从零开始
-        target_actions = []
-        for t in range(1, TT):  # t=1..T：下一拍由 target policy 选出的 action（one-hot）
-            target_actions.append(self.target_mac.target_actions(batch, t))  # (B, A, U)
-        target_actions = th.stack(target_actions, dim=1)  # (B, T, A, U)
-        target_joint = target_actions.view(B, -1, 1, self.n_agents * self.n_actions).expand(-1, -1, self.n_agents, -1)  # (B, T, A, A*U)
-        target_vals = self.target_critic(critic_inputs[:, 1:], target_joint.detach())  # 用 t=1..T 的 (s', a') 得 Q_target；inputs[:,1:] 即下一状态
-        target_vals = target_vals.view(B, -1, 1)  # (B, T*A, 1)
-
-        # TD target: r + gamma * (1-done) * Q_target(s',a')；reshape 成 (-1,1) 与 q_taken 对齐
-        targets = rewards.reshape(-1, 1) + self.cfg.gamma * (1.0 - terminated.reshape(-1, 1)) * target_vals.reshape(-1, 1).detach()
-        # 限制 target 范围，防止 Q/target 互相推高导致爆炸（reward_win=200 时 episode return 量级约数百～数千）
-        max_target = float(max(5000.0, self.cfg.reward_win * 50))
-        targets = th.clamp(targets, -max_target, max_target)
-
-        td_error = q_taken.view(-1, 1) - targets.detach()  # 当前 critic 的 Q 与 target 的差；targets.detach() 不反传
-        mask_flat = mask.reshape(-1, 1)
-        masked_td_error = td_error * mask_flat  # padding 与已终止步置 0，只保留有效步的误差（用于日志 td_error_abs 与后续 loss）
-        mask_sum = mask_flat.sum().clamp(min=1.0)  # 只对有效步求平均，避免 padding 稀释梯度（原项目截断到 max_t_filled 且未用 filled mask，此处显式按有效步平均）
-        # 基于 masked_td_error 裁剪：无效位已是 0，只对有效步的误差做 clamp，语义与「只对有效步算 loss」一致
-        max_td_for_loss = 100.0
-        td_for_loss = th.clamp(masked_td_error, -max_td_for_loss, max_td_for_loss)
-        # Huber(td_for_loss)：|error|>max_td 的样本因 clamp 梯度为 0，不参与更新，避免把 Q 往极端推
-        huber_delta = 10.0
-        critic_loss = (F.smooth_l1_loss(td_for_loss, th.zeros_like(td_for_loss), beta=huber_delta, reduction="none") * mask_flat).sum() / mask_sum
+        targets = rewards + self.cfg.gamma * (1.0 - terminated) * target_vals.detach()
+        td_error = q_taken - targets.detach()
+        critic_loss = (td_error ** 2).mean()
 
         self.critic_optim.zero_grad(set_to_none=True)
         critic_loss.backward()
         critic_grad_norm = th.nn.utils.clip_grad_norm_(self.critic_params, self.cfg.grad_norm_clip)
         self.critic_optim.step()
 
-        # ---- train actor（整条 episode 按 t 前向，用 gumbel_softmax 得到可导的离散动作，再通过 Q 反传）----
-        self.mac.init_hidden(B, device=device)  # 每条 episode 的 actor RNN 从零开始
-        pis = []
-        sampled_actions = []
-        for t in range(TT - 1):  # t=0..T-1，共 T 个 transition
-            pi = self.mac.forward(batch, t=t).view(B, 1, self.n_agents, -1)  # (B, 1, A, U) 当前 policy 的 logits
-            sampled_actions.append(gumbel_softmax(pi, hard=True))  # 可导的 one-hot 采样，用于喂给 critic 算 Q
-            pis.append(pi)
-        sampled_actions = th.cat(sampled_actions, dim=1)  # (B, T, A, U)
-        # 拼成 joint：(B, T, 1, A*U) 再 expand 成 (B, T, A, A*U)，每个 agent 一份「全员 joint」
-        sampled_joint = sampled_actions.view(B, -1, 1, self.n_agents * self.n_actions).expand(-1, -1, self.n_agents, -1)
-
-        # 对 agent i 的 policy gradient：只让 i 的动作有梯度，其它 agent 的动作 detach，这样 grad 只更新 π_i
+        pi = self.mac.forward_transition(batch, next_state=False)  # (B, A, U)
+        sampled_actions = gumbel_softmax(pi, hard=True)
+        sampled_joint = sampled_actions.view(B, 1, self.n_agents * self.n_actions).expand(-1, self.n_agents, -1)
         new_actions = []
         for i in range(self.n_agents):
-            temp_action = th.split(sampled_joint[:, :, i, :], self.n_actions, dim=2)  # (B,T,A*U) 按 dim=2 拆成 A 个 (B,T,U)
-            actions_i = []
-            for j in range(self.n_agents):
-                actions_i.append(temp_action[j] if i == j else temp_action[j].detach())  # 仅 i=j 保留梯度
-            actions_i = th.cat(actions_i, dim=-1)  # (B, T, A*U) 拼回 joint，供 critic
-            new_actions.append(actions_i.unsqueeze(2))  # (B, T, 1, A*U) 为 cat 成 (B,T,A,A*U) 做准备
-        new_actions = th.cat(new_actions, dim=2)  # (B, T, A, A*U) 每个 agent 一份 new_actions，i 位有梯度
-
-        pis = th.cat(pis, dim=1)  # (B, T, A, U) 所有时间步的 logits，用于正则项
-        pis = pis.clone()
-        pis[pis == -1e10] = 0.0  # 不可用动作被 mask 成 -1e10，这里置 0 避免参与 reg 时数值爆炸
-
-        q_pi = self.critic(critic_inputs[:, :-1], new_actions).reshape(-1, 1)  # 用「当前 policy 采样的 joint」得到的 Q，用于 policy gradient
-        # 两项都只对有效步平均：Q 项用 mask_flat；正则项用 mask (B,T,A,1) 与 pis (B,T,A,U) 对齐，分母为有效 (b,t,a,u) 个数以保持与原先 .mean() 量级一致
-        reg_denom = (mask_sum * self.n_actions).clamp(min=1.0)
-        pg_loss = -(q_pi * mask_flat).sum() / mask_sum + self.cfg.reg * (pis ** 2 * mask).sum() / reg_denom
+            temp = th.split(sampled_joint[:, i, :], self.n_actions, dim=1)
+            actions_i = [temp[j] if i == j else temp[j].detach() for j in range(self.n_agents)]
+            new_actions.append(th.cat(actions_i, dim=-1).unsqueeze(1))
+        new_actions = th.cat(new_actions, dim=1)  # (B, A, A*U)
+        q_pi = self.critic(critic_inputs_cur, new_actions)
+        pis = pi.clone()
+        pis[pis == -1e10] = 0.0
+        pg_loss = -q_pi.mean() + self.cfg.reg * (pis ** 2).mean()
 
         self.agent_optim.zero_grad(set_to_none=True)
-        pg_loss.backward()  # 梯度只通过 new_actions 里未 detach 的那一维反传到对应 agent 的 π
+        pg_loss.backward()
         agent_grad_norm = th.nn.utils.clip_grad_norm_(self.agent_params, self.cfg.grad_norm_clip)
         self.agent_optim.step()
 
-        # ---- target update ----
         self.episode_num += 1
         tau_or_interval = float(self.cfg.target_update_interval_or_tau)
         if tau_or_interval > 1.0:
@@ -901,20 +865,19 @@ class MADDPGLearner:
         else:
             self._update_targets_soft(tau_or_interval)
 
+        n_elems = B * self.n_agents
         stats = {
             "critic_loss": float(critic_loss.item()),
             "critic_grad_norm": float(critic_grad_norm.item() if isinstance(critic_grad_norm, th.Tensor) else critic_grad_norm),
             "agent_grad_norm": float(agent_grad_norm.item() if isinstance(agent_grad_norm, th.Tensor) else agent_grad_norm),
-            "td_error_abs": float(masked_td_error.abs().sum().item() / mask_sum.item()),
-            "q_taken_mean": float((q_taken.view(-1, 1) * mask_flat).sum().item() / mask_sum.item()),
-            "target_mean": float((targets * mask_flat).sum().item() / mask_sum.item()),
+            "td_error_abs": float(td_error.abs().sum().item() / n_elems),
+            "q_taken_mean": float(q_taken.sum().item() / n_elems),
+            "target_mean": float(targets.sum().item() / n_elems),
             "pg_loss": float(pg_loss.item()),
         }
-
         if tb is not None:
             for k, v in stats.items():
                 tb.add_scalar(f"train/{k}", v, t_env)
-
         return stats
 
     def state_dict(self) -> Dict:
@@ -977,8 +940,19 @@ class EpisodeRunner:
     def close(self) -> None:
         self.env.close()
 
-    def run_episode(self, mac: MADDPGMAC, device: th.device, test_mode: bool, render: bool = False) -> Episode:
-        """采样一个 episode，并返回 Episode（供 buffer 存储/统计/训练）。"""
+    def run_episode(
+        self,
+        mac: MADDPGMAC,
+        device: th.device,
+        test_mode: bool,
+        render: bool = False,
+        buffer: Optional[TransitionReplayBuffer] = None,
+    ):
+        """
+        采样一个 episode。
+        - 若 buffer 不为 None 且非 test_mode：每步将 (s,a,r,s',done) 推入 buffer（按 transition 采样用）。
+        - 返回 Episode（用于兼容统计/日志）或仅返回统计 dict（当用 transition buffer 时仍返回 Episode 便于统一打日志）。
+        """
         self.env.reset()
         terminated = False
         t = 0
@@ -993,20 +967,19 @@ class EpisodeRunner:
 
         mac.init_hidden(batch_size=1, device=device)
 
-        obs_t = np.array(self.env.get_obs(), dtype=np.float32)
-        state_t = np.array(self.env.get_state(), dtype=np.float32)
-        avail_t = np.array(self.env.get_avail_actions(), dtype=np.int64)
-        obs[t] = obs_t
-        state[t] = state_t
-        avail[t] = avail_t
-        filled[t, 0] = 1.0
+        obs_prev = np.array(self.env.get_obs(), dtype=np.float32)
+        state_prev = np.array(self.env.get_state(), dtype=np.float32)
+        avail_prev = np.array(self.env.get_avail_actions(), dtype=np.int64)
+        obs[0] = obs_prev
+        state[0] = state_prev
+        avail[0] = avail_prev
+        filled[0, 0] = 1.0
 
         episode_win = 0.0
         last_info: Dict[str, int] = {}
 
         while not terminated and t < self.episode_limit:
-            # select action (对齐项目：gumbel_softmax hard)
-            act = mac.select_actions(obs_t, avail_t, device=device, test_mode=test_mode)
+            act = mac.select_actions(obs_prev, avail_prev, device=device, test_mode=test_mode)
             actions[t] = act
 
             r, terminated, info = self.env.step(act.tolist())
@@ -1016,7 +989,9 @@ class EpisodeRunner:
                 self.env.render()
 
             reward[t, 0] = float(r)
-            terminated_arr[t, 0] = 1.0 if terminated else 0.0
+            episode_limit_reached = bool(isinstance(info, dict) and info.get("episode_limit", False))
+            term_val = 1.0 if (terminated and (not episode_limit_reached)) else 0.0
+            terminated_arr[t, 0] = term_val
             filled[t, 0] = 1.0
             if isinstance(info, dict) and info.get("battle_won", False):
                 episode_win = 1.0
@@ -1030,14 +1005,31 @@ class EpisodeRunner:
             avail[t] = avail_t
             filled[t, 0] = 1.0
 
-        # 对齐项目 EpisodeRunner：最后一个 state 也存入，并在该 state 上再选一次 action 存入（dummy，不 step）
-        # 这样 actions 的长度就是 T+1，便于 learner 使用 actions_onehot 的 [:, :-1] / [:, 1:] 对齐。
-        act_last = mac.select_actions(obs_t, avail_t, device=device, test_mode=test_mode)
+            if buffer is not None and not test_mode:
+                buffer.insert(
+                    Transition(
+                        obs=obs_prev.copy(),
+                        state=state_prev.copy(),
+                        avail=avail_prev.copy(),
+                        actions=act,
+                        reward=float(r),
+                        next_obs=obs_t.copy(),
+                        next_state=state_t.copy(),
+                        next_avail=avail_t.copy(),
+                        terminated=term_val,
+                    )
+                )
+            obs_prev, state_prev, avail_prev = obs_t, state_t, avail_t
+
+        act_last = mac.select_actions(obs_prev, avail_prev, device=device, test_mode=test_mode)
         actions[t] = act_last
 
         T = t
         dead_allies = int(last_info.get("dead_allies", 0)) if last_info else 0
         dead_enemies = int(last_info.get("dead_enemies", 0)) if last_info else 0
+
+        if not test_mode:
+            self.t_env += T
 
         ep = Episode(
             obs=obs[: T + 1],
@@ -1051,9 +1043,6 @@ class EpisodeRunner:
             dead_allies=dead_allies,
             dead_enemies=dead_enemies,
         )
-
-        if not test_mode:
-            self.t_env += T
         return ep
 
 
@@ -1155,7 +1144,7 @@ def train(cfg: Config, args: argparse.Namespace) -> None:
     learner.to(device)
 
     runner = EpisodeRunner(env, cfg, n_agents, n_actions, obs_dim, state_dim, episode_limit)
-    buffer = EpisodeReplayBuffer(capacity_episodes=cfg.buffer_size_episodes)
+    buffer = TransitionReplayBuffer(capacity=cfg.buffer_size)
 
     t_env = 0
     if args.checkpoint_path:
@@ -1180,8 +1169,7 @@ def train(cfg: Config, args: argparse.Namespace) -> None:
     latest_train_stats: Optional[Dict[str, float]] = None
 
     while runner.t_env < cfg.t_max:
-        ep = runner.run_episode(mac, device=device, test_mode=False, render=False)
-        buffer.insert(ep)
+        ep = runner.run_episode(mac, device=device, test_mode=False, render=False, buffer=buffer)
 
         log_n_episodes += 1
         log_returns_sum += float(ep.reward[:-1].sum())
@@ -1189,12 +1177,11 @@ def train(cfg: Config, args: argparse.Namespace) -> None:
         log_dead_allies_sum += int(ep.dead_allies)
         log_dead_enemies_sum += int(ep.dead_enemies)
 
-        # train step
+        # 按 transition 采样训练，无 padding、无 mask
         if buffer.can_sample(cfg.batch_size):
             batch = buffer.sample(cfg.batch_size, n_actions=n_actions, device=device)
-            # 仅在 log_interval 时让 learner 写 TB（对齐项目 learner_log_interval 思想：减少 IO）
             tb_for_step = tb if (runner.t_env - last_log >= cfg.log_interval) else None
-            latest_train_stats = learner.train_batch(batch, t_env=runner.t_env, tb=tb_for_step)
+            latest_train_stats = learner.train_batch_transition(batch, t_env=runner.t_env, tb=tb_for_step)
 
         # periodic test
         if (runner.t_env - last_test) / float(cfg.test_interval) >= 1.0:
