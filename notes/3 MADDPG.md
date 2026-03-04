@@ -65,9 +65,10 @@
 
 ### 7、代码开放
 
-在[这里](https://github.com/openai/multiagent-particle-envs)有MADDPG的代码和论文中提到的几款游戏环境
+1. 在[这里](https://github.com/openai/multiagent-particle-envs)有MADDPG的论文中提到的几款游戏环境
 
-在[这里](https://github.com/openai/maddpg)有MADDPG的代码实现
+2. 在[这里](https://github.com/openai/maddpg)有MADDPG的代码实现。 本文的后续内容就是基于此进行代码理解
+3. [epymarl](https://github.com/uoe-agents/epymarl)是一个维护不错的项目，里面有各种环境/各种MARL算法的实现，AI根据项目里的实现为我整理了一个单文件搞定MADDPG+SC2的[易读好维护版本](code/maddpg.py)
 
 
 ### 8、MPE 动作空间与 MADDPG 策略网络输出层设计
