@@ -225,7 +225,7 @@ class Config:
 
     # --- Replay / batch：按时间步（transition）采样，无 padding ---
     buffer_size: int = 500_000  # replay 容量（transition 条数），标准 DDPG 按条采样
-    batch_size: int = 32  # 每次训练采样的 transition 数
+    batch_size: int = 128  # 每次训练采样的 transition 数
 
     # --- Target update (对齐 maddpg.yaml) ---
     target_update_interval_or_tau: float = 200  # >1 时表示“每多少 episode 硬更新”，<=1 表示 soft tau（maddpg_learner.py）
@@ -449,6 +449,27 @@ class Transition:
     next_state: np.ndarray # (S,)
     next_avail: np.ndarray  # (A, U)
     terminated: float       # 0 or 1
+
+@dataclass
+class Episode:
+    """
+    存一条 episode（长度 T，T <= episode_limit），并保留到 T+1 的最后一个 state/obs。
+
+    为了对齐项目的 EpisodeBatch 行为，这里把 reward/terminated 也存成 (T+1, ...)：
+    - 前 T 个时间步是有效 transition 的 reward/terminated
+    - 最后一个时间步 (t=T) 为 dummy 0（便于 learner 使用 [:, :-1] 与 [:, 1:] 对齐）
+    """
+
+    obs: np.ndarray  # (T+1, A, O)
+    state: np.ndarray  # (T+1, S)
+    avail: np.ndarray  # (T+1, A, U) 0/1
+    actions: np.ndarray  # (T+1, A) 最后一拍 action 为 dummy（或最后一次选的 action）
+    reward: np.ndarray  # (T+1, 1) 公共回报；最后一拍为 0
+    terminated: np.ndarray  # (T+1, 1) 前 T 表示终止 transition；最后一拍为 0
+    filled: np.ndarray  # (T+1, 1) 有效位置为 1，padding 为 0（用于 pad）
+    win: float  # 该 episode 是否胜利（0/1）
+    dead_allies: int = 0  # 我方伤亡（info["dead_allies"]）
+    dead_enemies: int = 0  # 敌方伤亡（info["dead_enemies"]）
 
 
 class TransitionReplayBuffer:
