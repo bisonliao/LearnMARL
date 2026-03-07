@@ -26,7 +26,7 @@
 |20|NeurIPS(2020)|**1 (MADDPG)Multi-Agent Actor-Critic for Mixed Cooperative-Competitive Environments**|N个agent，每个agent 使用DDPG算法，他们之间不共享神经网络，也不共享Replay Buffer。actor输入局部观测，critic输入上帝视角（所有agent的观测+所有agent的动作都输入），为actor的优化提供方向。|竞争/合作/mix|竞合场景都适合；由于critic输入上帝视角，所以扩展性不好|
 |21|basic/AAAI|2 (COMA)Counterfactual Multi-Agent Policy Gradients||||
 |22|basic/ICML|3 QMIX-Monotonic Value Function Factorisation for Deep Multi-Agent Reinforcement Learning|合作且只需要全局奖励的场景下，通过一个可学习的mixer网络把N个agent的q值做线性加和得到全局的Q值，基于这个全局的Q值来推导损失函数和反向传播，从而学习N个Q网络和mixer网络。mixer网络负责学习贡献分配。|合作|扩展性好，mixer网络对每个agent只需要输入一个标量Q值；仅限于合作场景|
-|23|basic/AAMAS|4(VDN)Value Decomposition Networks for Cooperative Multi-Agent Reinforcement Learning||||
+|23|basic/AAMAS|4(VDN)Value Decomposition Networks for Cooperative Multi-Agent Reinforcement Learning|类似QMix，区别只是直接用系数1把N个agent的q值做线性加和得到全局的Q值，并强调用DRQN|合作|同上|
 |24|basic/ICML|(TarMAC)Targeted Multi-Agent Communication||||
 |25|basic/NeurIPS|Learning Multiagent Communication with Backpropagation||||
 |26|basic/NeurIPS|Learning to Communicate with Deep Multi-Agent Reinforcement Learning||||
@@ -69,19 +69,33 @@
 |63|basic/ICLR|Graph Convolutional Reinforcement Learning||||
 |64|basicICML|Multi-Agent Reinforcement Learning: Independent vs. Cooperative Agents||||
 
-## 环境/代码
+## 环境
 
-| name          | url                                                          | type   | memo                                                         |
-| ------------- | ------------------------------------------------------------ | ------ | ------------------------------------------------------------ |
-| MPE           | https://github.com/openai/multiagent-particle-envs/tree/master | 仅环境 | 不错。A simple multi-agent particle world with a continuous observation and discrete action space |
-| epymarl       | https://github.com/uoe-agents/epymarl                        |        | 不错，包括很多经典算法和经典环境。但是代码的实现因为Sacred等原因不太直观 |
-| pymarl        | https://github.com/oxwhirl/pymarl                            |        | 年久失修了，用epymarl更好                                    |
-| cleanmarl     | https://github.com/AmineAndam04/cleanmarl                    |        | 待验证。号称一个文件实现一个算法，直观好懂。看维护时间还比较新 |
-| marlbenchmark | https://github.com/marlbenchmark                             |        | 待验证。分off-policy和on-policy两个仓库，主要是前者。年代有些救援 |
-| marl-book     | https://github.com/marl-book/codebase                        |        | 待验证，一本书的随书代码，维护时间还比较新。用到foraging和RWARE两个环境，实现了几个经典常见的MARL算法 |
-| lb-foraging   | https://github.com/uoe-agents/lb-foraging                    | 仅环境 | a mixed cooperative-competitive game where Agents navigate a grid world and collect food by cooperating with other agents if needed. |
-| RWARE         | https://github.com/uoe-agents/robotic-warehouse              | 仅环境 | The multi-robot warehouse (RWARE) environment simulates a warehouse with robots moving and delivering requested goods. |
-| MARLlib       | https://github.com/Replicable-MARL/MARLlib                   |        | 待验证，很庞大很厉害的样子，集成了非常多的环境               |
-| pymarl2       | https://github.com/hijkzzz/pymarl2                           |        | 待验证，fine tuned pymarl，大多数场景胜率100%。包括的算法很全 |
-| SMACv2        | https://github.com/oxwhirl/smac                              | 仅环境 |                                                              |
+| name        | url                                                          | type   | memo                                                         |
+| ----------- | ------------------------------------------------------------ | ------ | ------------------------------------------------------------ |
+| MPE         | https://github.com/openai/multiagent-particle-envs/tree/master | 仅环境 | 不错。A simple multi-agent particle world with a continuous observation and discrete action space |
+| lb-foraging | https://github.com/uoe-agents/lb-foraging                    | 仅环境 | a mixed cooperative-competitive game where Agents navigate a grid world and collect food by cooperating with other agents if needed. |
+| RWARE       | https://github.com/uoe-agents/robotic-warehouse              | 仅环境 | The multi-robot warehouse (RWARE) environment simulates a warehouse with robots moving and delivering requested goods. |
+| SMACv2      | https://github.com/oxwhirl/smac                              | 仅环境 | For cooperative MARL based on  StarCraft II, a Real-Time Strategy game. 默认设定是 Team vs Bot，所以归类为 **Cooperative** |
+| GR Football | https://github.com/google-research/football                  | 仅环境 |                                                              |
+
+## 标准库
+
+| name          | url                                        | type | memo                                                         |
+| ------------- | ------------------------------------------ | ---- | ------------------------------------------------------------ |
+| epymarl       | https://github.com/uoe-agents/epymarl      |      | 不错，包括很多经典算法和经典环境。但是代码的实现因为Sacred等原因不太直观 |
+| pymarl        | https://github.com/oxwhirl/pymarl          |      | 年久失修了，用epymarl更好                                    |
+| cleanmarl     | https://github.com/AmineAndam04/cleanmarl  |      | 待验证。号称一个文件实现一个算法，直观好懂。看维护时间还比较新 |
+| marlbenchmark | https://github.com/marlbenchmark           |      | 待验证。分off-policy和on-policy两个仓库，主要是前者。年代有些救援 |
+| marl-book     | https://github.com/marl-book/codebase      |      | 待验证，一本书的随书代码，维护时间还比较新。用到foraging和RWARE两个环境，实现了几个经典常见的MARL算法 |
+| MARLlib       | https://github.com/Replicable-MARL/MARLlib |      | 待验证，很庞大很厉害的样子，集成了非常多的环境。a MARL Extension for RLlib |
+| pymarl2       | https://github.com/hijkzzz/pymarl2         |      | 待验证，fine tuned pymarl，大多数场景胜率100%。包括的算法很全 |
+
+## 优秀同行
+
+https://github.com/TimeBreaker/ 整理了很多MARL相关的资料！！
+
+
+
+
 
