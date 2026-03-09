@@ -58,9 +58,11 @@
 
 没有找到官方开放的代码，网上有开放代码：
 
-```
+```shell
+https://github.com/uoe-agents/epymarl
 https://github.com/jianzhnie/deep-marl-toolkit
 https://github.com/matteokarldonati/Counterfactual-Multi-Agent-Policy-Gradients
 https://github.com/Bigpig4396/PyTorch-Counterfactual-Multi-Agent-Policy-Gradients-COMA
 ```
 
+运行了epymarl项目里的COMA代码(SMACv2环境)，收敛效果不佳，训练了20M步，游戏胜率也只有30%，而同项目下的qmix/vdn/maddpg都可以在2M步内达到90%的胜率。该项目的issue里也有人提到这个问题，但是作者没有回复。
