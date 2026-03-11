@@ -111,3 +111,5 @@
 bison使用[epymarl](https://github.com/uoe-agents/epymarl)项目尝试训练MAPPO和IPPO完成SMAC任务（地图：2s3z），可以收敛。红色是MAPPO，绿色是IPPO：
 
 ![image-20260310100444413](img/image-20260310100444413.png)
+
+epymarl中，AI根据项目中MAPPO的实现创建了[clean一个文件版本](code/MAPPO.py)。
