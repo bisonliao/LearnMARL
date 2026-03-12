@@ -422,7 +422,9 @@ class EpisodeBatch:
     一批 transition 数据，形状 (B, T, ...)。只做“容器”：可写入(update)、按 key/切片读取、to(device)、max_t_filled。
     不负责“存多少条、从哪抽”——那是 ReplayBuffer 的事。
 
-只做“一批 transition 数据”的容器，形状 (B, T, ...)。
+    底层 self.data 分为两类（与 src EpisodeBatch 一致）：
+    - transition_data: 按时间步变的量，shape (B, T, ...)，如 obs/state/actions/reward/filled。
+    - episode_data: 整条 episode 一个值，shape (B, ...)，如 episode_const 字段；本实现里多为空。
 
 谁用：
 Runner：跑完一条 episode 得到的数据，用 EpisodeBatch(1, episode_limit+1, ...)，一步步 update。
@@ -456,6 +458,9 @@ Learner：接收的是 EpisodeBatch。
             self.data = data
         else:
             self.data = SN()
+            # data 下有两类存储，与 src/components/episode_buffer.py 一致，便于理解与复用：
+            # - transition_data: 按时间步变化的量，shape (B, T, ...)。如 obs/state/actions/reward/terminated/filled 等，每个 t 一个值。
+            # - episode_data: 整条 episode 一个值、不随时间变的量，shape (B, ...)。scheme 里 episode_const=True 的字段放这里；本文件 _alloc 未用，多为空 dict。
             self.data.transition_data = {}
             self.data.episode_data = {}
             self._alloc()
@@ -836,6 +841,10 @@ class EpisodeRunner:
         episode_return = 0.0  # common_reward=True
         self.mac.init_hidden(batch_size=self.batch_size)
 
+        last_state = None
+        last_obs = None
+        last_avail = None
+
         while not terminated:
             # 必须先写当前步 t 的 state/obs/avail，select_actions 会读 batch 里第 t 步的 avail_actions
             self.batch.update_step(
@@ -858,17 +867,34 @@ class EpisodeRunner:
                 terminated=[(terminated != bool(env_info.get("episode_limit", False)),)],
                 reward=[(float(reward),)],
             )
+            if terminated:
+                try:
+                    last_state = self.env.get_state()
+                    last_obs = self.env.get_obs()
+                    last_avail = self.env.get_avail_actions()
+                except Exception:
+                    last_state = np.zeros((self.batch.state_shape,), dtype=np.float32)
+                    last_obs = np.zeros((self.batch.n_agents, self.batch.obs_shape), dtype=np.float32)
+                    last_avail = np.zeros((self.batch.n_agents, self.batch.n_actions), dtype=np.int32)
             self.t += 1
 
-        # 为什么多写一次：循环里每次写的是“步 t 的 (s_t, a_t, r_t)”；退出时 s_T 还没写。TD 要用“下一步状态”做 bootstrap，所以补写 t=episode_length 的 state/obs/avail。
-        # 最后一拍的 action 不会被引用（loss 用 actions[:, :-1]），不写。
-        self.batch.update_step(
-            self.t,
-            mark_filled=False,
-            state=[self.env.get_state()],
-            obs=[self.env.get_obs()],
-            avail_actions=[self.env.get_avail_actions()],
-        )
+        # 补写 t=episode_length 的 state/obs/avail（用终止当步缓存的 s_T，避免游戏结束后再调 env 触发 "Game has already ended"）
+        if last_state is not None:
+            self.batch.update_step(
+                self.t,
+                mark_filled=False,
+                state=[last_state],
+                obs=[last_obs],
+                avail_actions=[last_avail],
+            )
+        else:
+            self.batch.update_step(
+                self.t,
+                mark_filled=False,
+                state=[np.zeros((self.batch.state_shape,), dtype=np.float32)],
+                obs=[np.zeros((self.batch.n_agents, self.batch.obs_shape), dtype=np.float32)],
+                avail_actions=[np.zeros((self.batch.n_agents, self.batch.n_actions), dtype=np.int32)],
+            )
 
         # 统计数据
         cur_stats = self.test_stats if test_mode else self.train_stats
@@ -971,40 +997,46 @@ class QLearner:
             self.rew_ms.update(rewards)
             rewards = (rewards - self.rew_ms.mean) / th.sqrt(self.rew_ms.var)
 
-        # common_reward=True：reward shape (B,T,1) -> expand to (B,T,n_agents)
+        # common_reward=True：reward 原始 (B,T,1)。数学上保持 (B,T,1) 与 mixer 后的 Q 做差即可得到相同 loss；
+        # 扩成 (B,T,n_agents) 是为了与项目 q_learner 接口一致（targets/td_error/mask 统一 (B,T,n_agents)），且若将来用 per-agent reward 无需改形状。
         rewards = rewards.expand(-1, -1, self.n_agents)
 
         # ---------- live mac: compute Q over time ----------
+        # Double DQN 损失函数 L(θ) = mean[ ( y - Q_online(s, a; θ) )² ]
+        # y = r + γ * (1 - done) * Q_target( s',  argmax_a' Q_online(s', a'; θ)  ; θ⁻ )
+        # 下面一步一步计算公式中的各部分：
+
+        ###### 1.计算 Q_online(s, a; θ)
         mac_out = []
         self.mac.init_hidden(batch.batch_size)
         for t in range(batch.max_seq_length):
             agent_outs = self.mac.forward(batch, t=t)
             mac_out.append(agent_outs)
         mac_out = th.stack(mac_out, dim=1)  # (B, T+1, n_agents, n_actions)
-
         chosen_action_qvals = th.gather(mac_out[:, :-1], dim=3, index=actions).squeeze(3)  # (B, T, n_agents)
 
-        # ---------- target mac: compute Q over time ----------
+        ####### 2. 计算每一步的 Q_target(s'，.)
         target_mac_out = []
         self.target_mac.init_hidden(batch.batch_size)
         for t in range(batch.max_seq_length):
             target_agent_outs = self.target_mac.forward(batch, t=t)
             target_mac_out.append(target_agent_outs)
         target_mac_out = th.stack(target_mac_out[1:], dim=1)  # (B, T, n_agents, n_actions)
-
         # Mask out unavailable actions at next step
-        target_mac_out = target_mac_out.clone()
         target_mac_out[avail_actions[:, 1:] == 0] = -9999999
 
         if bool(self.args.double_q):
             mac_out_detach = mac_out.clone().detach()
             mac_out_detach[avail_actions == 0] = -9999999
+            ###### 3. 计算 action' = argmax_a' Q_online(s', a'; θ)
             cur_max_actions = mac_out_detach[:, 1:].max(dim=3, keepdim=True)[1]  # (B, T, n_agents, 1)
+            ###### 4. 计算 Q_target( s',  argmax_a' Q_online(s', a'; θ)  ; θ⁻ )
             target_max_qvals = th.gather(target_mac_out, 3, cur_max_actions).squeeze(3)  # (B, T, n_agents)
         else:
             target_max_qvals = target_mac_out.max(dim=3)[0]  # (B, T, n_agents)
 
         # ---------- mix: VDN ----------
+        # 对 损失函数里做差的减数和被减数都 用mixer网络进行归约，agent_n维度消失
         agent_qs_premix = chosen_action_qvals  # (B, T, n_agents)，用于统计
         chosen_action_qvals = self.mixer(chosen_action_qvals, batch.get_field("state")[:, :-1])  # (B, T, 1)
         target_max_qvals = self.target_mixer(target_max_qvals, batch.get_field("state")[:, 1:])  # (B, T, 1)
@@ -1227,8 +1259,11 @@ def train_sequential(cfg: Config) -> None:
         buffer.insert_episode_batch(episode_batch)
 
         if buffer.can_sample(int(args.batch_size)):
+            # 只做一次采样：从 buffer 里随机抽 batch_size 条 episode，得到时间维仍为整段 max_seq_length 的 EpisodeBatch（短 episode 末尾是 padding）。
             episode_sample = buffer.sample(int(args.batch_size))
-            max_ep_t = episode_sample.max_t_filled()
+            # 真他妈的麻烦：对已抽出的这批数据做时间维截断。抽样后的 batch 里各 episode 有效步数可能都小于 max_seq_length，max_t_filled() 得到的是本批次内的最大有效步数，用于只保留 [0, max_ep_t)、去掉末尾 padding。
+            # 因为上一步做了抽样，所以得到的batch_size个episode，并不确保至少有一个episode的有效步数为max_seq_length，所以这一步计算抽样后的批次里的最大有效步数
+            max_ep_t = episode_sample.max_t_filled() 
             episode_sample = episode_sample.slice_view_time(max_ep_t)
             if episode_sample.device != args.device:
                 episode_sample.to(args.device)
