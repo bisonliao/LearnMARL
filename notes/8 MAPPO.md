@@ -32,7 +32,11 @@
 
 ![image-20260310095338118](img/image-20260310095338118.png)
 
+注：PopArt是一种**价值函数目标的归一化技术（Value Target Normalization）**。具体的：
 
+1. 使用 running mean/std 对 returns做标准化，作为价值网络的学习目标；
+2. 计算 GAE 时，用 running mean 将 V(s) 还原到原始尺度，确保 δ 计算正确；
+3. Advantage 通过 GAE 计算得出，其尺度由去归一化后的 V(s) 间接保证，不需要直接归一化。
 
 ### 4 Main Result
 
