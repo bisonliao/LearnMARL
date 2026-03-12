@@ -28,6 +28,17 @@ MARL架构有三种常见方案：
 4. 调参很重要：clipping机制（包括policy/value clipping）、优势函数归一化、神经网络参数初始化（截断正态分布）
 5. 论文中的IPPO方法没有用到POMDPs场景下常见的RNN+BPTT机制，而是通过帧堆叠+时序卷积（conv1d，因为SMAC环境下是结构化的局部观测）来处理。
 
+作为对比，论文中还提到了另外一个方法IAC：
+
+**IAC = Independent Actor-Critic**，是最基础的独立学习（Independent Learning）Actor-Critic 变体。
+
+主要算法思路
+
+1. **独立架构**：每个 agent 独立维护自己的 Actor 和 Critic 网络，参数可共享也可不共享；
+2. **局部输入**：Actor 和 Critic 都只以该 agent 的**局部观测历史** 为输入；
+3. **全局奖励**：所有 agent 使用相同的**团队标量奖励**进行更新，不做信用分解；
+4. **标准 AC 更新**：使用常规的策略梯度 + TD 误差更新，**无 PPO 的 clipping、无中心化 critic、无多智能体信用分配机制**
+
 ### 5 Empirical Results
 
 #### 5.1 IPPO性能
