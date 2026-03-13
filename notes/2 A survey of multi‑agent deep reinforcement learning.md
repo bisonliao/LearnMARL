@@ -95,7 +95,7 @@ MARL训练方案
    1. 价值函数分解：VDN、QMIX、QTRAN
    2. 集中式评论家：MADDPG、COMA、MAPPO
 
-2. 独立学习（分布式训练）：IPPO
+2. 独立学习（分布式训练）：IPPO， IDQN
 
    
 

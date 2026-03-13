@@ -683,6 +683,11 @@ class PPOLearner:
         self.n_agents = int(args.n_agents)
         self.n_actions = int(args.n_actions)
         self.logger = logger
+        # PPO 的 old_pi / current_pi 有两种等价实现：
+        # (1) 单网络：update 一开始用当前策略算一把 log π_old 存起来，多 epoch 里复用，只更新当前策略；
+        # (2) 双网络：此处做法，old_mac 固定一份旧参数，每 epoch 用 old_mac 算 old_pi、mac 算 pi，update 末 old_mac.load_state(mac) 同步。
+        # 两种在一次 update 内都是「old 固定、只对 current 求梯度」，算法等价；双网络显式区分、多占一份参数显存。
+        # MARL下的mac通常就是对应单agent下的策略网络
         self.mac = mac
         self.old_mac = copy.deepcopy(mac)
         self.critic = critic
@@ -734,23 +739,42 @@ class PPOLearner:
         mask = mask.repeat(1, 1, self.n_agents)  # (B, T, n_agents)
         critic_mask = mask.clone()
 
-        # ---------- old_mac 得到 old_pi（用于 ratio 分母）----------
+        # -----------------------------------------------------------------------------
+        # PPO Loss Functions (for Code Comments)
+        # -----------------------------------------------------------------------------
+
+        # 1. Common Variables
+        # -----------------------------------------------------------------------------
+        # log_prob      : current policy log probability log(pi_theta(a|s))
+        # old_log_prob  : old policy log probability log(pi_theta_old(a|s)) (from buffer)
+        # advantage     : advantage estimate A_t (usually via GAE)
+        # value_pred    : current value network output V_theta(s)
+        # value_target  : target value (R_t or GAE + V(s)), often detached
+        # epsilon       : clip range (e.g., 0.2)
+        # c1, c2        : coefficient for value loss and entropy bonus
+
+        # --------------1、先求old_log_prob， 分好几步---------------------
+        # old_mac 得到 old_log_prob，也就是动作分布 pi_theta_old(.|s)
         old_mac_out = []
         self.old_mac.init_hidden(batch.batch_size)
-        for t in range(batch.max_seq_length - 1):
+        for t in range(batch.max_seq_length - 1): # 因为RNN，所以一步一步的计算action的logits
             logits_t = self.old_mac.forward(batch, t)  # (B, n_agents, n_actions)
             old_mac_out.append(logits_t)
         old_mac_out = th.stack(old_mac_out, dim=1)  # (B, T, n_agents, n_actions)
         old_mac_out_masked = old_mac_out.clone()
-        old_mac_out_masked[avail_actions == 0] = -1e10
-        old_pi = F.softmax(old_mac_out_masked, dim=-1)  # (B, T, n_agents, n_actions)，无梯度
+        old_mac_out_masked[avail_actions == 0] = -1e10 # 非法动作的logits值极小，选中概率极小
+        old_pi = F.softmax(old_mac_out_masked, dim=-1)  # (B, T, n_agents, n_actions)
+        # 取具体动作的 概率值 pi_theta_old(a|s)
         old_pi_safe = old_pi.clone()
         old_pi_safe[mask == 0] = 1.0  # 避免 inplace 破坏计算图；仅用于 gather 时 log(1)=0
         old_pi_taken = th.gather(old_pi_safe, dim=3, index=actions).squeeze(3)  # (B, T, n_agents)
+        # 求对数 log(pi_theta_old(a|s))。这一段都不需要梯度，因为不直接更新target_pi，所以后面在计算loss的时候会detach
         old_log_pi_taken = th.log(old_pi_taken + 1e-10)
 
         # ---------- 多 epoch PPO 更新 ----------
         for k in range(int(getattr(self.args, "epochs", 4))):
+            #------------- 求当前策略网络的log_prob的工程------------------------------
+            # 先计算 logits
             mac_out = []
             self.mac.init_hidden(batch.batch_size)
             for t in range(batch.max_seq_length - 1):
@@ -759,10 +783,12 @@ class PPOLearner:
             mac_out = th.stack(mac_out, dim=1)  # (B, T, n_agents, n_actions)
             mac_out_masked = mac_out.clone()
             mac_out_masked[avail_actions == 0] = -1e10
+            # 用softmax转换为概率值pi_theta(.|s)
             pi = F.softmax(mac_out_masked, dim=-1)  # (B, T, n_agents, n_actions)，参与梯度
             pi_safe = pi.clone()
             pi_safe[mask == 0] = 1.0  # 副本上 mask，避免 inplace 破坏计算图
 
+            # 训练 critic 并返回 advantages（此处为 n-step TD error，传统 PPO 常用 GAE，此处实现有差异）
             advantages, critic_train_stats = self._train_critic_sequential(
                 self.critic, self.target_critic, batch, rewards, critic_mask
             )
@@ -772,9 +798,12 @@ class PPOLearner:
             adv_std = ((advantages - adv_mean).pow(2) * mask).sum().clamp(min=1e-8).sqrt() / mask.sum().clamp(min=1).sqrt()
             advantages = (advantages - adv_mean) / (adv_std + 1e-8)
 
+            # 得到具体动作的概率值 pi_theta(a|s)
             pi_taken = th.gather(pi_safe, dim=3, index=actions).squeeze(3)  # (B, T, n_agents)
+            # 求得log( pi_theta(a|s) ), 即log_prob
             log_pi_taken = th.log(pi_taken + 1e-10)
 
+            #------------------ Calculate probability ratio and clip---------------
             ratios = th.exp(log_pi_taken - old_log_pi_taken.detach())
             surr1 = ratios * advantages
             surr2 = th.clamp(ratios, 1 - self.args.eps_clip, 1 + self.args.eps_clip) * advantages
@@ -788,9 +817,12 @@ class PPOLearner:
             grad_norm = th.nn.utils.clip_grad_norm_(self.mac.parameters(), float(self.args.grad_norm_clip))
             self.agent_optimiser.step()
 
-        self.old_mac.load_state(self.mac)
+        self.old_mac.load_state(self.mac) #及时更新old_pi
 
         self.critic_training_steps += 1
+        # 标准 PPO / MAPPO 论文并未要求 target_critic；本实现与 epymarl 原项目 src/learners/ppo_learner.py 一致，
+        # 都用了 target_critic：n-step return 的 bootstrap 用 V_target(s')，只对 online critic 做梯度更新，
+        # target 周期性硬/软同步，相当于 DQN 的目标网络思路。
         tau_or_interval = float(getattr(self.args, "target_update_interval_or_tau", 0.01))
         if tau_or_interval > 1.0 and (self.critic_training_steps - self.last_target_update_step) / tau_or_interval >= 1.0:
             self._update_targets_hard()
@@ -1120,6 +1152,8 @@ def train_sequential(cfg: Config) -> None:
         onpolicy_list.append(episode_batch)
 
         if len(onpolicy_list) == batch_size:
+            # 把onpolicy_list里的多条EpisodeBatch合并成一个大的EpisodeBatch,即merged里
+            # 并调用learner.train()进行训练
             merged = EpisodeBatch(
                 batch_size, episode_limit + 1,
                 n_agents, n_actions, obs_shape, state_shape,
