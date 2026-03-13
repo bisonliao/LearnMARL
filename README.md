@@ -25,7 +25,7 @@
 ||basic/??|(IPPO) Is Independent Learning All You Need in the StarCraft Multi-Agent Challenge?|Independent PPO:各agent共享A-C神经网络参数各agent输入局部观测的最近几帧的堆叠。critic也只输入局部观测。使用全局的共享奖励。奖励不分解，每个agent直接使用全局奖励。|合作，全局/共享奖励|简单有效|
 ||basic/AAAI|Multiagent Soft Q-Learning||||
 |18|basic/NeurIPS|(MAPPO)The Surprising Effectiveness of PPO in Cooperative Multi-Agent Games|在PPO的基础上做细微修改：所有agent同构，共享A-C网络；采取CTDE范式，价值网络可以输入全局信息，仅用于训练阶段。|合作， 全局/共享奖励|仅限于合作，且要求agent同构，只能用于离散动作空间|
-|19|basic/ICML|(QTRAN)Learning to Factorize with Transformation for Cooperative Multi-Agent Reinforcement learning||||
+|19|basic/ICML|(QTRAN)Learning to Factorize with Transformation for Cooperative Multi-Agent Reinforcement learning|类似QMix/VDN，但是QTRAN能够适配更广泛的MARL任务。QMix/VDN适用的价值分解场合有限，例如公地悲剧/囚徒困境场景就不满足线性可加和单调递增的约束。|合作，全局/共享奖励|数学上推导很厉害，工程上收敛困难，计算量大，超参数敏感|
 |20|NeurIPS(2020)|1 (MADDPG)Multi-Agent Actor-Critic for Mixed Cooperative-Competitive Environments|N个agent，每个agent 使用DDPG算法，他们之间不共享神经网络，也不共享Replay Buffer。actor输入局部观测，critic输入上帝视角（所有agent的观测+所有agent的动作都输入），为actor的优化提供方向。|竞争/合作/mix，局部/个体奖励|竞合场景都适合；由于critic输入上帝视角，所以扩展性不好|
 |21|basic/AAAI|2 (COMA)Counterfactual Multi-Agent Policy Gradients|所有agent共享一套actor-critic网络；训练时候，全局的信息可以用于critic输入以帮助训练；COMA的Q价值函数的设计非常巧妙，可以输入其他所有agent的动作、全局状态、目标agent的id信息，输出目标agent的所有动作的价值，据此集合目标agent的动作分布，就可以计算目标agent的动作的价值期望，再用具体某动作的价值减去价值期望，就是该具体动作的优势，用于策略梯度更新。这就是反事实用于credit assign。|合作，全局/共享奖励|仅限于合作场景|
 |22|basic/ICML|3 QMIX-Monotonic Value Function Factorisation for Deep Multi-Agent Reinforcement Learning|所有agent共享Q网络和Mixer网络。合作且只需要全局奖励的场景下，通过一个可学习的mixer网络把N个agent的q值做线性加和得到全局的Q值，基于这个全局的Q值来推导损失函数和反向传播，从而学习N个Q网络和mixer网络。mixer网络负责学习贡献分配。|合作，全局/共享奖励|扩展性好，mixer网络对每个agent只需要输入一个标量Q值；仅限于合作场景|
