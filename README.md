@@ -21,9 +21,8 @@
 |15|AAMAS|Phantom - A RL-driven Multi-Agent Framework to Model Complex Systems||||
 |16|AAMAS|Sample and Communication Efficient Fully Decentralized MARL Policy Evaluation via a New Approach Local TD Update.||||
 |17|basic/??|(IPPO)Is Independent Learning All You Need in the StarCraft Multi-Agent Challenge||||
-||basic/PLOS|（IDQN IQL）Multiagent cooperation and competition with deepreinforcement learning|真的就是独立的DQN思路：不共享网络参数，每个agent各自DQN算法各自获得个体奖励，每个agent都能看到全局的状态（Pong游戏画面）|合作/竞争，局部/个体奖励||
+||basic/PLOS|（IDQN IQL）Multiagent cooperation and competition with deepreinforcement learning|真的就是独立的DQN思路：不共享网络参数，每个agent各自DQN算法各自获得个体奖励，每个agent都能看到全局的状态（Pong游戏画面）。通过调整个体的奖励实现合作和竞争。|合作/竞争，局部/个体奖励||
 ||basic/??|(IPPO) Is Independent Learning All You Need in the StarCraft Multi-Agent Challenge?|Independent PPO:各agent共享A-C神经网络参数各agent输入局部观测的最近几帧的堆叠。critic也只输入局部观测。使用全局的共享奖励。奖励不分解，每个agent直接使用全局奖励。|合作，全局/共享奖励|简单有效|
-||basic/AAAI|Multiagent Soft Q-Learning||||
 |18|basic/NeurIPS|(MAPPO)The Surprising Effectiveness of PPO in Cooperative Multi-Agent Games|在PPO的基础上做细微修改：所有agent同构，共享A-C网络；采取CTDE范式，价值网络可以输入全局信息，仅用于训练阶段。|合作， 全局/共享奖励|仅限于合作，且要求agent同构，只能用于离散动作空间|
 |19|basic/ICML|(QTRAN)Learning to Factorize with Transformation for Cooperative Multi-Agent Reinforcement learning|类似QMix/VDN，但是QTRAN能够适配更广泛的MARL任务。QMix/VDN适用的价值分解场合有限，例如公地悲剧/囚徒困境场景就不满足线性可加和单调递增的约束。|合作，全局/共享奖励|数学上推导很厉害，工程上收敛困难，计算量大，超参数敏感|
 |20|NeurIPS(2020)|1 (MADDPG)Multi-Agent Actor-Critic for Mixed Cooperative-Competitive Environments|N个agent，每个agent 使用DDPG算法，他们之间不共享神经网络，也不共享Replay Buffer。actor输入局部观测，critic输入上帝视角（所有agent的观测+所有agent的动作都输入），为actor的优化提供方向。|竞争/合作/mix，局部/个体奖励|竞合场景都适合；由于critic输入上帝视角，所以扩展性不好|
