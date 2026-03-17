@@ -73,25 +73,28 @@
 
 ## 环境
 
-| name        | url                                                          | type   | memo                                                         |
-| ----------- | ------------------------------------------------------------ | ------ | ------------------------------------------------------------ |
-| MPE         | https://github.com/openai/multiagent-particle-envs/tree/master | 仅环境 | 不错。A simple multi-agent particle world with a continuous observation and discrete action space |
-| lb-foraging | https://github.com/uoe-agents/lb-foraging                    | 仅环境 | a mixed cooperative-competitive game where Agents navigate a grid world and collect food by cooperating with other agents if needed. |
-| RWARE       | https://github.com/uoe-agents/robotic-warehouse              | 仅环境 | The multi-robot warehouse (RWARE) environment simulates a warehouse with robots moving and delivering requested goods. |
-| SMACv2      | https://github.com/oxwhirl/smac                              | 仅环境 | For cooperative MARL based on  StarCraft II, a Real-Time Strategy game. 默认设定是 Team vs Bot，所以归类为 **Cooperative** |
-| GR Football | https://github.com/google-research/football                  | 仅环境 |                                                              |
+| name        | url                                                          | memo                                                         |
+| ----------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
+| MPE         | https://github.com/openai/multiagent-particle-envs/tree/master | 不错。A simple multi-agent particle world with a continuous observation and discrete action space。已经归档不更新，建议从PettingZoo库来使用MPE |
+| PettingZoo  | https://github.com/Farama-Foundation/PettingZoo              | akin to a multi-agent version of Gymnasium.包括的任务有：Atari中的MARL任务、Butterfly、MPE、经典的棋牌类任务、SISL。任务类型包括合作和竞争都有 |
+| VMAS        | https://github.com/proroklab/VectorizedMultiAgentSimulator   | It is comprised of a fully-differentiable vectorized 2D physics engine written in PyTorch and a set of challenging multi-robot scenarios. <br />类似MPE，很多2D小任务。BenchMARL库训练了经典算法来完成VMAS任务 |
+| lb-foraging | https://github.com/uoe-agents/lb-foraging                    | a mixed cooperative-competitive game where Agents navigate a grid world and collect food by cooperating with other agents if needed. |
+| RWARE       | https://github.com/uoe-agents/robotic-warehouse              | The multi-robot warehouse (RWARE) environment simulates a warehouse with robots moving and delivering requested goods. |
+| SMACv2      | https://github.com/oxwhirl/smac                              | For cooperative MARL based on  StarCraft II, a Real-Time Strategy game. 默认设定是 Team vs Bot，所以归类为 **Cooperative** |
+| GR Football | https://github.com/google-research/football                  |                                                              |
 
 ## 标准库
 
-| name          | url                                        | type | memo                                                         |
-| ------------- | ------------------------------------------ | ---- | ------------------------------------------------------------ |
-| epymarl       | https://github.com/uoe-agents/epymarl      |      | 不错，包括很多经典算法和经典环境。但是代码的实现因为Sacred等原因不太直观 |
-| pymarl        | https://github.com/oxwhirl/pymarl          |      | 年久失修了，用epymarl更好                                    |
-| cleanmarl     | https://github.com/AmineAndam04/cleanmarl  |      | 待验证。号称一个文件实现一个算法，直观好懂。看维护时间还比较新 |
-| marlbenchmark | https://github.com/marlbenchmark           |      | 待验证。分off-policy和on-policy两个仓库，主要是前者。年代有些救援 |
-| marl-book     | https://github.com/marl-book/codebase      |      | 待验证，一本书的随书代码，维护时间还比较新。用到foraging和RWARE两个环境，实现了几个经典常见的MARL算法 |
-| MARLlib       | https://github.com/Replicable-MARL/MARLlib |      | 待验证，很庞大很厉害的样子，集成了非常多的环境。a MARL Extension for RLlib |
-| pymarl2       | https://github.com/hijkzzz/pymarl2         |      | 待验证，fine tuned pymarl，大多数场景胜率100%。包括的算法很全 |
+| name          | url                                                     | memo                                                         |
+| ------------- | ------------------------------------------------------- | ------------------------------------------------------------ |
+| epymarl       | https://github.com/uoe-agents/epymarl                   | 不错，包括很多经典算法和经典环境。但是代码的实现因为Sacred等原因不太直观 |
+| pymarl        | https://github.com/oxwhirl/pymarl                       | 年久失修了，用epymarl更好                                    |
+| cleanmarl     | https://github.com/AmineAndam04/cleanmarl               | 待验证。号称一个文件实现一个算法，直观好懂。看维护时间还比较新 |
+| marlbenchmark | https://github.com/marlbenchmark                        | 待验证。分off-policy和on-policy两个仓库，主要是前者。年代有些救援 |
+| marl-book     | https://github.com/marl-book/codebase                   | 待验证，一本书的随书代码，维护时间还比较新。用到foraging和RWARE两个环境，实现了几个经典常见的MARL算法 |
+| MARLlib       | https://github.com/Replicable-MARL/MARLlib              | 待验证，很庞大很厉害的样子，集成了非常多的环境。a MARL Extension for RLlib |
+| pymarl2       | https://github.com/hijkzzz/pymarl2                      | 待验证，fine tuned pymarl，大多数场景胜率100%。包括的算法很全 |
+| BenchMARL     | https://github.com/facebookresearch/BenchMARL/tree/main | a Multi-Agent Reinforcement Learning (MARL) training library <br />created to enable reproducibility and benchmarking across <br />different MARL algorithms and environments. |
 
 ## 优秀同行
 
