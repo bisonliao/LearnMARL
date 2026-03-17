@@ -75,12 +75,12 @@
 
 | name        | url                                                          | memo                                                         |
 | ----------- | ------------------------------------------------------------ | ------------------------------------------------------------ |
-| MPE         | https://github.com/openai/multiagent-particle-envs/tree/master | 不错。A simple multi-agent particle world with a continuous observation and discrete action space。已经归档不更新，建议从PettingZoo库来使用MPE |
+| **MPE**     | https://github.com/openai/multiagent-particle-envs/tree/master | 不错。A simple multi-agent particle world with a continuous observation and discrete action space。已经归档不更新，建议从PettingZoo库来使用MPE |
 | PettingZoo  | https://github.com/Farama-Foundation/PettingZoo              | akin to a multi-agent version of Gymnasium.包括的任务有：Atari中的MARL任务、Butterfly、MPE、经典的棋牌类任务、SISL。任务类型包括合作和竞争都有 |
-| VMAS        | https://github.com/proroklab/VectorizedMultiAgentSimulator   | It is comprised of a fully-differentiable vectorized 2D physics engine written in PyTorch and a set of challenging multi-robot scenarios. <br />类似MPE，很多2D小任务。BenchMARL库训练了经典算法来完成VMAS任务 |
+| **VMAS**    | https://github.com/proroklab/VectorizedMultiAgentSimulator   | It is comprised of a fully-differentiable vectorized 2D physics engine written in PyTorch and a set of challenging multi-robot scenarios. <br />类似MPE，很多2D小任务。BenchMARL库训练了经典算法来完成VMAS任务 |
 | lb-foraging | https://github.com/uoe-agents/lb-foraging                    | a mixed cooperative-competitive game where Agents navigate a grid world and collect food by cooperating with other agents if needed. |
 | RWARE       | https://github.com/uoe-agents/robotic-warehouse              | The multi-robot warehouse (RWARE) environment simulates a warehouse with robots moving and delivering requested goods. |
-| SMACv2      | https://github.com/oxwhirl/smac                              | For cooperative MARL based on  StarCraft II, a Real-Time Strategy game. 默认设定是 Team vs Bot，所以归类为 **Cooperative** |
+| **SMACv2**  | https://github.com/oxwhirl/smac                              | For cooperative MARL based on  StarCraft II, a Real-Time Strategy game. 默认设定是 Team vs Bot，所以归类为 **Cooperative** |
 | GR Football | https://github.com/google-research/football                  |                                                              |
 
 ## 标准库
