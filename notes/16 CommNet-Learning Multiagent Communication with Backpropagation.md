@@ -140,6 +140,10 @@ def run_episode(env, model):
 
 <img src="img/image-20260325162402489.png" alt="image-20260325162402489" style="zoom:67%;" />
 
+#### 与TarMAC的区别
+
+![image-20260326080217010](img/image-20260326080217010.png)
+
 #### 引入了RNN，是否涉及到BPTT？
 
 CommNet 基础模型在环境时间步上状态重置，无需跨步 BPTT；但在使用 LSTM 处理部分可观测任务时，通常需携带跨步状态，此时需要跨步 BPTT，而通信步 *K* 始终需要反向传播。

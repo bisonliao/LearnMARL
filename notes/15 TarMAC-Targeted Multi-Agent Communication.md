@@ -17,6 +17,8 @@ ICML，2020
 
 ### 4 TarMAC: Targeted Multi-Agent Communication
 
+明确把通信机制用于Actor-Critic架构下的Actor中，而Critic是一个输入所有agent的动作和隐藏层信息并输出一个标量Q值的中心化神经网络。其具体设计与 MADDPG一致。
+
 ![image-20260324100840973](img/image-20260324100840973.png)
 
 #### **困惑1**
@@ -28,6 +30,10 @@ ICML，2020
 #### 困惑2
 
 <img src="img/image-20260324105622882.png" alt="image-20260324105622882" style="zoom:80%;" />
+
+#### 困惑3
+
+<img src="img/image-20260326075042440.png" alt="image-20260326075042440" style="zoom:80%;" />
 
 ### 5 Experiments
 

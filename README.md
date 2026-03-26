@@ -29,8 +29,8 @@
 |21|basic/AAAI|2 (COMA)Counterfactual Multi-Agent Policy Gradients|所有agent共享一套actor-critic网络；训练时候，全局的信息可以用于critic输入以帮助训练；COMA的Q价值函数的设计非常巧妙，可以输入其他所有agent的动作、全局状态、目标agent的id信息，输出目标agent的所有动作的价值，据此集合目标agent的动作分布，就可以计算目标agent的动作的价值期望，再用具体某动作的价值减去价值期望，就是该具体动作的优势，用于策略梯度更新。这就是反事实用于credit assign。|合作，全局/共享奖励|仅限于合作场景|
 |22|basic/ICML|3 QMIX-Monotonic Value Function Factorisation for Deep Multi-Agent Reinforcement Learning|所有agent共享Q网络和Mixer网络。合作且只需要全局奖励的场景下，通过一个可学习的mixer网络把N个agent的q值做线性加和得到全局的Q值，基于这个全局的Q值来推导损失函数和反向传播，从而学习N个Q网络和mixer网络。mixer网络负责学习贡献分配。|合作，全局/共享奖励|扩展性好，mixer网络对每个agent只需要输入一个标量Q值；仅限于合作场景|
 |23|basic/AAMAS|4(VDN)Value Decomposition Networks for Cooperative Multi-Agent Reinforcement Learning|所有agent共享Q网络。类似QMix，区别只是直接用系数1把N个agent的q值做线性加和得到全局的Q值，并强调用DRQN|合作，全局/共享奖励|同上|
-|24|basic/ICML|(TarMAC)Targeted Multi-Agent Communication||||
-|25|basic/NeurIPS|Learning Multiagent Communication with Backpropagation||||
+|24|basic/ICML|(TarMAC)Targeted Multi-Agent Communication|类似MADDPG的架构，Actor内置通信机制。agent间通信，每个agent输出的消息构成为K,V，并输出一个Q表示我方关注什么消息。每个agent的Q与其他所有agent的KV做注意力计算得到该agent从其他agent获得的信息，如果两个agent需要更多的通信，那么K和Q的点积会更大，从而该K对应的V会在最终消息构成里占比更高。该通信机制不需要额外的学习机制，和RL的训练一起做到了端到端。每个时间步之间可以多轮通信。|合作，全局/共享奖励||
+|25|basic/NeurIPS|Learning Multiagent Communication with Backpropagation|一种通用的MARL通信机制CommNet，可以与PPO等带策略网络的经典算法结合。通信机制的设计非常类似TarMAC，不过没有用到注意力机制。CommNet对其他agent都是平等对待，把他们的消息加和平均后使用；TarMAC会用注意力机制对不同的agent消息做权重计算。这是他们通信机制上关键的区别。|合作，全局/共享奖励||
 |26|basic/NeurIPS|Learning to Communicate with Deep Multi-Agent Reinforcement Learning||||
 |27|basic/NeurIPS|(MAT)Multi-Agent Reinforcement Learning is a Sequence Modeling Problem||||
 |28|env|Google Research Football-A Novel Reinforcement Learning Environment||||
