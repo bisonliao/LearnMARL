@@ -34,6 +34,7 @@
 |26|basic/NeurIPS|Learning to Communicate with Deep Multi-Agent Reinforcement Learning|提出的DIAL方法基于shared DRQN+CTDE，DRQN网络输入（自己的观测、自己上一步的动作、自己的历史隐藏向量、其他agent的消息），输出离散动作Q值和实数的消息向量，动作作用于环境，消息向量经过DRU处理后作用域其他智能体。训练时梯度能穿过通信通道从接收者传回发送者。禁用了经验回放，只使用新鲜经验即用即抛。其他同常规的DRQN|合作，全局/共享奖励||
 ||basic/ICLR|(IC3NET)Learning when to Communicate at Scale in Multiagent Cooperative and Competitive Tasks|IC3Net 是一个基于参数共享 LSTM 的多智能体通信框架，通常和REINFORCE这类带策略网络的算法结合。智能体通过门控机制学习何时广播其隐藏状态作为连续通信向量（以均值聚合），配合个体化奖励与策略梯度训练，从而在合作、竞争及混合场景中均能有效学习协作策略并避免向对手泄露信息。|竞合都行，个体奖励||
 |27|basic/NeurIPS|(MAT)Multi-Agent Reinforcement Learning is a Sequence Modeling Problem||||
+|||||||
 |28|env|Google Research Football-A Novel Reinforcement Learning Environment||||
 |29|env|OpenSpiel-A Framework for Reinforcement Learning in Games||||
 |30|env|SMACv1||||
@@ -71,6 +72,15 @@
 |62|basic/AAMAS|Multi-Agent Reinforcement Learning in Sequential Social Dilemmas||||
 |63|basic/ICLR|Graph Convolutional Reinforcement Learning||||
 |64|basicICML|Multi-Agent Reinforcement Learning: Independent vs. Cooperative Agents||||
+
+关于MARL的agent间通信的机制，其实他们都很类似：
+
+1. 由于是局部观测，所以一般都会用RNN类模块沉淀历史信息。如果涉及到跨时间步的隐藏信息传递，那么网络更新要适用BPTT算法。但CommNet和TarMAC是可选RNN的
+2. RNN类模块通常会输入自己的局部观测和来自其他agent的消息，输出动作（作用于环境）和待发出的消息（作用域其他agent）
+3. 两个实践步之间，通常允许多次agent间通信
+4. 有的算法做的粗糙一些，把其他agent发过来的消息做简单加和平均作为输入，有的算法做的精细一点，何时通信、和谁通信，会适用门限机制和注意力机制做筛选
+
+
 
 ## 环境
 
