@@ -43,6 +43,7 @@
 |33|ICLR|Jensen-Shannon Divergence in Safe Multi- Agent RL||||
 |34|ICLR|Sample-Efficient Multi-Agent RL-An Optimization Perspective||||
 |35|ICLR|UPDeT-Universal Multi-agent RL via Policy Decoupling with Transformers||||
+||ICLR|（HAPPO）Trust region policy optimisation in multi-agent reinforcement learning||||
 |36|ICML|ICML-2022-Policy Diagnosis via Measuring Role Diversity in Cooperative Multi-agent RL||||
 |37|ICML|ICML-2022-The Power of Exploiter Provable Multi-Agent RL in Large State Spaces||||
 |38|ICML|ICML-2023-Partially Observable Multi-agent RL with (Quasi-)Efficiency The Blessing of Information Sharing||||
