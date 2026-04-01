@@ -1727,6 +1727,13 @@ def parse_args(args, parser):
     # 来自 mat/scripts/train/train_smac.py
     parser.add_argument("--map_name", type=str, default="3m", help="Which smac map to run on")
     parser.add_argument("--eval_map_name", type=str, default="3m", help="Which smac map to eval on")
+    parser.add_argument(
+        "--difficulty",
+        type=str,
+        default="7",
+        choices=["1", "2", "3", "4", "5", "6", "7", "8", "9", "A"],
+        help="SMAC built-in bot difficulty (default: 7=VeryHard).",
+    )
     parser.add_argument("--run_dir", type=str, default="", help="Which smac map to eval on")
     parser.add_argument("--add_move_state", action="store_true", default=False)
     parser.add_argument("--add_local_obs", action="store_true", default=False)
@@ -1750,7 +1757,11 @@ def make_train_env(all_args):
     def get_env_fn(rank):
         def init_env():
             if all_args.env_name == "StarCraft2":
-                env = RandomStarCraft2Env(all_args) if all_args.random_agent_order else StarCraft2Env(all_args)
+                env = (
+                    RandomStarCraft2Env(all_args, difficulty=str(all_args.difficulty))
+                    if all_args.random_agent_order
+                    else StarCraft2Env(all_args, difficulty=str(all_args.difficulty))
+                )
             else:
                 raise NotImplementedError("Can not support the " + all_args.env_name + " environment.")
             env.seed(all_args.seed + rank * 1000)
@@ -1770,7 +1781,11 @@ def make_eval_env(all_args):
     def get_env_fn(rank):
         def init_env():
             if all_args.env_name == "StarCraft2":
-                env = RandomStarCraft2Env(all_args) if all_args.random_agent_order else StarCraft2Env(all_args)
+                env = (
+                    RandomStarCraft2Env(all_args, difficulty=str(all_args.difficulty))
+                    if all_args.random_agent_order
+                    else StarCraft2Env(all_args, difficulty=str(all_args.difficulty))
+                )
             else:
                 raise NotImplementedError("Can not support the " + all_args.env_name + " environment.")
             env.seed(all_args.seed * 50000 + rank * 10000)
