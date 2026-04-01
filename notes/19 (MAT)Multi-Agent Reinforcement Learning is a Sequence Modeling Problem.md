@@ -132,3 +132,13 @@ for iteration = 1 to K do:
 ### 代码开放
 
 [这里](https://github.com/PKU-MARL/Multi-Agent-Transformer)
+
+尝试运行官方代码，可以收敛
+
+```shell
+scripts/train_smac.py
+```
+
+然AI帮我从项目里整理出一个[等价的single file实现的MAT](code/MAT.py), （代码依然很复杂），也可以收敛:
+
+![image-20260401101630736](img/image-20260401101630736.png)

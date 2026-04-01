@@ -33,7 +33,7 @@
 |25|basic/NeurIPS|Learning Multiagent Communication with Backpropagation|一种通用的MARL通信机制CommNet，可以与PPO等带策略网络的经典算法结合。通信机制的设计非常类似TarMAC，不过没有用到注意力机制。CommNet对其他agent都是平等对待，把他们的消息加和平均后使用；TarMAC会用注意力机制对不同的agent消息做权重计算。这是他们通信机制上关键的区别。|合作，全局/共享奖励||
 |26|basic/NeurIPS|Learning to Communicate with Deep Multi-Agent Reinforcement Learning|提出的DIAL方法基于shared DRQN+CTDE，DRQN网络输入（自己的观测、自己上一步的动作、自己的历史隐藏向量、其他agent的消息），输出离散动作Q值和实数的消息向量，动作作用于环境，消息向量经过DRU处理后作用域其他智能体。训练时梯度能穿过通信通道从接收者传回发送者。禁用了经验回放，只使用新鲜经验即用即抛。其他同常规的DRQN|合作，全局/共享奖励||
 ||basic/ICLR|(IC3NET)Learning when to Communicate at Scale in Multiagent Cooperative and Competitive Tasks|IC3Net 是一个基于参数共享 LSTM 的多智能体通信框架，通常和REINFORCE这类带策略网络的算法结合。智能体通过门控机制学习何时广播其隐藏状态作为连续通信向量（以均值聚合），配合个体化奖励与策略梯度训练，从而在合作、竞争及混合场景中均能有效学习协作策略并避免向对手泄露信息。|竞合都行，个体奖励||
-|27|basic/NeurIPS|(MAT)Multi-Agent Reinforcement Learning is a Sequence Modeling Problem||||
+|27|basic/NeurIPS|(MAT)Multi-Agent Reinforcement Learning is a Sequence Modeling Problem|MAT 就是把多智能体联合决策问题，通过 优势分解定理转化为了一个 序列生成问题，然后用 Transformer 来解这个序列问题，训练时利用 PPO保证稳定性。是一个集中训练、集中决策执行的方法。|合作，全局/共享奖励||
 |||||||
 |28|env|Google Research Football-A Novel Reinforcement Learning Environment||||
 |29|env|OpenSpiel-A Framework for Reinforcement Learning in Games||||
