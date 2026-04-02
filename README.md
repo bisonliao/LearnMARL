@@ -44,6 +44,7 @@
 |34|ICLR|Sample-Efficient Multi-Agent RL-An Optimization Perspective||||
 |35|ICLR|UPDeT-Universal Multi-agent RL via Policy Decoupling with Transformers||||
 ||ICLR|（HAPPO）Trust region policy optimisation in multi-agent reinforcement learning|HAPPO 将单智能体 PPO 扩展到多智能体场景，关键创新是"顺序策略更新"——每次迭代时智能体按随机顺序依次更新，后更新的智能体能感知到前面智能体的策略变化。与传统 PPO 直接使用优势函数 A*(*s*,*a) 不同，HAPPO 在更新第 m个智能体时，使用的权重项累积了前面 m−1个智能体的策略比率变化。智能体可以是异构的，不要求参数共享，也不要求动作空间相同。|合作，全局/共享奖励||
+||JMLR|(HARL)Heterogeneous-Agent Reinforcement Learning|**HAPPO**, **HATRPO**, **HAA2C**, **HADDPG**, **HATD3**, **HAD3QN**, and **HASAC**。是的，北大搞了一系列的HAxxx算法。都是序列化更新的思想。并在很多的任务上都测试了性能。见HARL这个github项目。|合作，全局/共享奖励||
 |36|ICML|ICML-2022-Policy Diagnosis via Measuring Role Diversity in Cooperative Multi-agent RL||||
 |37|ICML|ICML-2022-The Power of Exploiter Provable Multi-Agent RL in Large State Spaces||||
 |38|ICML|ICML-2023-Partially Observable Multi-agent RL with (Quasi-)Efficiency The Blessing of Information Sharing||||

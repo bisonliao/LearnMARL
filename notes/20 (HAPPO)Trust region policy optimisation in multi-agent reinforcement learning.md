@@ -40,3 +40,23 @@ ICLR, 2022
 ### 代码开放
 
 有提供，在[这里](https://github.com/cyanrain7/Trust-Region-Policy-Optimisation-in-Multi-Agent-Reinforcement-Learning)
+
+### HARL系列
+
+北大研发了一系列的HARL算法，代码开放在[这里](https://github.com/PKU-MARL/HARL)， 论文在[这里](https://jmlr.org/papers/v25/23-0488.html)
+
+This repository contains the **official implementation** of **Heterogeneous-Agent Reinforcement Learning (HARL)** algorithms, including **HAPPO**, **HATRPO**, **HAA2C**, **HADDPG**, **HATD3**, **HAD3QN**, and **HASAC**, based on PyTorch. ***HARL algorithms are markedly different from MAPPO in that they are generally applicable to heterogeneous agents and are supported by rigorous theories, often achieving superior performance.*** 
+
+**Key features**
+
+- HARL algorithms achieve coordinated agent updates by employing the *sequential update scheme*, different from the *simultaneous update scheme* utilized by MAPPO and MADDPG.
+- HARL algorithms enjoy theoretical guarantees of **monotonic improvement** and **convergence to equilibrium**, ensuring their efficacy in promoting cooperative behavior among agents.
+- Both on-policy and off-policy HARL algorithms, exemplified by **HAPPO** and **HASAC** respectively, demonstrate superior performance across a wide range of benchmarks.
+
+代码安装、执行还是比较清晰简单的：
+
+```shell
+(harl) bison@DESKTOP-131BM3V:~/HARL/examples$ python train.py --algo happo --exp_name test --seed 42
+Env pettingzoo_mpe Task simple_spread_v2-continuous Algo happo Exp test
+```
+
