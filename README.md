@@ -4,7 +4,7 @@
 
 |  | venu/year | title | main idea | classification | 问题 |
 | ---- | ---- | ---- | ---- | ---- | ---- |
-|1|AAAI|Cooperative Policy Agreement-Learning Diverse Policy for Offline MARL||||
+|1|AAAI|Cooperative Policy Agreement-Learning Diverse Policy for Offline MARL|非常复杂，不忍细看。不太准确的描述：CPA方法其实就是训练出一个CVAE解码器，根据s和内部维护的同步的k，解码出动作序列e。 而训练CVAE解码器的监督学习的数据，来自自回归决策机制训练出来的CTCE的MARL策略|合作，离线学习|离线学习|
 ||AAAI|T2MAC: Targeted and Trusted Multi-Agent Communication through Selective Engagement and Evidence-Driven Integration|本论文提出了T2MAC方法，目的是让合作场景下agent间更加准确的有选择的通信。摒弃传统广播机制，通过通信选择网络动态学习“何时通信”及“与谁通信”。采用 Dirichlet 分布表示智能体策略。|合作，共享全局奖励|通信|
 |2|AAAI|GRSN-Gated Recurrent Spiking Neurons for POMDPs and MARL||||
 |3|AAAI|Investigating Relational State Abstraction in Collaborative MARL||||
