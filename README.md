@@ -2,10 +2,10 @@
 
 ## 论文
 
-|  | venu/year | title | main idea | classification | pros and cons |
+|  | venu/year | title | main idea | classification | 问题 |
 | ---- | ---- | ---- | ---- | ---- | ---- |
 |1|AAAI|Cooperative Policy Agreement-Learning Diverse Policy for Offline MARL||||
-||AAAI|T2MAC: Targeted and Trusted Multi-Agent Communication through Selective Engagement and Evidence-Driven Integration||||
+||AAAI|T2MAC: Targeted and Trusted Multi-Agent Communication through Selective Engagement and Evidence-Driven Integration|本论文提出了T2MAC方法，目的是让合作场景下agent间更加准确的有选择的通信。摒弃传统广播机制，通过通信选择网络动态学习“何时通信”及“与谁通信”。采用 Dirichlet 分布表示智能体策略。|合作，共享全局奖励|通信|
 |2|AAAI|GRSN-Gated Recurrent Spiking Neurons for POMDPs and MARL||||
 |3|AAAI|Investigating Relational State Abstraction in Collaborative MARL||||
 |4|AAAI|LNS2+RL-Combining Multi-agent Reinforcement Learning with Large Neighborhood Search in Multi-agent Path Finding||||
@@ -21,19 +21,19 @@
 |14|AAMAS|Off-the-Grid MARL Datasets and Baselines for Offline Multi-Agent Reinforcement Learning||||
 |15|AAMAS|Phantom - A RL-driven Multi-Agent Framework to Model Complex Systems||||
 |16|AAMAS|Sample and Communication Efficient Fully Decentralized MARL Policy Evaluation via a New Approach Local TD Update.||||
-|17|basic/??|(IPPO)Is Independent Learning All You Need in the StarCraft Multi-Agent Challenge|各agent共享A-C神经网络参数;各agent输入局部观测的最近几帧的堆叠，critic也只输入局部观测；使用全局的共享奖励，奖励不分解，每个agent直接使用全局奖励。这个在理论上不合理，涉及到credit assignment问题，但是论文强调了通过clipping等机制能克服；调参很重要：clipping机制（包括policy/value clipping）、优势函数归一化、神经网络参数初始化（截断正态分布）<br/>；论文中的IPPO方法没有用到POMDPs场景下常见的RNN+BPTT机制，而是通过帧堆叠+时序卷积（conv1d，因为SMAC环境下是结构化的局部观测）来处理。|||
-||basic/PLOS|（IDQN IQL）Multiagent cooperation and competition with deep reinforcement learning|真的就是独立的DQN思路：不共享网络参数，每个agent各自DQN算法各自获得个体奖励，每个agent都能看到全局的状态（Pong游戏画面）。通过调整个体的奖励实现合作和竞争。|合作/竞争，局部/个体奖励||
-|18|basic/NeurIPS|(MAPPO)The Surprising Effectiveness of PPO in Cooperative Multi-Agent Games|在PPO的基础上做细微修改：所有agent同构，共享A-C网络；采取CTDE范式，价值网络可以输入全局信息，仅用于训练阶段。|合作， 全局/共享奖励|仅限于合作，且要求agent同构，只能用于离散动作空间|
-|19|basic/ICML|(QTRAN)Learning to Factorize with Transformation for Cooperative Multi-Agent Reinforcement learning|类似QMix/VDN，但是QTRAN能够适配更广泛的MARL任务。QMix/VDN适用的价值分解场合有限，例如公地悲剧/囚徒困境场景就不满足线性可加和单调递增的约束。|合作，全局/共享奖励|数学上推导很厉害，工程上收敛困难，计算量大，超参数敏感|
-|20|NeurIPS(2020)|1 (MADDPG)Multi-Agent Actor-Critic for Mixed Cooperative-Competitive Environments|N个agent，每个agent 使用DDPG算法，他们之间不共享神经网络，也不共享Replay Buffer。actor输入局部观测，critic输入上帝视角（所有agent的观测+所有agent的动作都输入），为actor的优化提供方向。|竞争/合作/mix，局部/个体奖励|竞合场景都适合；由于critic输入上帝视角，所以扩展性不好|
-|21|basic/AAAI|2 (COMA)Counterfactual Multi-Agent Policy Gradients|所有agent共享一套actor-critic网络；训练时候，全局的信息可以用于critic输入以帮助训练；COMA的Q价值函数的设计非常巧妙，可以输入其他所有agent的动作、全局状态、目标agent的id信息，输出目标agent的所有动作的价值，据此集合目标agent的动作分布，就可以计算目标agent的动作的价值期望，再用具体某动作的价值减去价值期望，就是该具体动作的优势，用于策略梯度更新。这就是反事实用于credit assign。|合作，全局/共享奖励|仅限于合作场景|
-|22|basic/ICML|3 QMIX-Monotonic Value Function Factorisation for Deep Multi-Agent Reinforcement Learning|所有agent共享Q网络和Mixer网络。合作且只需要全局奖励的场景下，通过一个可学习的mixer网络把N个agent的q值做线性加和得到全局的Q值，基于这个全局的Q值来推导损失函数和反向传播，从而学习N个Q网络和mixer网络。mixer网络负责学习贡献分配。|合作，全局/共享奖励|扩展性好，mixer网络对每个agent只需要输入一个标量Q值；仅限于合作场景|
-|23|basic/AAMAS|4(VDN)Value Decomposition Networks for Cooperative Multi-Agent Reinforcement Learning|所有agent共享Q网络。类似QMix，区别只是直接用系数1把N个agent的q值做线性加和得到全局的Q值，并强调用DRQN|合作，全局/共享奖励|同上|
-|24|basic/ICML|(TarMAC)Targeted Multi-Agent Communication|类似MADDPG的架构，Actor内置通信机制。agent间通信，每个agent输出的消息构成为K,V，并输出一个Q表示我方关注什么消息。每个agent的Q与其他所有agent的KV做注意力计算得到该agent从其他agent获得的信息，如果两个agent需要更多的通信，那么K和Q的点积会更大，从而该K对应的V会在最终消息构成里占比更高。该通信机制不需要额外的学习机制，和RL的训练一起做到了端到端。每个时间步之间可以多轮通信。|合作，全局/共享奖励||
-|25|basic/NeurIPS|Learning Multiagent Communication with Backpropagation|一种通用的MARL通信机制CommNet，可以与PPO等带策略网络的经典算法结合。通信机制的设计非常类似TarMAC，不过没有用到注意力机制。CommNet对其他agent都是平等对待，把他们的消息加和平均后使用；TarMAC会用注意力机制对不同的agent消息做权重计算。这是他们通信机制上关键的区别。|合作，全局/共享奖励||
-|26|basic/NeurIPS|Learning to Communicate with Deep Multi-Agent Reinforcement Learning|提出的DIAL方法基于shared DRQN+CTDE，DRQN网络输入（自己的观测、自己上一步的动作、自己的历史隐藏向量、其他agent的消息），输出离散动作Q值和实数的消息向量，动作作用于环境，消息向量经过DRU处理后作用域其他智能体。训练时梯度能穿过通信通道从接收者传回发送者。禁用了经验回放，只使用新鲜经验即用即抛。其他同常规的DRQN|合作，全局/共享奖励||
-||basic/ICLR|(IC3NET)Learning when to Communicate at Scale in Multiagent Cooperative and Competitive Tasks|IC3Net 是一个基于参数共享 LSTM 的多智能体通信框架，通常和REINFORCE这类带策略网络的算法结合。智能体通过门控机制学习何时广播其隐藏状态作为连续通信向量（以均值聚合），配合个体化奖励与策略梯度训练，从而在合作、竞争及混合场景中均能有效学习协作策略并避免向对手泄露信息。|竞合都行，个体奖励||
-|27|basic/NeurIPS|(MAT)Multi-Agent Reinforcement Learning is a Sequence Modeling Problem|MAT 就是把多智能体联合决策问题，通过 优势分解定理转化为了一个 序列生成问题，然后用 Transformer 来解这个序列问题，训练时利用 PPO保证稳定性。是一个集中训练、集中决策执行的方法。|合作，全局/共享奖励||
+|17|basic/??|(IPPO)Is Independent Learning All You Need in the StarCraft Multi-Agent Challenge|各agent共享A-C神经网络参数;各agent输入局部观测的最近几帧的堆叠，critic也只输入局部观测；使用全局的共享奖励，奖励不分解，每个agent直接使用全局奖励。这个在理论上不合理，涉及到credit assignment问题，但是论文强调了通过clipping等机制能克服；调参很重要：clipping机制（包括policy/value clipping）、优势函数归一化、神经网络参数初始化（截断正态分布）<br/>；论文中的IPPO方法没有用到POMDPs场景下常见的RNN+BPTT机制，而是通过帧堆叠+时序卷积（conv1d，因为SMAC环境下是结构化的局部观测）来处理。||独立学习|
+||basic/PLOS|（IDQN IQL）Multiagent cooperation and competition with deep reinforcement learning|真的就是独立的DQN思路：不共享网络参数，每个agent各自DQN算法各自获得个体奖励，每个agent都能看到全局的状态（Pong游戏画面）。通过调整个体的奖励实现合作和竞争。|合作/竞争，局部/个体奖励|独立学习|
+|18|basic/NeurIPS|(MAPPO)The Surprising Effectiveness of PPO in Cooperative Multi-Agent Games|在PPO的基础上做细微修改：所有agent同构，共享A-C网络；采取CTDE范式，价值网络可以输入全局信息，仅用于训练阶段。|合作， 全局/共享奖励|CTDE|
+|19|basic/ICML|(QTRAN)Learning to Factorize with Transformation for Cooperative Multi-Agent Reinforcement learning|类似QMix/VDN，但是QTRAN能够适配更广泛的MARL任务。QMix/VDN适用的价值分解场合有限，例如公地悲剧/囚徒困境场景就不满足线性可加和单调递增的约束。|合作，全局/共享奖励|CTDE-价值分解|
+|20|NeurIPS(2020)|1 (MADDPG)Multi-Agent Actor-Critic for Mixed Cooperative-Competitive Environments|N个agent，每个agent 使用DDPG算法，他们之间不共享神经网络，也不共享Replay Buffer。actor输入局部观测，critic输入上帝视角（所有agent的观测+所有agent的动作都输入），为actor的优化提供方向。|竞争/合作/mix，局部/个体奖励|CTDE|
+|21|basic/AAAI|2 (COMA)Counterfactual Multi-Agent Policy Gradients|所有agent共享一套actor-critic网络；训练时候，全局的信息可以用于critic输入以帮助训练；COMA的Q价值函数的设计非常巧妙，可以输入其他所有agent的动作、全局状态、目标agent的id信息，输出目标agent的所有动作的价值，据此集合目标agent的动作分布，就可以计算目标agent的动作的价值期望，再用具体某动作的价值减去价值期望，就是该具体动作的优势，用于策略梯度更新。这就是反事实用于credit assign。|合作，全局/共享奖励|CTDE-价值分解|
+|22|basic/ICML|3 QMIX-Monotonic Value Function Factorisation for Deep Multi-Agent Reinforcement Learning|所有agent共享Q网络和Mixer网络。合作且只需要全局奖励的场景下，通过一个可学习的mixer网络把N个agent的q值做线性加和得到全局的Q值，基于这个全局的Q值来推导损失函数和反向传播，从而学习N个Q网络和mixer网络。mixer网络负责学习贡献分配。|合作，全局/共享奖励|CTDE-价值分解|
+|23|basic/AAMAS|4(VDN)Value Decomposition Networks for Cooperative Multi-Agent Reinforcement Learning|所有agent共享Q网络。类似QMix，区别只是直接用系数1把N个agent的q值做线性加和得到全局的Q值，并强调用DRQN|合作，全局/共享奖励|CTDE-价值分解|
+|24|basic/ICML|(TarMAC)Targeted Multi-Agent Communication|类似MADDPG的架构，Actor内置通信机制。agent间通信，每个agent输出的消息构成为K,V，并输出一个Q表示我方关注什么消息。每个agent的Q与其他所有agent的KV做注意力计算得到该agent从其他agent获得的信息，如果两个agent需要更多的通信，那么K和Q的点积会更大，从而该K对应的V会在最终消息构成里占比更高。该通信机制不需要额外的学习机制，和RL的训练一起做到了端到端。每个时间步之间可以多轮通信。|合作，全局/共享奖励|通信|
+|25|basic/NeurIPS|Learning Multiagent Communication with Backpropagation|一种通用的MARL通信机制CommNet，可以与PPO等带策略网络的经典算法结合。通信机制的设计非常类似TarMAC，不过没有用到注意力机制。CommNet对其他agent都是平等对待，把他们的消息加和平均后使用；TarMAC会用注意力机制对不同的agent消息做权重计算。这是他们通信机制上关键的区别。|合作，全局/共享奖励|通信|
+|26|basic/NeurIPS|Learning to Communicate with Deep Multi-Agent Reinforcement Learning|提出的DIAL方法基于shared DRQN+CTDE，DRQN网络输入（自己的观测、自己上一步的动作、自己的历史隐藏向量、其他agent的消息），输出离散动作Q值和实数的消息向量，动作作用于环境，消息向量经过DRU处理后作用域其他智能体。训练时梯度能穿过通信通道从接收者传回发送者。禁用了经验回放，只使用新鲜经验即用即抛。其他同常规的DRQN|合作，全局/共享奖励|通信|
+||basic/ICLR|(IC3NET)Learning when to Communicate at Scale in Multiagent Cooperative and Competitive Tasks|IC3Net 是一个基于参数共享 LSTM 的多智能体通信框架，通常和REINFORCE这类带策略网络的算法结合。智能体通过门控机制学习何时广播其隐藏状态作为连续通信向量（以均值聚合），配合个体化奖励与策略梯度训练，从而在合作、竞争及混合场景中均能有效学习协作策略并避免向对手泄露信息。|竞合都行，个体奖励|通信|
+|27|basic/NeurIPS|(MAT)Multi-Agent Reinforcement Learning is a Sequence Modeling Problem|MAT 就是把多智能体联合决策问题，通过 优势分解定理转化为了一个 序列生成问题，然后用 Transformer 来解这个序列问题，训练时利用 PPO保证稳定性。是一个集中训练、集中决策执行的方法。|合作，全局/共享奖励|CTCE-序列化决策|
 |||||||
 |28|env|Google Research Football-A Novel Reinforcement Learning Environment||||
 |29|env|OpenSpiel-A Framework for Reinforcement Learning in Games||||
@@ -43,8 +43,8 @@
 |33|ICLR|Jensen-Shannon Divergence in Safe Multi- Agent RL||||
 |34|ICLR|Sample-Efficient Multi-Agent RL-An Optimization Perspective||||
 |35|ICLR|UPDeT-Universal Multi-agent RL via Policy Decoupling with Transformers||||
-||ICLR|（HAPPO）Trust region policy optimisation in multi-agent reinforcement learning|HAPPO 将单智能体 PPO 扩展到多智能体场景，关键创新是"顺序策略更新"——每次迭代时智能体按随机顺序依次更新，后更新的智能体能感知到前面智能体的策略变化。与传统 PPO 直接使用优势函数 A*(*s*,*a) 不同，HAPPO 在更新第 m个智能体时，使用的权重项累积了前面 m−1个智能体的策略比率变化。智能体可以是异构的，不要求参数共享，也不要求动作空间相同。|合作，全局/共享奖励||
-||JMLR|(HARL)Heterogeneous-Agent Reinforcement Learning|**HAPPO**, **HATRPO**, **HAA2C**, **HADDPG**, **HATD3**, **HAD3QN**, and **HASAC**。是的，北大搞了一系列的HAxxx算法。都是序列化更新的思想。并在很多的任务上都测试了性能。见HARL这个github项目。|合作，全局/共享奖励||
+||ICLR|（HAPPO）Trust region policy optimisation in multi-agent reinforcement learning|HAPPO 将单智能体 PPO 扩展到多智能体场景，关键创新是"顺序策略更新"——每次迭代时智能体按随机顺序依次更新，后更新的智能体能感知到前面智能体的策略变化。与传统 PPO 直接使用优势函数 A*(*s*,*a) 不同，HAPPO 在更新第 m个智能体时，使用的权重项累积了前面 m−1个智能体的策略比率变化。智能体可以是异构的，不要求参数共享，也不要求动作空间相同。|合作，全局/共享奖励|CTCE-序列化决策|
+||JMLR|(HARL)Heterogeneous-Agent Reinforcement Learning|**HAPPO**, **HATRPO**, **HAA2C**, **HADDPG**, **HATD3**, **HAD3QN**, and **HASAC**。是的，北大搞了一系列的HAxxx算法。都是序列化更新的思想。并在很多的任务上都测试了性能。见HARL这个github项目。|合作，全局/共享奖励|CTCE-序列化决策|
 |36|ICML|ICML-2022-Policy Diagnosis via Measuring Role Diversity in Cooperative Multi-agent RL||||
 |37|ICML|ICML-2022-The Power of Exploiter Provable Multi-Agent RL in Large State Spaces||||
 |38|ICML|ICML-2023-Partially Observable Multi-agent RL with (Quasi-)Efficiency The Blessing of Information Sharing||||
