@@ -1,5 +1,7 @@
 **Cooperative Policy Agreement-Learning Diverse Policy for Offline MARL**
 
+AAAI, 2025
+
 ### 1 Introduction
 
 当数据集中包含**多种不同的最优联合策略**时，如果智能体各自独立选择动作，可能会把"来自不同最优策略的个体动作"错误组合，形成**次优的联合动作**。离线多智能体学习中，"各自为政"选动作容易组合出错。

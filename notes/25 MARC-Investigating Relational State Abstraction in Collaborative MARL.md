@@ -1,5 +1,7 @@
 **MARC：Investigating Relational State Abstraction in Collaborative MARL**
 
+AAAI, 2024
+
 ### 1、Introduction
 
 论文认为，影响样本效率的一个关键因素是：agent的观测如何表示。而空间关系提供了agent以及物体间相对位置与方向，对于导航、协同合作都是至关重要的。
