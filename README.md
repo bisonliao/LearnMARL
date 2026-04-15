@@ -11,8 +11,8 @@
 |2|AAAI|**GRSN-Gated Recurrent Spiking Neurons for POMDPs and MARL**|脉冲神经网路，可以让计算开销更小、且天然带有时序信息、更加接近生物大脑的原理，但是应用于RL时存在一个问题：SNN的多个时间步才能产生一步RL决策，也就是存在时序不匹配。本论文提出了一种对齐范式（TAP）来解决该问题，并提出了门限循环脉冲神经元可应用于TAP。由于我本人缺乏SNN的基础，没有深入阅读。|不限，是基础架构的创新|基础架构创新|
 |3|AAAI|**MARC-Investigating Relational State Abstraction in Collaborative MARL**|论文认为，影响样本效率的一个关键因素是：agent的观测如何表示。而空间关系提供了agent以及物体间相对位置与方向，对于导航、协同合作都是至关重要的。论文聚焦在agent间无通信的合作MARL场景，提出了**MARC**框架（Multi Agent Relational Critic)，将agent的观测表示为空间的相对位置，并利用图卷积网络（GCN）进行处理，从而学习到结构化的观测表示。|合作，个体奖励|状态表示|
 |4|AAAI|**LNS2+RL-Combining Multi-agent Reinforcement Learning with Large Neighborhood Search in Multi-agent Path Finding**|本文提出 LNS2+RL，一种将多智能体强化学习（MARL）与大邻域搜索（LNS2）融合的新型 MAPF 算法。其核心思路是：在迭代修复的早期阶段，用 MARL 规划器替代传统的 PP+SIPPS，以更高质量（更少冲突）的路径应对高难度子问题；随着冲突减少，算法自适应切换回快速的 PP+SIPPS，高效清理剩余冲突，从而在解质量与计算效率间取得平衡。实验表明，LNS2+RL 在高密度、复杂地图任务上，成功率与剩余冲突数均显著优于 LNS2、LaCAM、EECBS 和 SCRIMP 等基线方法，且在真实仓库混合仿真中验证了其实用性。|合作，个体奖励|仓储物流场景下的路径搜索|
-|5|AAAI|PantheonRL-A MARL Library for Dynamic Training Interactions|提出了PantheonRL，支持动态训练交互（dynamic training interactions）的多智能体强化学习软件包，它支持：1. dynamic training interactions: self-play, round-robin, few-shot, zero-shot training。2. 基于SB3，SB3提供基本的RL算法。3. web界面发起和监控实验。<br/>PantheonRL并不提供QMIX/VDN/COMA这样的算法，默认的训练范式是独立学习，具体表现为IPPO/IDQN/IA2C这样的，设计哲学是为自适应 MARL 牺牲部分训练稳定性，换取策略模块化与交互灵活性。|不限|MARL库|
-|6|AAAI|Successor Features Based Multi-Agent RL for Event-Based Decentralized MDPs||||
+|5|AAAI|**PantheonRL-A MARL Library for Dynamic Training Interactions**|提出了PantheonRL，支持动态训练交互（dynamic training interactions）的多智能体强化学习软件包，它支持：1. dynamic training interactions: self-play, round-robin, few-shot, zero-shot training。2. 基于SB3，SB3提供基本的RL算法。3. web界面发起和监控实验。<br/>PantheonRL并不提供QMIX/VDN/COMA这样的算法，默认的训练范式是独立学习，具体表现为IPPO/IDQN/IA2C这样的，设计哲学是为自适应 MARL 牺牲部分训练稳定性，换取策略模块化与交互灵活性。|不限|MARL库|
+|6|AAAI|Successor Features Based Multi-Agent RL for Event-Based Decentralized MDPs|我看不懂|||
 |7|AAMAS|Benchmarking MARL onLong Horizon Sequential Multi-Objective Tasks||||
 |8|AAMAS|CADP Towards Better Centralized Learning for Decentralized||||
 |9|AAMAS|Centralized Model and Exploration Policy for Multi-Agent RL||||
