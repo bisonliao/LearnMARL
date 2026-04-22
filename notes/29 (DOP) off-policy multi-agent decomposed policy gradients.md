@@ -26,6 +26,10 @@ Multi-agent Policy Gradient（MAPG）方法性能比Multi-agent value based appr
 
 ![image-20260422105141464](img/image-20260422105141464.png)
 
+#### 公式详解
+
+![image-20260422123358740](img/image-20260422123358740.png)
+
 ### 5、Experiments
 
 只摘录部分结果截图，更多信息见论文原文
