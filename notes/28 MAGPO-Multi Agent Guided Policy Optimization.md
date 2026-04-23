@@ -67,6 +67,6 @@ ICLR,2025
 
 ### 7、代码开放
 
-[这里](https://github.com/liyheng/MAGPO)，但不是pytorch体系，是jax体系。
+[这里](https://github.com/liyheng/MAGPO)，但不是pytorch体系，是jax体系。按照readme指引运行了一个小时，也没有上报tb，看不到进展。傻不隆冬的。
 
 代码比较新（2026年视角）。
