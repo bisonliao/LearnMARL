@@ -46,8 +46,8 @@
 |34|ICLR|Sample-Efficient Multi-Agent RL-An Optimization Perspective||||
 |35|ICLR|UPDeT-Universal Multi-agent RL via Policy Decoupling with Transformers||||
 ||ICLR|Maximum Entropy Heterogeneous-Agent Reinforcement Learning||||
-||ICLR|**MAGPO-Multi Agent Guided Policy Optimization**|MAGPO是一种CTDE方法，但是却不是论文中提到的vanilla CTDE，它融合了CTCE典型方法（MAT/Sable）和CTDS的做法，提升了CTDE方法的对全局信息的利用效果。使用类PPO整体框架，训练中心化的自回归向导（教师），向导策略允许agents序列化的输出动作，每个agents可以看到前面agents的动作，并充分利用全局协同信息，去中心化学生输入自己的局部观测，损失函数采取KL散度约束来紧密对齐向导策略。|合作，全局共享奖励|CTDE-序列化决策|
-||ICLR|**(DOP) off-policy multi-agent decomposed policy gradients.**|我们提出了DOP， 把价值函数分解的思路（例如QMIX/VDN）引入multi-agent actor-critic框架里，将集中式评论者分解为依赖于局部动作的各个局部评论者的加权线性求和，并采取off-policy的方式训练，可以用于离散动作空间或者连续动作空间的任务。|合作，全局共享奖励|CTDE-价值分解|
+||ICLR|MAGPO-Multi Agent Guided Policy Optimization|MAGPO是一种CTDE方法，但是却不是论文中提到的vanilla CTDE，它融合了CTCE典型方法（MAT/Sable）和CTDS的做法，提升了CTDE方法的对全局信息的利用效果。使用类PPO整体框架，训练中心化的自回归向导（教师），向导策略允许agents序列化的输出动作，每个agents可以看到前面agents的动作，并充分利用全局协同信息，去中心化学生输入自己的局部观测，损失函数采取KL散度约束来紧密对齐向导策略。|合作，全局共享奖励|CTDE-序列化决策|
+||ICLR|(DOP) off-policy multi-agent decomposed policy gradients.|我们提出了DOP， 把价值函数分解的思路（例如QMIX/VDN）引入multi-agent actor-critic框架里，将集中式评论者分解为依赖于局部动作的各个局部评论者的加权线性求和，并采取off-policy的方式训练，可以用于离散动作空间或者连续动作空间的任务。|合作，全局共享奖励|CTDE-价值分解|
 ||ICLR|(QPLEX)DUPLEX DUELING MULTI-AGENT Q-Learning||||
 ||ICLR|**（HAPPO）Trust region policy optimisation in multi-agent reinforcement learning**|HAPPO 将单智能体 PPO 扩展到多智能体场景，关键创新是"顺序策略更新"——每次迭代时智能体按随机顺序依次更新，后更新的智能体能感知到前面智能体的策略变化。与传统 PPO 直接使用优势函数 A*(*s*,*a) 不同，HAPPO 在更新第 m个智能体时，使用的权重项累积了前面 m−1个智能体的策略比率变化。智能体可以是异构的，不要求参数共享，也不要求动作空间相同。|合作，全局/共享奖励|CTDE-序列化决策|
 ||JMLR|**(HARL)Heterogeneous-Agent Reinforcement Learning**|**HAPPO**, **HATRPO**, **HAA2C**, **HADDPG**, **HATD3**, **HAD3QN**, and **HASAC**。北大搞了一系列的HAxxx算法。都是序列化更新的思想。并在很多的任务上都测试了性能。见HARL这个github项目。以HAD3QN为例：通过维护一个仅用于训练的全局 Critic 来提供协作信号，而智能体自己的分布式 Critic 网络结构从头到尾只接受局部输入，因此训练和执行时的网络结构完全一致，天然支持去中心化执行。|合作，全局/共享奖励|CTDE-序列化决策|

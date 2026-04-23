@@ -44,4 +44,4 @@ Multi-agent Policy Gradient（MAPG）方法性能比Multi-agent value based appr
 
 7、代码公开
 
-有，在[这里](https://github.com/TonghanWang/DOP)
+有，在[这里](https://github.com/TonghanWang/DOP)，从readme和issue来看，质量较差，维护欠缺，功能不全。
