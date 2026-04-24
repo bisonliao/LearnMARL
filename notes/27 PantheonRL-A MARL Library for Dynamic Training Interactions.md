@@ -79,3 +79,5 @@ ego.learn(total_timesteps=100000)
 [这里](https://github.com/Stanford-ILIAD/PantheonRL)，能够比较方便的安装和训练起来。虽然有依赖tf，但主体还是基于Pytorch的。
 
 但我觉得PantheonRL的API设计不好理解，我估计用不好它，它的影响力应该也打不开。
+
+简单的训练了一个overcooked任务，能够收敛。

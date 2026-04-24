@@ -42,6 +42,6 @@ Multi-agent Policy Gradient（MAPG）方法性能比Multi-agent value based appr
 
 理论证明与实验评估一致表明，DOP能够在离散与连续动作空间下实现稳定且高效的多智能体离线策略学习，为多智能体强化学习中的策略梯度方法提供了兼具样本效率与训练稳定性的新范式。
 
-7、代码公开
+### 7、代码公开
 
 有，在[这里](https://github.com/TonghanWang/DOP)，从readme和issue来看，质量较差，维护欠缺，功能不全。
