@@ -7,6 +7,7 @@
 |  | venu/year | title | main idea | classification | 问题 |
 | ---- | ---- | ---- | ---- | ---- | ---- |
 |1|AAAI|Cooperative Policy Agreement-Learning Diverse Policy for Offline MARL|非常复杂，不忍细看。不太准确的描述：CPA方法其实就是训练出一个CVAE解码器，根据s和内部维护的同步的k，解码出动作序列e。 而训练CVAE解码器的监督学习的数据，来自自回归决策机制训练出来的CTCE的MARL策略|合作，离线学习|离线学习|
+||AAAI|**(VMIX)Value_Decomposition_Multi_Agent_Actor_Critics**||||
 ||AAAI|**T2MAC: Targeted and Trusted Multi-Agent Communication through Selective Engagement and Evidence-Driven Integration**|本论文提出了T2MAC方法，目的是让合作场景下agent间更加准确的有选择的通信。**摒弃传统广播机制**，通过通信选择网络动态学习“何时通信”及“与谁通信”。采用 Dirichlet 分布表示智能体策略。|合作，共享全局奖励|通信|
 |2|AAAI|**GRSN-Gated Recurrent Spiking Neurons for POMDPs and MARL**|脉冲神经网路，可以让计算开销更小、且天然带有时序信息、更加接近生物大脑的原理，但是应用于RL时存在一个问题：SNN的多个时间步才能产生一步RL决策，也就是存在时序不匹配。本论文提出了一种对齐范式（TAP）来解决该问题，并提出了门限循环脉冲神经元可应用于TAP。由于我本人缺乏SNN的基础，没有深入阅读。|不限，是基础架构的创新|基础架构创新|
 |3|AAAI|**MARC-Investigating Relational State Abstraction in Collaborative MARL**|论文认为，影响样本效率的一个关键因素是：agent的观测如何表示。而空间关系提供了agent以及物体间相对位置与方向，对于导航、协同合作都是至关重要的。论文聚焦在agent间无通信的合作MARL场景，提出了**MARC**框架（Multi Agent Relational Critic)，将agent的观测表示为空间的相对位置，并利用图卷积网络（GCN）进行处理，从而学习到结构化的观测表示。|合作，个体奖励|状态表示|
@@ -46,9 +47,10 @@
 |34|ICLR|Sample-Efficient Multi-Agent RL-An Optimization Perspective||||
 |35|ICLR|UPDeT-Universal Multi-agent RL via Policy Decoupling with Transformers||||
 ||ICLR|Maximum Entropy Heterogeneous-Agent Reinforcement Learning||||
+||ICLR|**(RIIT) Rethinking the Implementation Tricks and Monotonicity Constraint in Cooperative Multi-Agent Reinforcement Learning**||||
 ||ICLR|MAGPO-Multi Agent Guided Policy Optimization|MAGPO是一种CTDE方法，但是却不是论文中提到的vanilla CTDE，它融合了CTCE典型方法（MAT/Sable）和CTDS的做法，提升了CTDE方法的对全局信息的利用效果。使用类PPO整体框架，训练中心化的自回归向导（教师），向导策略允许agents序列化的输出动作，每个agents可以看到前面agents的动作，并充分利用全局协同信息，去中心化学生输入自己的局部观测，损失函数采取KL散度约束来紧密对齐向导策略。|合作，全局共享奖励|CTDE-序列化决策|
-||ICLR|(DOP) off-policy multi-agent decomposed policy gradients.|我们提出了DOP， 把价值函数分解的思路（例如QMIX/VDN）引入multi-agent actor-critic框架里，将集中式评论者分解为依赖于局部动作的各个局部评论者的加权线性求和，并采取off-policy的方式训练，可以用于离散动作空间或者连续动作空间的任务。|合作，全局共享奖励|CTDE-价值分解|
-||ICLR|(QPLEX)DUPLEX DUELING MULTI-AGENT Q-Learning|QPLEX 引入了对决结构 Q = V + A 来表示联合和个体（双重）动作价值函数，然后将 IGM 原则重新形式化为基于优势的 IGM。这种重构将IGM一致性转化为对优势函数取值范围的约束，从而促进具有线性分解结构的动作-价值函数学习。QPLEX 显示了支持离线训练的能力，它能够高效利用多来源离线数据，无需额外的在线探索。|合作，全局共享奖励|CTDE-价值分解|
+||ICLR|**(DOP) off-policy multi-agent decomposed policy gradients.**|我们提出了DOP， 把价值函数分解的思路（例如QMIX/VDN）引入multi-agent actor-critic框架里，将集中式评论者分解为依赖于局部动作的各个局部评论者的加权线性求和，并采取off-policy的方式训练，可以用于离散动作空间或者连续动作空间的任务。|合作，全局共享奖励|CTDE-价值分解|
+||ICLR|**(QPLEX)DUPLEX DUELING MULTI-AGENT Q-Learning**|QPLEX 引入了对决结构 Q = V + A 来表示联合和个体（双重）动作价值函数，然后将 IGM 原则重新形式化为基于优势的 IGM。这种重构将IGM一致性转化为对优势函数取值范围的约束，从而促进具有线性分解结构的动作-价值函数学习。QPLEX 显示了支持离线训练的能力，它能够高效利用多来源离线数据，无需额外的在线探索。|合作，全局共享奖励|CTDE-价值分解|
 ||ICLR|**（HAPPO）Trust region policy optimisation in multi-agent reinforcement learning**|HAPPO 将单智能体 PPO 扩展到多智能体场景，关键创新是"顺序策略更新"——每次迭代时智能体按随机顺序依次更新，后更新的智能体能感知到前面智能体的策略变化。与传统 PPO 直接使用优势函数 A*(*s*,*a) 不同，HAPPO 在更新第 m个智能体时，使用的权重项累积了前面 m−1个智能体的策略比率变化。智能体可以是异构的，不要求参数共享，也不要求动作空间相同。|合作，全局/共享奖励|CTDE-序列化决策|
 ||JMLR|**(HARL)Heterogeneous-Agent Reinforcement Learning**|**HAPPO**, **HATRPO**, **HAA2C**, **HADDPG**, **HATD3**, **HAD3QN**, and **HASAC**。北大搞了一系列的HAxxx算法。都是序列化更新的思想。并在很多的任务上都测试了性能。见HARL这个github项目。以HAD3QN为例：通过维护一个仅用于训练的全局 Critic 来提供协作信号，而智能体自己的分布式 Critic 网络结构从头到尾只接受局部输入，因此训练和执行时的网络结构完全一致，天然支持去中心化执行。|合作，全局/共享奖励|CTDE-序列化决策|
 |36|ICML|ICML-2022-Policy Diagnosis via Measuring Role Diversity in Cooperative Multi-agent RL||||
@@ -69,6 +71,8 @@
 |51|NeurIPS|NeurIPS-2023-imp-marl-a-suite-of-environments-for-large-scale-infrastructure-management-planning-via-marl-Paper-Datasets_and_Benchmarks||||
 |52|NeurIPS|NeurIPS-2023-scalable-primal-dual-actor-critic-method-for-safe-multi-agent-rl-with-general-utilities-Paper-Conference||||
 |53|NeurIPS|NeurIPS-2024-dispelling-the-mirage-of-progress-in-offline-marl-through-standardised-baselines-and-evaluation-Paper-Datasets_and_Benchmarks_Track||||
+||NeurIPS|**(Weighted QMIX) Expanding Monotonic Value Function Factorisation**||||
+||NeurIPS|**(LICA) Learning Implicit Credit Assignment for Cooperative Multi-Agent Reinforcement Learning**||||
 |54|surveys|Multi-agent deep reinforcement learning a survey||||
 |55|surveys|Multi-Agent Reinforcement Learning-A Selective Overview of Theories and Algorithms||||
 |56|surveys|The_world_of_Independent_learners_is_not_Markovian||||

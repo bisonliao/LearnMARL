@@ -45,4 +45,11 @@ QPLEX 显示了支持离线训练的能力，这是其他基线方法所不具�
 
 在[这里](https://github.com/wjh720/QPLEX)，粗看代码质量相当差，没有docker目录说cd docker，也没有提供requirements.txt什么的。
 
-[PyMARL2](https://github.com/hijkzzz/pymarl2)实现了QPLEX，可以试试。
+[PyMARL2](https://github.com/hijkzzz/pymarl2)实现了QPLEX，试了一条简单的任务，可以收敛：
+
+```
+python src/main.py --config=qplex --env-config=sc2 with env_args.map_name=3m
+```
+
+![image-20260424140316165](img/image-20260424140316165.png)
+
