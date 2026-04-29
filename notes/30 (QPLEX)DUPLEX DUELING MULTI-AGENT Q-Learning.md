@@ -53,3 +53,10 @@ python src/main.py --config=qplex --env-config=sc2 with env_args.map_name=3m
 
 ![image-20260424140316165](img/image-20260424140316165.png)
 
+训练一个复杂的任务，也收敛了，不过600万步以后崩塌了：
+
+```python
+python src/main.py --config=qplex --env-config=sc2 with env_args.map_name=corridor
+```
+
+![image-20260430073201110](img/image-20260430073201110.png)
