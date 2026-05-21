@@ -7,7 +7,7 @@
 |  | venu/year | title | main idea | classification | 问题 |
 | ---- | ---- | ---- | ---- | ---- | ---- |
 |1|AAAI|Cooperative Policy Agreement-Learning Diverse Policy for Offline MARL|非常复杂，不忍细看。不太准确的描述：CPA方法其实就是训练出一个CVAE解码器，根据s和内部维护的同步的k，解码出动作序列e。 而训练CVAE解码器的监督学习的数据，来自自回归决策机制训练出来的CTCE的MARL策略|合作，离线学习|离线学习|
-||AAAI|**(VMIX)Value_Decomposition_Multi_Agent_Actor_Critics**||||
+||AAAI|(VDAC)Value_Decomposition_Multi_Agent_Actor_Critics|把价值分解用于Actor-Critic方法，基于A2C架构，提出了VDAC两个变种：VDAC-Sum和VDAC-Mix|合作，全局/共享奖励|CTDE-价值分解|
 ||AAAI|**T2MAC: Targeted and Trusted Multi-Agent Communication through Selective Engagement and Evidence-Driven Integration**|本论文提出了T2MAC方法，目的是让合作场景下agent间更加准确的有选择的通信。**摒弃传统广播机制**，通过通信选择网络动态学习“何时通信”及“与谁通信”。采用 Dirichlet 分布表示智能体策略。|合作，共享全局奖励|通信|
 |2|AAAI|**GRSN-Gated Recurrent Spiking Neurons for POMDPs and MARL**|脉冲神经网路，可以让计算开销更小、且天然带有时序信息、更加接近生物大脑的原理，但是应用于RL时存在一个问题：SNN的多个时间步才能产生一步RL决策，也就是存在时序不匹配。本论文提出了一种对齐范式（TAP）来解决该问题，并提出了门限循环脉冲神经元可应用于TAP。由于我本人缺乏SNN的基础，没有深入阅读。|不限，是基础架构的创新|基础架构创新|
 |3|AAAI|**MARC-Investigating Relational State Abstraction in Collaborative MARL**|论文认为，影响样本效率的一个关键因素是：agent的观测如何表示。而空间关系提供了agent以及物体间相对位置与方向，对于导航、协同合作都是至关重要的。论文聚焦在agent间无通信的合作MARL场景，提出了**MARC**框架（Multi Agent Relational Critic)，将agent的观测表示为空间的相对位置，并利用图卷积网络（GCN）进行处理，从而学习到结构化的观测表示。|合作，个体奖励|状态表示|
