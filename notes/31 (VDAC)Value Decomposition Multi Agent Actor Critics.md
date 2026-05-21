@@ -71,4 +71,4 @@ AAAI'2021
 
 ### 7 代码
 
-官方没有提供代码，但是[玄策](https://github.com/agi-brain/xuance)这个年轻的库有提供。另外这个[热心网友](https://github.com/hahayonghuming/VDACs)也有提供。可惜pymarl2没有提供VDAC的实现。
+官方没有提供代码，但是[玄策](https://github.com/agi-brain/xuance)这个年轻的库有提供。另外这个[热心网友](https://github.com/hahayonghuming/VDACs)也有提供。[pymarl2](https://github.com/hijkzzz/pymarl2)有提供，名字叫VMIX。
