@@ -71,7 +71,7 @@
 |51|NeurIPS|NeurIPS-2023-imp-marl-a-suite-of-environments-for-large-scale-infrastructure-management-planning-via-marl-Paper-Datasets_and_Benchmarks||||
 |52|NeurIPS|NeurIPS-2023-scalable-primal-dual-actor-critic-method-for-safe-multi-agent-rl-with-general-utilities-Paper-Conference||||
 |53|NeurIPS|NeurIPS-2024-dispelling-the-mirage-of-progress-in-offline-marl-through-standardised-baselines-and-evaluation-Paper-Datasets_and_Benchmarks_Track||||
-||NeurIPS|**(Weighted QMIX) Expanding Monotonic Value Function Factorisation**||||
+||NeurIPS|**(Weighted QMIX) Expanding Monotonic Value Function Factorisation**|在QMIX的基础上引入了额外的无单调性限制的Q网络。在计算损失函数中 TD 目标 y 时，无单调性限制的Q网络用于评估联合动作u的Q值作为目标y。在更新网络时候，对每个transition的损失引入规则化的权重得到加权后的损失函数。WQMIX既打破了 QMIX 无法表达非单调价值函数的局限，又保证了算法在复杂协同任务中能稳定恢复出最优策略。|||
 ||NeurIPS|**(LICA) Learning Implicit Credit Assignment for Cooperative Multi-Agent Reinforcement Learning**||||
 |54|surveys|Multi-agent deep reinforcement learning a survey||||
 |55|surveys|Multi-Agent Reinforcement Learning-A Selective Overview of Theories and Algorithms||||
