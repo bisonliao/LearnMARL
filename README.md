@@ -27,7 +27,7 @@
 |17|basic/??|**(IPPO)Is Independent Learning All You Need in the StarCraft Multi-Agent Challenge**|各agent共享A-C神经网络参数;各agent输入局部观测的最近几帧的堆叠，critic也只输入局部观测；使用全局的共享奖励，奖励不分解，每个agent直接使用全局奖励。这个在理论上不合理，涉及到credit assignment问题，但是论文强调了通过clipping等机制能克服；调参很重要：clipping机制（包括policy/value clipping）、优势函数归一化、神经网络参数初始化（截断正态分布）<br/>；论文中的IPPO方法没有用到POMDPs场景下常见的RNN+BPTT机制，而是通过帧堆叠+时序卷积（conv1d，因为SMAC环境下是结构化的局部观测）来处理。||独立学习|
 ||basic/PLOS|**（IDQN IQL）Multiagent cooperation and competition with deep reinforcement learning**|真的就是独立的DQN思路：不共享网络参数，每个agent各自DQN算法各自获得个体奖励，每个agent都能看到全局的状态（Pong游戏画面）。通过调整个体的奖励实现合作和竞争。|合作/竞争，局部/个体奖励|独立学习|
 |18|basic/NeurIPS|**(MAPPO)The Surprising Effectiveness of PPO in Cooperative Multi-Agent Games**|在PPO的基础上做细微修改：所有agent同构，共享A-C网络；采取CTDE范式，价值网络可以输入全局信息，仅用于训练阶段。|合作， 全局/共享奖励|CTDE|
-|19|basic/ICML|(QTRAN)Learning to Factorize with Transformation for Cooperative Multi-Agent Reinforcement learning|类似QMix/VDN，但是QTRAN能够适配更广泛的MARL任务。QMix/VDN适用的价值分解场合有限，例如公地悲剧/囚徒困境场景就不满足线性可加和单调递增的约束。|合作，全局/共享奖励|CTDE-价值分解|
+|19|basic/ICML|**(QTRAN)Learning to Factorize with Transformation for Cooperative Multi-Agent Reinforcement learning**|类似QMix/VDN，但是QTRAN能够适配更广泛的MARL任务。QMix/VDN适用的价值分解场合有限，例如公地悲剧/囚徒困境场景就不满足线性可加和单调递增的约束。|合作，全局/共享奖励|CTDE-价值分解|
 |20|NeurIPS(2020)|**1 (MADDPG)Multi-Agent Actor-Critic for Mixed Cooperative-Competitive Environments**|N个agent，每个agent 使用DDPG算法，他们之间不共享神经网络，也不共享Replay Buffer。actor输入局部观测，critic输入上帝视角（所有agent的观测+所有agent的动作都输入），为actor的优化提供方向。|竞争/合作/mix，局部/个体奖励|CTDE|
 |21|basic/AAAI|**2 (COMA)Counterfactual Multi-Agent Policy Gradients**|所有agent共享一套actor-critic网络；训练时候，全局的信息可以用于critic输入以帮助训练；COMA的Q价值函数的设计非常巧妙，可以输入其他所有agent的动作、全局状态、目标agent的id信息，输出目标agent的所有动作的价值，据此集合目标agent的动作分布，就可以计算目标agent的动作的价值期望，再用具体某动作的价值减去价值期望，就是该具体动作的优势，用于策略梯度更新。这就是反事实用于credit assign。|合作，全局/共享奖励|CTDE-价值分解|
 |22|basic/ICML|**3 QMIX-Monotonic Value Function Factorisation for Deep Multi-Agent Reinforcement Learning**|所有agent共享Q网络和Mixer网络。合作且只需要全局奖励的场景下，通过一个可学习的mixer网络把N个agent的q值做线性加和得到全局的Q值，基于这个全局的Q值来推导损失函数和反向传播，从而学习N个Q网络和mixer网络。mixer网络负责学习贡献分配。|合作，全局/共享奖励|CTDE-价值分解|
@@ -47,7 +47,7 @@
 |34|ICLR|Sample-Efficient Multi-Agent RL-An Optimization Perspective||||
 |35|ICLR|UPDeT-Universal Multi-agent RL via Policy Decoupling with Transformers||||
 ||ICLR|Maximum Entropy Heterogeneous-Agent Reinforcement Learning||||
-||ICLR|**(RIIT) Rethinking the Implementation Tricks and Monotonicity Constraint in Cooperative Multi-Agent Reinforcement Learning**||||
+||ICLR|**(RIIT) Rethinking the Implementation Tricks and Monotonicity Constraint in Cooperative Multi-Agent Reinforcement Learning**|又一个将价值分解应用到Actor-Critic范式的方法|合作，全局共享奖励|CTDE-价值分解|
 ||ICLR|MAGPO-Multi Agent Guided Policy Optimization|MAGPO是一种CTDE方法，但是却不是论文中提到的vanilla CTDE，它融合了CTCE典型方法（MAT/Sable）和CTDS的做法，提升了CTDE方法的对全局信息的利用效果。使用类PPO整体框架，训练中心化的自回归向导（教师），向导策略允许agents序列化的输出动作，每个agents可以看到前面agents的动作，并充分利用全局协同信息，去中心化学生输入自己的局部观测，损失函数采取KL散度约束来紧密对齐向导策略。|合作，全局共享奖励|CTDE-序列化决策|
 ||ICLR|**(DOP) off-policy multi-agent decomposed policy gradients.**|我们提出了DOP， 把价值函数分解的思路（例如QMIX/VDN）引入multi-agent actor-critic框架里，将集中式评论者分解为依赖于局部动作的各个局部评论者的加权线性求和，并采取off-policy的方式训练，可以用于离散动作空间或者连续动作空间的任务。|合作，全局共享奖励|CTDE-价值分解|
 ||ICLR|**(QPLEX)DUPLEX DUELING MULTI-AGENT Q-Learning**|QPLEX 引入了对决结构 Q = V + A 来表示联合和个体（双重）动作价值函数，然后将 IGM 原则重新形式化为基于优势的 IGM。这种重构将IGM一致性转化为对优势函数取值范围的约束，从而促进具有线性分解结构的动作-价值函数学习。QPLEX 显示了支持离线训练的能力，它能够高效利用多来源离线数据，无需额外的在线探索。|合作，全局共享奖励|CTDE-价值分解|
