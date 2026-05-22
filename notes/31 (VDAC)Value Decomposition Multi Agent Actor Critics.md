@@ -80,3 +80,10 @@ python src/main.py --config=vmix --env-config=sc2 with env_args.map_name=2s3z
 ```
 
 ![image-20260522095448211](img/image-20260522095448211.png)
+
+pymarl2的代码并不直观，因为要做到组件复用。我让cursor帮我根据pymarl2的实现，生成了[单文件版本](code/clean_vmix.py)，用简单任务训练可以收敛，不过环境的封装是依赖pymarl2已有的实现的：
+
+```shell
+python clean/clean_vmix.py
+```
+
