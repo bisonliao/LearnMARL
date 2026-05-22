@@ -100,3 +100,12 @@ QMIX作为MARL领域最具代表性的基线算法，通过引入“单调性约
 ### 6 代码
 
 见 [pymarl2](https://github.com/hijkzzz/pymarl2) 代码，是论文作者维护的
+
+训练了一个简单场景，RIIT 相比其他算法性能波动更大：
+
+```shell
+python src/main.py --config=riit --env-config=sc2 with env_args.map_name=2s3z
+```
+
+![image-20260522115720695](img/image-20260522115720695.png)
+

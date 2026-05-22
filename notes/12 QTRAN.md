@@ -86,3 +86,5 @@ bison:这个思想在COMA方法里也使用了。
 从star和issues等数据看，影响力比较小，但实际训练中，`L_nopt` 约束过松、收敛慢、超参敏感、计算成本高。在SMAC等复杂 MARL 环境中，QMIX 的实际表现有时反而优于 QTRAN。
 
 因此后来又有人在ICLR 2020发表了 QTRAN++，结果QTRAN++连代码都没有提供。
+
+[pymarl2](https://github.com/hijkzzz/pymarl2)有实现QTRAN

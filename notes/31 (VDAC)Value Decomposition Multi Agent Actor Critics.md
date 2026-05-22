@@ -72,3 +72,11 @@ AAAI'2021
 ### 7 代码
 
 官方没有提供代码，但是[玄策](https://github.com/agi-brain/xuance)这个年轻的库有提供。另外这个[热心网友](https://github.com/hahayonghuming/VDACs)也有提供。[pymarl2](https://github.com/hijkzzz/pymarl2)有提供，名字叫VMIX。
+
+用pymarl2中的实现尝试训练了一个简单的场景：
+
+```shell
+python src/main.py --config=vmix --env-config=sc2 with env_args.map_name=2s3z
+```
+
+![image-20260522095448211](img/image-20260522095448211.png)
