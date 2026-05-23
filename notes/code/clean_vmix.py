@@ -791,13 +791,13 @@ class VMIXLearner:
     def train(self, batch: EpisodeBatch, t_env: int) -> Dict[str, float]:
         """对一个 batch 的 episode 做一次梯度更新，返回标量日志。"""
         seq_len = batch.data["obs"].shape[1]
-        rewards = batch["reward"][:, : seq_len - 1]
+        rewards = batch["reward"][:, : seq_len - 1]  # 取前 T-1 步：最后一步用于 bootstrap，无法计算 TD error
         actions = batch["actions"]
-        terminated = batch["terminated"][:, : seq_len - 1].float()
-        mask = batch["filled"][:, : seq_len - 1].float()
-        mask[:, 1:] = mask[:, 1:] * (1 - terminated[:, :-1])
-        critic_mask = mask.clone()
-        agent_mask = mask.repeat(1, 1, self.n_agents).reshape(-1)
+        terminated = batch["terminated"][:, : seq_len - 1].float()  # 同上，只到 T-1
+        mask = batch["filled"][:, : seq_len - 1].float()  # 有效时间步 mask（排除 padding），长度 T-1
+        mask[:, 1:] = mask[:, 1:] * (1 - terminated[:, :-1])  # episode 结束后的步标记为无效（不再参与 loss 计算）
+        critic_mask = mask.clone()  # 用于 value function loss 的 mask（当前与 mask 相同）
+        agent_mask = mask.repeat(1, 1, self.n_agents).reshape(-1)  # 扩展到 [B, T-1, A] 再展平，用于对每个 agent 的 loss 做平均
 
         adv, td_err, log_pi, entropy = self._compute_advantages(
             batch, rewards, terminated, actions, critic_mask
@@ -824,16 +824,16 @@ class VMIXLearner:
 
         self.optimiser.zero_grad()
         loss.backward()
-        grad_norm = th.nn.utils.clip_grad_norm_(self.params, self.cfg.grad_norm_clip)
-        if not th.isfinite(grad_norm):
-            self.optimiser.zero_grad()
+        grad_norm = th.nn.utils.clip_grad_norm_(self.params, self.cfg.grad_norm_clip)  # 梯度裁剪，防止梯度爆炸
+        if not th.isfinite(grad_norm):  # 如果梯度包含 NaN/Inf（常见于训练不稳定时），跳过本次更新，避免污染参数
+            self.optimiser.zero_grad()  # 清除梯度，防止无效梯度累积
             return {
                 "loss": loss.item(),
                 "pg_loss": pg_loss.item(),
                 "vf_loss": vf_loss.item(),
                 "ent_loss": ent_loss.item(),
                 "grad_norm": 0.0,
-                "skipped": 1.0,
+                "skipped": 1.0,  # 标记本次更新被跳过
             }
         self.optimiser.step()
 
@@ -1053,6 +1053,9 @@ def train(cfg: VMIXConfig) -> None:
     last_log_t = 0
     start = time.time()
 
+    total_train_steps = 0
+    total_skipped_steps = 0
+
     log_dir = os.path.join(_REPO_ROOT, "results/tb_logs", f"vmix_{cfg.map_name}_{cfg.seed}_{int(time.time())}")
     os.makedirs(log_dir, exist_ok=True)
     writer = SummaryWriter(log_dir=log_dir)
@@ -1109,6 +1112,9 @@ def train(cfg: VMIXConfig) -> None:
                         sample.data[k] = sample.data[k][:, :max_t] # 按取样中的最大有效轨迹的长度截断
                     sample.max_seq_length = max_t
                 stats = learner.train(sample, t_env)
+                total_train_steps += 1
+                if stats.get("skipped", 0) > 0:
+                    total_skipped_steps += 1
 
             # --- 日志 ---
             if t_env - last_log_t >= cfg.log_interval:
@@ -1135,6 +1141,10 @@ def train(cfg: VMIXConfig) -> None:
                     writer.add_scalar("train/vf_loss", stats.get("vf_loss", 0.0), t_env)
                     writer.add_scalar("train/ent_loss", stats.get("ent_loss", 0.0), t_env)
                     writer.add_scalar("train/grad_norm", stats.get("grad_norm", 0.0), t_env)
+                writer.add_scalar("train/total_train_steps", total_train_steps, t_env)
+                writer.add_scalar("train/total_skipped_steps", total_skipped_steps, t_env)
+                if total_train_steps > 0:
+                    writer.add_scalar("train/skip_ratio", total_skipped_steps / total_train_steps, t_env)
 
             # --- 测试 ---
             if t_env - last_test_t >= cfg.test_interval:
