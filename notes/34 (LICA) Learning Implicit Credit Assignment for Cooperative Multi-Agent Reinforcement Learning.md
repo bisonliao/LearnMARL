@@ -51,7 +51,9 @@ NeurIPS'2020
    1. **具体操作**：智能体网络输出各个离散动作的概率向量（例如 [0.7,0.2,0.1][0.7,0.2,0.1]），LICA 不进行实际的离散采样，而是直接把这个连续的概率向量输入到 Mixing Critic 中计算 Q 值。
    2. **为什么这么做**：作者认为，概率分布向量比单一采样出的 One-hot 动作包含了更丰富的“行为意图”信息。作为一种“更软（softer）”的输入，它不仅能自然实现端到端的可导（无需引入额外的噪声分布），还能降低策略梯度的方差，使得训练更快、更稳定。
 
-   
+
+
+值得特别注意的是：**论文强调"用概率分布比用采样动作更好"，指的是 Actor 训练阶段 （公式 4），而不是 TD 训练阶段。TD 训练仍然需要基于实际动作的 one-hot 来计算 TD error。** 我也是看pymarl2的代码才发现我理解错了。
 
 **Gumbel-Softmax方法：**
 
@@ -72,3 +74,11 @@ NeurIPS'2020
 ### 6 代码
 
 论文提供了[官方代码](https://github.com/mzho7212/LICA)。另外[PyMARL2](https://github.com/hijkzzz/pymarl2)也提供了LICA实现。
+
+让AI帮我从PyMARL2的实现里提炼出[单文件的LICA方法的实现](code/clean_lica.py)，不过环境的并发封装还是依赖pymarl2项目。训练一个简单的任务2s3z能够收敛：
+
+```shell
+python clean/clean_lica.py
+```
+
+<img src="img/image-20260523150501375.png" alt="image-20260523150501375" style="zoom:80%;" />
