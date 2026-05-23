@@ -87,3 +87,6 @@ pymarl2的代码并不直观，因为要做到组件复用。我让cursor帮我�
 python clean/clean_vmix.py
 ```
 
+能够收敛，但感觉胜率还是不够高：
+
+![image-20260523110059708](img/image-20260523110059708.png)

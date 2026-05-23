@@ -29,7 +29,7 @@
 |18|basic/NeurIPS|**(MAPPO)The Surprising Effectiveness of PPO in Cooperative Multi-Agent Games**|在PPO的基础上做细微修改：所有agent同构，共享A-C网络；采取CTDE范式，价值网络可以输入全局信息，仅用于训练阶段。|合作， 全局/共享奖励|CTDE|
 |19|basic/ICML|**(QTRAN)Learning to Factorize with Transformation for Cooperative Multi-Agent Reinforcement learning**|类似QMix/VDN，但是QTRAN能够适配更广泛的MARL任务。QMix/VDN适用的价值分解场合有限，例如公地悲剧/囚徒困境场景就不满足线性可加和单调递增的约束。|合作，全局/共享奖励|CTDE-价值分解|
 |20|NeurIPS(2020)|**1 (MADDPG)Multi-Agent Actor-Critic for Mixed Cooperative-Competitive Environments**|N个agent，每个agent 使用DDPG算法，他们之间不共享神经网络，也不共享Replay Buffer。actor输入局部观测，critic输入上帝视角（所有agent的观测+所有agent的动作都输入），为actor的优化提供方向。|竞争/合作/mix，局部/个体奖励|CTDE|
-|21|basic/AAAI|**2 (COMA)Counterfactual Multi-Agent Policy Gradients**|所有agent共享一套actor-critic网络；训练时候，全局的信息可以用于critic输入以帮助训练；COMA的Q价值函数的设计非常巧妙，可以输入其他所有agent的动作、全局状态、目标agent的id信息，输出目标agent的所有动作的价值，据此集合目标agent的动作分布，就可以计算目标agent的动作的价值期望，再用具体某动作的价值减去价值期望，就是该具体动作的优势，用于策略梯度更新。这就是反事实用于credit assign。|合作，全局/共享奖励|CTDE-价值分解|
+|21|basic/AAAI|**2 (COMA)Counterfactual Multi-Agent Policy Gradients**|所有agent共享一套actor-critic网络；训练时候，全局的信息可以用于critic输入以帮助训练；COMA的Q价值函数的设计非常巧妙，可以输入其他所有agent的动作、全局状态、目标agent的id信息，输出目标agent的所有动作的价值，据此集合目标agent的动作分布，就可以计算目标agent的动作的价值期望，再用具体某动作的价值减去价值期望，就是该具体动作的优势，用于策略梯度更新。这就是反事实用于credit assign。|合作，全局/共享奖励|CTDE-信用分配|
 |22|basic/ICML|**3 QMIX-Monotonic Value Function Factorisation for Deep Multi-Agent Reinforcement Learning**|所有agent共享Q网络和Mixer网络。合作且只需要全局奖励的场景下，通过一个可学习的mixer网络把N个agent的q值做线性加和得到全局的Q值，基于这个全局的Q值来推导损失函数和反向传播，从而学习N个Q网络和mixer网络。mixer网络负责学习贡献分配。|合作，全局/共享奖励|CTDE-价值分解|
 |23|basic/AAMAS|**4(VDN)Value Decomposition Networks for Cooperative Multi-Agent Reinforcement Learning**|所有agent共享Q网络。类似QMix，区别只是直接用系数1把N个agent的q值做线性加和得到全局的Q值，并强调用DRQN|合作，全局/共享奖励|CTDE-价值分解|
 |24|basic/ICML|**(TarMAC)Targeted Multi-Agent Communication**|类似MADDPG的架构，Actor内置通信机制。agent间通信，每个agent输出的消息构成为K,V，并输出一个Q表示我方关注什么消息。每个agent的Q与其他所有agent的KV做注意力计算得到该agent从其他agent获得的信息，如果两个agent需要更多的通信，那么K和Q的点积会更大，从而该K对应的V会在最终消息构成里占比更高。该通信机制不需要额外的学习机制，和RL的训练一起做到了端到端。每个时间步之间可以多轮通信。|合作，全局/共享奖励|通信|
@@ -71,8 +71,8 @@
 |51|NeurIPS|NeurIPS-2023-imp-marl-a-suite-of-environments-for-large-scale-infrastructure-management-planning-via-marl-Paper-Datasets_and_Benchmarks||||
 |52|NeurIPS|NeurIPS-2023-scalable-primal-dual-actor-critic-method-for-safe-multi-agent-rl-with-general-utilities-Paper-Conference||||
 |53|NeurIPS|NeurIPS-2024-dispelling-the-mirage-of-progress-in-offline-marl-through-standardised-baselines-and-evaluation-Paper-Datasets_and_Benchmarks_Track||||
-||NeurIPS|**(Weighted QMIX) Expanding Monotonic Value Function Factorisation**|在QMIX的基础上引入了额外的无单调性限制的Q网络。在计算损失函数中 TD 目标 y 时，无单调性限制的Q网络用于评估联合动作u的Q值作为目标y。在更新网络时候，对每个transition的损失引入规则化的权重得到加权后的损失函数。WQMIX既打破了 QMIX 无法表达非单调价值函数的局限，又保证了算法在复杂协同任务中能稳定恢复出最优策略。|||
-||NeurIPS|**(LICA) Learning Implicit Credit Assignment for Cooperative Multi-Agent Reinforcement Learning**||||
+||NeurIPS|**(Weighted QMIX) Expanding Monotonic Value Function Factorisation**|在QMIX的基础上引入了额外的无单调性限制的Q网络。在计算损失函数中 TD 目标 y 时，无单调性限制的Q网络用于评估联合动作u的Q值作为目标y。在更新网络时候，对每个transition的损失引入规则化的权重得到加权后的损失函数。WQMIX既打破了 QMIX 无法表达非单调价值函数的局限，又保证了算法在复杂协同任务中能稳定恢复出最优策略。|合作，全局/共享奖励|CTDE-价值分解|
+||NeurIPS|**(LICA) Learning Implicit Credit Assignment for Cooperative Multi-Agent Reinforcement Learning**|LICA利用了两个关键组件：一个集中式评价超网络（centralized critic hypernetwork），它将状态表示整合到策略梯度中；以及一种自适应熵正则化方案，用于动态控制策略的随机性，从而鼓励在整个训练过程中进行持久且一致的智能体探索。|合作，全局/共享奖励|CTDE-信用分配|
 |54|surveys|Multi-agent deep reinforcement learning a survey||||
 |55|surveys|Multi-Agent Reinforcement Learning-A Selective Overview of Theories and Algorithms||||
 |56|surveys|The_world_of_Independent_learners_is_not_Markovian||||
