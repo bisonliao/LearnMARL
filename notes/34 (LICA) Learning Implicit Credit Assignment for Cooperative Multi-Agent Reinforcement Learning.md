@@ -78,7 +78,14 @@ NeurIPS'2020
 让AI帮我从PyMARL2的实现里提炼出[单文件的LICA方法的实现](code/clean_lica.py)，不过环境的并发封装还是依赖pymarl2项目。训练一个简单的任务2s3z能够收敛：
 
 ```shell
-python clean/clean_lica.py
+python clean/clean_lica.py # 简单任务 2s3z
 ```
 
 <img src="img/image-20260523150501375.png" alt="image-20260523150501375" style="zoom:80%;" />
+
+```shell
+python clean/clean_lica.py --map '8m_vs_9m' # 一个更难的任务
+```
+
+![image-20260525073633308](img/image-20260525073633308.png)
+
