@@ -45,8 +45,8 @@
 |32|ICLR|Exploiting Structure in Offline Multi-Agent RL-The Benefits of Low Interaction Rank||||
 |33|ICLR|Jensen-Shannon Divergence in Safe Multi- Agent RL||||
 |34|ICLR|Sample-Efficient Multi-Agent RL-An Optimization Perspective||||
-|35|ICLR|UPDeT-Universal Multi-agent RL via Policy Decoupling with Transformers|UPDeT替代典型CTDE方法中的个体动作价值网络并做到同一类任务中的不同场景保持架构不变，不用新增神经网络参数，从而实现可迁移。具体做法就是1）使用Transformer encoder来适配观测到的实体个数变化；2）使用Aggregate/Preserve/Abandon三种预设的子网络的动态组合让动作输出维度随观测实体数量动态生成。|可迁移||
-||ICLR|Maximum Entropy Heterogeneous-Agent Reinforcement Learning||||
+|35|ICLR|UPDeT-Universal Multi-agent RL via Policy Decoupling with Transformers|UPDeT替代典型CTDE方法中的个体动作价值网络并做到同一类任务中的不同场景保持架构不变，不用新增神经网络参数，从而实现可迁移。具体做法就是1）使用Transformer encoder来适配观测到的实体个数变化；2）使用Aggregate/Preserve/Abandon三种预设的子网络的动态组合让动作输出维度随观测实体数量动态生成。|合作，全局共享奖励|通用性和可迁移|
+||ICLR|Maximum Entropy Heterogeneous-Agent Reinforcement Learning|介绍了HARL算法系列中的HASAC算法|合作，全局共享奖励|CTDE-序列化决策|
 ||ICLR|**(RIIT) Rethinking the Implementation Tricks and Monotonicity Constraint in Cooperative Multi-Agent Reinforcement Learning**|又一个将价值分解应用到Actor-Critic范式的方法|合作，全局共享奖励|CTDE-价值分解|
 ||ICLR|MAGPO-Multi Agent Guided Policy Optimization|MAGPO是一种CTDE方法，但是却不是论文中提到的vanilla CTDE，它融合了CTCE典型方法（MAT/Sable）和CTDS的做法，提升了CTDE方法的对全局信息的利用效果。使用类PPO整体框架，训练中心化的自回归向导（教师），向导策略允许agents序列化的输出动作，每个agents可以看到前面agents的动作，并充分利用全局协同信息，去中心化学生输入自己的局部观测，损失函数采取KL散度约束来紧密对齐向导策略。|合作，全局共享奖励|CTDE-序列化决策|
 ||ICLR|**(DOP) off-policy multi-agent decomposed policy gradients.**|我们提出了DOP， 把价值函数分解的思路（例如QMIX/VDN）引入multi-agent actor-critic框架里，将集中式评论者分解为依赖于局部动作的各个局部评论者的加权线性求和，并采取off-policy的方式训练，可以用于离散动作空间或者连续动作空间的任务。|合作，全局共享奖励|CTDE-价值分解|
