@@ -76,7 +76,7 @@
 |54|surveys|Multi-agent deep reinforcement learning a survey||||
 |55|surveys|Multi-Agent Reinforcement Learning-A Selective Overview of Theories and Algorithms||||
 |56|surveys|The_world_of_Independent_learners_is_not_Markovian||||
-|57|basic/ICML|Mean Field Multi-Agent Reinforcement Learning||||
+|57|ICML|Mean Field Multi-Agent Reinforcement Learning|均值场MARL以“个体与群体（邻居）平均动作”的两体交互近似多体交互，破解大规模维度灾难。|一般和（General-Sum）随机博弈，采用个体奖励|维度灾难|
 |58|basic/ICML|Stabilising Experience Replay for Deep Multi-Agent Reinforcement Learning||||
 |59|basic/ICML|Actor-Attention-Critic for Multi-Agent Reinforcement Learning||||
 |60|basic/ICML|Deep Decentralized Multi-task Multi-Agent Reinforcement Learning under Partial Observability||||
