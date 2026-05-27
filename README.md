@@ -57,7 +57,7 @@
 |37|ICML|ICML-2022-The Power of Exploiter Provable Multi-Agent RL in Large State Spaces||||
 |38|ICML|ICML-2023-Partially Observable Multi-agent RL with (Quasi-)Efficiency The Blessing of Information Sharing||||
 |39|ICML|ICML-2025-Incentivize without Bonus Provably Efficient Model-based Online Multi-agent RL for Markov Games||||
-|40|ICML|ICML-2025-Sable-a Performant, Efficient and Scalable Sequence Model for MARL||||
+|40|ICML|**ICML-2025-Sable-a Performant, Efficient and Scalable Sequence Model for MARL**|类似MAT一种序列化的CTCE方法，Sable使用的是Retentive Networks(号称Transformer的继任者)，实现了高性能（45个任务有36个打败了SOTA方法）、高内存利用率（内存使用量与agent数量是线性关系）、高扩展性（实验中高达1000个agent）|合作，全局/共享奖励|CTCE-序列化决策|
 |41|IJCAI|CADP-Towards Better Centralized Learning for Decentralized Execution in MARL||||
 |42|NeurIPS|NeurIPS-2020-Flatland Competition 2020-MAPF and MARL for Efficient||||
 |43|NeurIPS|NeurIPS-2020-model-based-multi-agent-rl-in-zero-sum-markov-games-with-near-optimal-sample-complexity-Paper||||
