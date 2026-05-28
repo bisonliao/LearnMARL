@@ -82,7 +82,7 @@
 |60|basic/ICML|Deep Decentralized Multi-task Multi-Agent Reinforcement Learning under Partial Observability||||
 |61|basic/NeurIPS|Multi-Agent Common Knowledge Reinforcement Learning||||
 |62|basic/AAMAS|Multi-Agent Reinforcement Learning in Sequential Social Dilemmas||||
-|63|basic/ICLR|Graph Convolutional Reinforcement Learning||||
+|63|basic/ICLR|(DGN) Graph Convolutional Reinforcement Learning|一个利用图卷积的CTDE方法，基于DQN，所以叫做DGN。DGN在多个智能体间共享神经网络参数，每个智能体是图里的node，它的局部观测是node的属性；node和它的邻居智能体之间有边连接。然后DGN对这个图进行卷积计算，并且采用带注意力机制的关系卷积核计算每条边对本节点的权重。而且DGN还会对关系的表征进行时序正则化（temporally regularized），以帮助智能体学习协同策略。|合作，局部/个体奖励| CTDE-图卷积方法          |
 |64|basic/ICML|Multi-Agent Reinforcement Learning: Independent vs. Cooperative Agents||||
 
 关于MARL的agent间通信的机制，其实他们都很类似：
