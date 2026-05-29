@@ -46,6 +46,8 @@ MARL领域，多个智能体之间学会协同是非常重要的。通信、平�
 
 <img src="img/image-20260528104741451.png" alt="image-20260528104741451" style="zoom:80%;" />
 
+<img src="img/image-20260529122559806.png" alt="image-20260529122559806" style="zoom:80%;" />
+
 ### 4 Experiments
 
 简单摘录实验结果如下，更多数据见原文。
@@ -64,3 +66,8 @@ MARL领域，多个智能体之间学会协同是非常重要的。通信、平�
 
 提供了[官方代码](https://github.com/PKU-RL/DGN)，粗看代码是基于tensorflow和keras的。
 
+让AI基于pymarl2提供的SMAC环境实现了一个文件的[clean_dgn.py](code/clean_dgn.py)，对于 2s3z 简单任务可以收敛：
+
+![image-20260529134906870](img/image-20260529134906870.png)
+
+对于SMAC这种共享全局奖励的任务，实现的时候采取了VDN机制把各个agent的Q值加起来求损失，且没有开启KL散度正则。
