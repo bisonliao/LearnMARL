@@ -76,9 +76,9 @@
 |54|surveys|Multi-agent deep reinforcement learning a survey||||
 |55|surveys|Multi-Agent Reinforcement Learning-A Selective Overview of Theories and Algorithms||||
 |56|surveys|The_world_of_Independent_learners_is_not_Markovian||||
-|57|ICML|Mean Field Multi-Agent Reinforcement Learning|均值场MARL以“个体与群体（邻居）平均动作”的两体交互近似多体交互，破解大规模维度灾难。|一般和（General-Sum）随机博弈，采用个体奖励|维度灾难|
+|57|basic/ICML|(MFRL)Mean Field Multi-Agent Reinforcement Learning|均值场MARL以“个体与群体（邻居）平均动作”的两体交互近似多体交互，破解大规模维度灾难。|一般和（General-Sum）随机博弈，采用个体奖励|维度灾难|
 |58|basic/ICML|Stabilising Experience Replay for Deep Multi-Agent Reinforcement Learning|IQL引入神经网络后的IDQN 对于环境不稳定问题会更敏感，因为它使用了replay buffer，由于作为环境一部分的其他agent也在更新，所以replay buffer里的旧经验不再能反映当下的环境的dynamics，从而让模型的学习误入歧途。论文提出两个优化方案：对replay buffer中的每个经验引入重要性采样，从而降低旧经验在损失函数里的权重。第二个方案是引入时间戳信息从而增广Q函数输入的观测信息，避免（观测-动作）完全相同的新旧经验让模型学习到折中的次优策略。|合作，奖励形式不限|环境不稳定问题|
-|59|basic/ICML|Actor-Attention-Critic for Multi-Agent Reinforcement Learning||||
+|59|basic/ICML|（MAAC）Actor-Attention-Critic for Multi-Agent Reinforcement Learning|基于CTDE下的SAC范式，对集中训练的critic引入注意力机制，让每个agent动态的学习和选择哪些agent需要关注。并且和COMA一样使用反事实基线来计算优势函数，实现credit assignment。虽然是基于SAC，但该思想不限合作/竞争/混合，也不限于动作空间类型和奖励类型|不限竞合场景和奖励函数类型|CTDE-如何训练critic|
 |60|basic/ICML|Deep Decentralized Multi-task Multi-Agent Reinforcement Learning under Partial Observability||||
 |61|basic/NeurIPS|Multi-Agent Common Knowledge Reinforcement Learning||||
 |62|basic/AAMAS|Multi-Agent Reinforcement Learning in Sequential Social Dilemmas||||
