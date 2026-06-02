@@ -35,3 +35,8 @@ ICML'2019
 ### 6 代码
 
 提供了[官方代码](https://github.com/shariqiqbal2810/MAAC)，基于pytorch，看起来还比较正常，虽然比较久远了。
+
+让AI参考官方代码分别为SMACv2和MPE环境实现了 一个文件的MAAC方法训练过程，但是收敛效果都不好，前者的2s3z任务成功率不能稳定提升；后者的simple_spread任务成功率只有10%。[clean_maac.py](code/clean_maac.py)和[clean_maac2.py](code/clean_maac2.py)
+
+我认为AI写的clean_maac没有大的问题，官方的代码在simple_spread上的回合回报也只能上升到-130左右，和AI写的代码的结果是一致的。
+
