@@ -98,7 +98,8 @@ class KANQMIXConfig:
     kan_q_max: float = 10.0
     kan_slope_beta: float = 1.0
     positive_func: str = "softplus"  # softplus | abs | quadratic
-    edge_init_scale: float = 0.1
+    edge_init_scale: float = 0.02
+    kan_edge_scale: float = 1.0
     gate_eps: float = 1e-4
     monotonicity_probe_interval: int = 1000
 
@@ -125,7 +126,7 @@ class KANQMIXConfig:
     batch_size_run: int = 8
     buffer_size: int = 5000
     batch_size: int = 128
-    t_max: int = 10_050_000
+    t_max: int = 4_050_000
     test_interval: int = 10_000
     test_nepisode: int = 40
     log_interval: int = 2_000
@@ -138,6 +139,70 @@ class KANQMIXConfig:
     save_model_interval: int = 500_000
     save_edge_curves: bool = False
     edge_curve_interval: int = 50_000
+    task_hyperparams: bool = True
+    task_override_notes: List[str] = field(default_factory=list)
+
+
+def _override_if_not_cli(
+    cfg: KANQMIXConfig,
+    cli_overrides: set,
+    field_name: str,
+    value,
+    reason: str,
+) -> None:
+    """任务插件只覆盖命令行没有显式指定的字段。"""
+    if field_name in cli_overrides:
+        return
+    old = getattr(cfg, field_name)
+    if old != value:
+        setattr(cfg, field_name, value)
+        cfg.task_override_notes.append(f"{field_name}: {old} -> {value} ({reason})")
+
+
+def apply_task_hyperparameter_overrides(cfg: KANQMIXConfig, cli_overrides: set) -> KANQMIXConfig:
+    """
+    按 map_name 注入任务特定超参。
+
+    设计原则：
+      1. dataclass 默认值保持通用配置，不把某个地图的经验写死到全局默认；
+      2. 用户命令行显式传入的参数优先级最高；
+      3. 覆盖值尽量来自本项目已有 QMIX 配置/README 注释；
+      4. KAN 额外只调数值尺度，避免把方法本身改成另一个算法。
+    """
+    if not cfg.task_hyperparams:
+        return cfg
+
+    task = cfg.map_name.lower()
+    if task == "5m_vs_6m":
+        # README 将 5m_vs_6m 标为 hard map；qmix_high_sample_efficiency.yaml 注释建议
+        # td_lambda=0.3 for 6h_vs_8z and 5m_vs_6m。较小 lambda 能减少早期错误 bootstrap
+        # 在长 horizon hard map 中的累积污染。
+        _override_if_not_cli(cfg, cli_overrides, "td_lambda", 0.3, "PyMARL2 hard-map note for 5m_vs_6m")
+        # high_sample_efficiency 配置用更少并行环境和更小 batch/buffer，样本效率更高，速度慢一些。
+        _override_if_not_cli(cfg, cli_overrides, "batch_size_run", 4, "qmix_high_sample_efficiency schedule")
+        _override_if_not_cli(cfg, cli_overrides, "buffer_size", 2500, "qmix_high_sample_efficiency schedule")
+        _override_if_not_cli(cfg, cli_overrides, "batch_size", 64, "qmix_high_sample_efficiency schedule")
+        # 5m_vs_6m 早期胜率为 0 很常见，延长探索期通常比快速降到 0.05 更稳。
+        _override_if_not_cli(cfg, cli_overrides, "epsilon_anneal_time", 500_000, "longer exploration for hard SMAC map")
+        # KAN 边函数去中心化去掉后，初始 Q_tot 尺度可能偏大；缩小 mixer hidden 维度和
+        # 边函数 Q 轴范围，让初始输出更接近普通 QMIX mixer 的尺度，避免 return 早期坍缩。
+        _override_if_not_cli(cfg, cli_overrides, "mixing_embed_dim", 16, "KAN scale control for hard map")
+        _override_if_not_cli(cfg, cli_overrides, "kan_q_min", -5.0, "KAN scale control for hard map")
+        _override_if_not_cli(cfg, cli_overrides, "kan_q_max", 5.0, "KAN scale control for hard map")
+        _override_if_not_cli(cfg, cli_overrides, "edge_init_scale", 0.05, "smoother initial KAN edge diversity")
+        _override_if_not_cli(cfg, cli_overrides, "kan_edge_scale", 0.05, "keep initial KAN mixer output near QMIX scale")
+        _override_if_not_cli(cfg, cli_overrides, "lr", 5e-4, "slower KAN mixer optimization on hard map")
+
+    elif task == "6h_vs_8z":
+        _override_if_not_cli(cfg, cli_overrides, "td_lambda", 0.3, "PyMARL2 qmix.yaml note for 6h_vs_8z")
+        _override_if_not_cli(cfg, cli_overrides, "epsilon_anneal_time", 500_000, "PyMARL2 qmix.yaml note for 6h_vs_8z")
+
+    elif task == "3s5z_vs_3s6z":
+        _override_if_not_cli(cfg, cli_overrides, "batch_size_run", 4, "PyMARL2 qmix.yaml note for 3s5z_vs_3s6z")
+        _override_if_not_cli(cfg, cli_overrides, "buffer_size", 2500, "PyMARL2 qmix.yaml note for 3s5z_vs_3s6z")
+        _override_if_not_cli(cfg, cli_overrides, "batch_size", 64, "PyMARL2 qmix.yaml note for 3s5z_vs_3s6z")
+
+    return cfg
 
 
 class EpsilonSchedule:
@@ -240,9 +305,11 @@ class MonotonePWLEdges(nn.Module):
         self.q_min = float(q_min)  # 转为 Python float，避免后面和 Tensor 标量混用
         self.q_max = float(q_max)  # 同上，作为固定插值边界
         self.slope_beta = float(slope_beta)  # softplus 的 beta 超参，影响正斜率映射
+        # base 是每条边函数最左端 knot 的自由偏移，shape: [n_agents, embed_dim]
+        self.base = nn.Parameter(th.zeros(n_agents, embed_dim))
         # raw_slopes 是每条线段的未约束斜率参数，shape: [n_agents, embed_dim, grid_size - 1]
         self.raw_slopes = nn.Parameter(
-            th.randn(n_agents, embed_dim, grid_size - 1) * init_scale  # 控制初始边函数之间的差异
+            th.randn(n_agents, embed_dim, grid_size - 1) * init_scale  # 小随机数初始化，避免初始曲线过陡
         )
 
     def knot_values(self) -> th.Tensor:
@@ -253,25 +320,27 @@ class MonotonePWLEdges(nn.Module):
         dx = (self.q_max - self.q_min) / (self.grid_size - 1)
         # 每段函数值增量 = 斜率 * 横轴长度，shape 仍为 [n_agents, embed_dim, grid_size - 1]
         increments = slopes * dx
-        # zero 表示最左端 knot 的函数值固定为 0；垂直偏置交给 hyper_b(s)/V(s)，减少冗余
-        zero = th.zeros(self.n_agents, self.embed_dim, 1, device=slopes.device, dtype=slopes.dtype)
+        # zero 表示最左端 knot 的函数值；unsqueeze 后 shape: [n_agents, embed_dim, 1]
+        zero = self.base.unsqueeze(-1)
         # 对增量做 cumulative sum，相当于从左到右积分出所有 knot value
         values = th.cat([zero, zero + increments.cumsum(dim=-1)], dim=-1)
+        # 去中心化只改变整体偏置，不改变斜率；这样可减少和 mixer bias/V(s) 的冗余
+        center = values.mean(dim=-1, keepdim=True)
         # 返回 shape: [n_agents, embed_dim, grid_size]，每条边函数在所有 knot 上的值
-        return values
+        return values - center
 
     def forward(self, qvals: th.Tensor) -> th.Tensor:
         """
         qvals:   [N, n_agents]，N 通常等于 batch_size * time_steps。
         returns: [N, n_agents, embed_dim]，即每个 Q_i 经过每条 phi_{i,h} 后的值。
         """
-        # 不再 clamp：区间内做线性插值，区间外用最左/最右线段的边界斜率线性外推
-        q = qvals
+        # clamp 到可解释曲线区间内；区间外采用边界值，避免 extrapolation 破坏稳定性
+        q = qvals.clamp(self.q_min, self.q_max)
         # 把真实 Q 值线性映射到 knot 坐标系，例如 [q_min,q_max] -> [0,grid_size-1]
         scaled = (q - self.q_min) / (self.q_max - self.q_min) * (self.grid_size - 1)
-        # left 是每个 Q 所在分段的左 knot 下标；区间外会被钉到首/末线段做线性外推
+        # left 是每个 Q 所在分段的左 knot 下标；最大只能到 grid_size-2，因为还要取 left+1
         left = th.floor(scaled).long().clamp(0, self.grid_size - 2)
-        # frac 是 Q 在当前分段内的相对位置；区间外 frac 可小于 0 或大于 1，正好表示外推
+        # frac 是 Q 在当前分段内的相对位置，用于线性插值；shape: [N, n_agents, 1]
         frac = (scaled - left.float()).unsqueeze(-1)
 
         # 取出所有边函数的 knot value，shape: [n_agents, embed_dim, grid_size]
@@ -284,7 +353,7 @@ class MonotonePWLEdges(nn.Module):
         v0 = th.gather(v, 3, left_idx).squeeze(-1)
         # v1 是右 knot 的函数值，shape: [N, n_agents, embed_dim]
         v1 = th.gather(v, 3, left_idx + 1).squeeze(-1)
-        # 线性插值/外推得到 phi_{i,h}(Q_i)；边界外仍沿正边界斜率延伸，所以梯度不归零
+        # 线性插值得到 phi_{i,h}(Q_i)；正斜率 knot 保证插值曲线也单调
         return v0 * (1.0 - frac) + v1 * frac
 
     @th.no_grad()
@@ -324,6 +393,7 @@ class KANQMixer(nn.Module):
         slope_beta: float,      # KAN 边函数 softplus 斜率参数
         positive_func: str,     # hypernet 输出转非负的方式: softplus/abs/quadratic
         edge_init_scale: float, # KAN raw slope 初始化尺度
+        edge_scale: float,      # KAN 边函数输出缩放，控制 mixer 初始数值尺度
         gate_eps: float,        # 非负 gate/weight 的下界，避免全零通道
     ):
         super().__init__()  # 初始化 nn.Module
@@ -331,6 +401,7 @@ class KANQMixer(nn.Module):
         self.state_dim = int(state_dim)  # 保存全局 state 展平后的维度
         self.embed_dim = embed_dim  # 保存 hidden 通道数
         self.positive_func = positive_func  # 保存正值映射策略，保证 QMIX 单调约束
+        self.edge_scale = edge_scale  # 保存边函数输出缩放；正数缩放不改变单调性
         self.gate_eps = gate_eps  # 给正值映射加一个小下界，提升训练初期稳定性
 
         # KAN 边函数 phi_{i,h}(Q_i)：输入每个 agent 的标量 Q_i，输出每个 hidden 通道的贡献
@@ -374,7 +445,7 @@ class KANQMixer(nn.Module):
         flat_s = states.reshape(bs * ts, self.state_dim)  # 合并 B/T，方便 hypernetwork 批处理
 
         # edge_vals[j,i,h] = phi_{i,h}(Q_i)，shape: [N, n_agents, embed_dim]
-        edge_vals = self.edges(flat_q)
+        edge_vals = self.edges(flat_q) * self.edge_scale
         # alpha 是 state-conditioned 非负 gate；非负性是 dQ_tot/dQ_i >= 0 的第二层来源
         alpha = _pos(
             self.hyper_alpha(flat_s).view(-1, self.n_agents, self.embed_dim),  # raw gate
@@ -830,7 +901,7 @@ class KANQMIXLearner:
         self.train_steps = 0
         self.last_target_update = 0
 
-    def train(self, batch: EpisodeBatch, t_env: int) -> Dict[str, float]:
+    def train(self, batch: EpisodeBatch, t_env: int, episode_num: int) -> Dict[str, float]:
         rewards = batch["reward"][:, :-1]
         actions = batch["actions"][:, :-1]
         terminated = batch["terminated"][:, :-1].float()
@@ -884,9 +955,9 @@ class KANQMIXLearner:
 
         self.train_steps += 1
         updated = 0.0
-        if self.train_steps - self.last_target_update >= self.cfg.target_update_interval:
+        if episode_num - self.last_target_update >= self.cfg.target_update_interval:
             self._update_targets()
-            self.last_target_update = self.train_steps
+            self.last_target_update = episode_num
             updated = 1.0
 
         denom = loss_mask.sum().clamp_min(1.0)
@@ -997,6 +1068,7 @@ def train(cfg: KANQMIXConfig) -> None:
         slope_beta=cfg.kan_slope_beta,
         positive_func=cfg.positive_func,
         edge_init_scale=cfg.edge_init_scale,
+        edge_scale=cfg.kan_edge_scale,
         gate_eps=cfg.gate_eps,
     ).to(device)
     learner = KANQMIXLearner(mac, mixer, cfg, device)
@@ -1016,8 +1088,13 @@ def train(cfg: KANQMIXConfig) -> None:
     )
     print(
         f"[clean_KAN-QMIX] KAN mixer: embed={cfg.mixing_embed_dim}, grid={cfg.kan_grid_size}, "
-        f"q_range=[{cfg.kan_q_min}, {cfg.kan_q_max}], positive={cfg.positive_func}"
+        f"q_range=[{cfg.kan_q_min}, {cfg.kan_q_max}], edge_scale={cfg.kan_edge_scale}, "
+        f"positive={cfg.positive_func}"
     )
+    if cfg.task_override_notes:
+        print("[clean_KAN-QMIX] task hyperparameter overrides:")
+        for note in cfg.task_override_notes:
+            print(f"  - {note}")
     print(f"[clean_KAN-QMIX] tensorboard log dir: {log_dir}")
 
     t_env = 0
@@ -1054,7 +1131,7 @@ def train(cfg: KANQMIXConfig) -> None:
             if buffer.can_sample(cfg.batch_size):
                 for _ in range(cfg.train_steps_per_rollout):
                     sample = buffer.sample(cfg.batch_size, device)
-                    last_train_log = learner.train(sample, t_env)
+                    last_train_log = learner.train(sample, t_env, episode_num)
 
             if t_env - last_log_t >= cfg.log_interval:
                 train_return = float(np.mean(last_returns)) if last_returns else 0.0
@@ -1164,6 +1241,7 @@ def parse_args() -> KANQMIXConfig:
     p.add_argument("--kan-q-min", type=float, default=None)
     p.add_argument("--kan-q-max", type=float, default=None)
     p.add_argument("--edge-init-scale", type=float, default=None)
+    p.add_argument("--kan-edge-scale", type=float, default=None)
     p.add_argument("--monotonicity-probe-interval", type=int, default=None)
     p.add_argument("--positive-func", choices=["softplus", "abs", "quadratic"], default=None)
     p.add_argument("--mac-obs-last-action", action="store_true")
@@ -1174,11 +1252,14 @@ def parse_args() -> KANQMIXConfig:
     p.add_argument("--save-model", action="store_true")
     p.add_argument("--save-edge-curves", action="store_true")
     p.add_argument("--edge-curve-interval", type=int, default=None)
+    p.add_argument("--no-task-hyperparams", action="store_true", help="disable map-name based hyperparameter overrides")
     args = p.parse_args()
 
     cfg = KANQMIXConfig(map_name=args.map, seed=args.seed, device=args.device)
     cfg.use_cuda = (args.device == "cuda") and not args.no_cuda
     cfg.env_extra_args = dict(args.env_arg)
+    cfg.task_hyperparams = not args.no_task_hyperparams
+    cli_overrides = set()
 
     for arg_name, field_name in [
         ("t_max", "t_max"),
@@ -1202,6 +1283,7 @@ def parse_args() -> KANQMIXConfig:
         ("kan_q_min", "kan_q_min"),
         ("kan_q_max", "kan_q_max"),
         ("edge_init_scale", "edge_init_scale"),
+        ("kan_edge_scale", "kan_edge_scale"),
         ("monotonicity_probe_interval", "monotonicity_probe_interval"),
         ("positive_func", "positive_func"),
         ("edge_curve_interval", "edge_curve_interval"),
@@ -1209,19 +1291,24 @@ def parse_args() -> KANQMIXConfig:
         value = getattr(args, arg_name)
         if value is not None:
             setattr(cfg, field_name, value)
+            cli_overrides.add(field_name)
     if args.mac_obs_last_action:
         cfg.mac_obs_last_action = True
+        cli_overrides.add("mac_obs_last_action")
     if args.no_mac_obs_last_action:
         cfg.mac_obs_last_action = False
+        cli_overrides.add("mac_obs_last_action")
     if args.env_obs_last_action:
         cfg.env_obs_last_action = True
+        cli_overrides.add("env_obs_last_action")
     if args.no_env_state_last_action:
         cfg.env_state_last_action = False
+        cli_overrides.add("env_state_last_action")
     if args.save_model:
         cfg.save_model = True
     if args.save_edge_curves:
         cfg.save_edge_curves = True
-    return cfg
+    return apply_task_hyperparameter_overrides(cfg, cli_overrides)
 
 
 if __name__ == "__main__":
