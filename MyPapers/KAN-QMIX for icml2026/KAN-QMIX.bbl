@@ -1,0 +1,332 @@
+\begin{thebibliography}{45}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Bernstein et~al.(2002)Bernstein, Givan, Immerman, and
+  Zilberstein]{bernstein2002complexity}
+Bernstein, D.~S., Givan, R., Immerman, N., and Zilberstein, S.
+\newblock The complexity of decentralized control of markov decision processes.
+\newblock \emph{Mathematics of Operations Research}, 27\penalty0 (4):\penalty0
+  819--840, 2002.
+
+\bibitem[Busoniu et~al.(2008)Busoniu, Babuska, and
+  De~Schutter]{busoniu2008survey}
+Busoniu, L., Babuska, R., and De~Schutter, B.
+\newblock A comprehensive survey of multiagent reinforcement learning.
+\newblock \emph{IEEE Transactions on Systems, Man, and Cybernetics, Part C},
+  38\penalty0 (2):\penalty0 156--172, 2008.
+
+\bibitem[Cybenko(1989)]{cybenko1989approximation}
+Cybenko, G.
+\newblock Approximation by superpositions of a sigmoidal function.
+\newblock \emph{Mathematics of Control, Signals and Systems}, 2\penalty0
+  (4):\penalty0 303--314, 1989.
+
+\bibitem[Das et~al.(2019)Das, Gervet, Romoff, Batra, Parikh, Rabbat, and
+  Pineau]{das2019tarmac}
+Das, A., Gervet, T., Romoff, J., Batra, D., Parikh, D., Rabbat, M., and Pineau,
+  J.
+\newblock {TarMAC}: Targeted multi-agent communication.
+\newblock In \emph{Proceedings of the 36th International Conference on Machine
+  Learning}, volume~97 of \emph{Proceedings of Machine Learning Research}, pp.\
+   1538--1546. PMLR, 2019.
+
+\bibitem[Ellis et~al.(2023)Ellis, Cook, Moalla, Samvelyan, Sun, Mahajan,
+  Foerster, and Whiteson]{ellis2023smacv2}
+Ellis, B., Cook, J., Moalla, S., Samvelyan, M., Sun, M., Mahajan, A., Foerster,
+  J.~N., and Whiteson, S.
+\newblock {SMACv2}: An improved benchmark for cooperative multi-agent
+  reinforcement learning.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~36, 2023.
+
+\bibitem[Foerster et~al.(2016)Foerster, Assael, de~Freitas, and
+  Whiteson]{foerster2016dial}
+Foerster, J., Assael, I.~A., de~Freitas, N., and Whiteson, S.
+\newblock Learning to communicate with deep multi-agent reinforcement learning.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~29, 2016.
+
+\bibitem[Foerster et~al.(2017)Foerster, Nardelli, Farquhar, Afouras, Torr,
+  Kohli, and Whiteson]{foerster2017stabilising}
+Foerster, J., Nardelli, N., Farquhar, G., Afouras, T., Torr, P. H.~S., Kohli,
+  P., and Whiteson, S.
+\newblock Stabilising experience replay for deep multi-agent reinforcement
+  learning.
+\newblock In \emph{Proceedings of the 34th International Conference on Machine
+  Learning}, volume~70 of \emph{Proceedings of Machine Learning Research}, pp.\
+   1146--1155. PMLR, 2017.
+
+\bibitem[Foerster et~al.(2018)Foerster, Farquhar, Afouras, Nardelli, and
+  Whiteson]{foerster2018coma}
+Foerster, J.~N., Farquhar, G., Afouras, T., Nardelli, N., and Whiteson, S.
+\newblock Counterfactual multi-agent policy gradients.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}, 2018.
+
+\bibitem[Fu et~al.(2022)Fu, Yu, Xu, Yang, and Wu]{fu2022revisiting}
+Fu, W., Yu, C., Xu, Z., Yang, J., and Wu, Y.
+\newblock Revisiting some common practices in cooperative multi-agent
+  reinforcement learning.
+\newblock In \emph{Proceedings of the 39th International Conference on Machine
+  Learning}, volume 162 of \emph{Proceedings of Machine Learning Research},
+  pp.\  6863--6877. PMLR, 2022.
+
+\bibitem[Gorsane et~al.(2022)Gorsane, Mahjoub, de~Kock, Dubb, Singh, and
+  Albrecht]{gorsane2022standardised}
+Gorsane, R., Mahjoub, O., de~Kock, R., Dubb, R., Singh, S., and Albrecht, S.~V.
+\newblock Towards a standardised performance evaluation protocol for
+  cooperative marl.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~35, pp.\  5510--5521, 2022.
+
+\bibitem[Hausknecht \& Stone(2015)Hausknecht and Stone]{hausknecht2015drqn}
+Hausknecht, M. and Stone, P.
+\newblock Deep recurrent {Q}-learning for partially observable {MDP}s.
+\newblock In \emph{AAAI Fall Symposium on Sequential Decision Making for
+  Intelligent Agents}, 2015.
+
+\bibitem[Hornik et~al.(1989)Hornik, Stinchcombe, and
+  White]{hornik1989multilayer}
+Hornik, K., Stinchcombe, M., and White, H.
+\newblock Multilayer feedforward networks are universal approximators.
+\newblock \emph{Neural Networks}, 2\penalty0 (5):\penalty0 359--366, 1989.
+
+\bibitem[Hu et~al.(2021)Hu, Jiang, Harding, Wu, and Liao]{hu2021riit}
+Hu, J., Jiang, S., Harding, S.~A., Wu, H., and Liao, S.-w.
+\newblock Rethinking the implementation tricks and monotonicity constraint in
+  cooperative multi-agent reinforcement learning.
+\newblock In \emph{International Conference on Learning Representations}, 2021.
+
+\bibitem[Iqbal \& Sha(2019)Iqbal and Sha]{iqbal2019maac}
+Iqbal, S. and Sha, F.
+\newblock Actor-attention-critic for multi-agent reinforcement learning.
+\newblock In \emph{Proceedings of the 36th International Conference on Machine
+  Learning}, volume~97 of \emph{Proceedings of Machine Learning Research}, pp.\
+   2961--2970. PMLR, 2019.
+
+\bibitem[Kaelbling et~al.(1998)Kaelbling, Littman, and
+  Cassandra]{kaelbling1998pomdp}
+Kaelbling, L.~P., Littman, M.~L., and Cassandra, A.~R.
+\newblock Planning and acting in partially observable stochastic domains.
+\newblock \emph{Artificial Intelligence}, 101\penalty0 (1--2):\penalty0
+  99--134, 1998.
+
+\bibitem[Kipf \& Welling(2017)Kipf and Welling]{kipf2017gcn}
+Kipf, T.~N. and Welling, M.
+\newblock Semi-supervised classification with graph convolutional networks.
+\newblock In \emph{International Conference on Learning Representations}, 2017.
+
+\bibitem[Lillicrap et~al.(2016)Lillicrap, Hunt, Pritzel, Heess, Erez, Tassa,
+  Silver, and Wierstra]{lillicrap2016ddpg}
+Lillicrap, T.~P., Hunt, J.~J., Pritzel, A., Heess, N., Erez, T., Tassa, Y.,
+  Silver, D., and Wierstra, D.
+\newblock Continuous control with deep reinforcement learning.
+\newblock In \emph{International Conference on Learning Representations}, 2016.
+
+\bibitem[Littman(1994)]{littman1994markov}
+Littman, M.~L.
+\newblock Markov games as a framework for multi-agent reinforcement learning.
+\newblock In \emph{Machine Learning Proceedings 1994}, pp.\  157--163.
+  Elsevier, 1994.
+
+\bibitem[Liu et~al.(2024)Liu, Wang, Vaidya, Ruehle, Halverson,
+  Solja{\v{c}}i{\'c}, Hou, and Tegmark]{liu2024kan}
+Liu, Z., Wang, Y., Vaidya, S., Ruehle, F., Halverson, J., Solja{\v{c}}i{\'c},
+  M., Hou, T.~Y., and Tegmark, M.
+\newblock {KAN}: Kolmogorov--arnold networks.
+\newblock \emph{arXiv preprint arXiv:2404.19756}, 2024.
+
+\bibitem[Lowe et~al.(2017)Lowe, Wu, Tamar, Harb, Abbeel, and
+  Mordatch]{lowe2017maddpg}
+Lowe, R., Wu, Y., Tamar, A., Harb, J., Abbeel, P., and Mordatch, I.
+\newblock Multi-agent actor-critic for mixed cooperative-competitive
+  environments.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~30, 2017.
+
+\bibitem[Mnih et~al.(2015)Mnih, Kavukcuoglu, Silver, Rusu, Veness, Bellemare,
+  Graves, Riedmiller, Fidjeland, Ostrovski, Petersen, Beattie, Sadik,
+  Antonoglou, King, Kumaran, Wierstra, Legg, and Hassabis]{mnih2015dqn}
+Mnih, V., Kavukcuoglu, K., Silver, D., Rusu, A.~A., Veness, J., Bellemare,
+  M.~G., Graves, A., Riedmiller, M., Fidjeland, A.~K., Ostrovski, G., Petersen,
+  S., Beattie, C., Sadik, A., Antonoglou, I., King, H., Kumaran, D., Wierstra,
+  D., Legg, S., and Hassabis, D.
+\newblock Human-level control through deep reinforcement learning.
+\newblock \emph{Nature}, 518:\penalty0 529--533, 2015.
+
+\bibitem[Oliehoek \& Amato(2016)Oliehoek and Amato]{oliehoek2016dec}
+Oliehoek, F.~A. and Amato, C.
+\newblock \emph{A Concise Introduction to Decentralized POMDPs}.
+\newblock Springer, 2016.
+
+\bibitem[Papoudakis et~al.(2021)Papoudakis, Christianos, Sch{\"a}fer, and
+  Albrecht]{papoudakis2021benchmarking}
+Papoudakis, G., Christianos, F., Sch{\"a}fer, L., and Albrecht, S.~V.
+\newblock Benchmarking multi-agent deep reinforcement learning algorithms in
+  cooperative tasks.
+\newblock In \emph{Advances in Neural Information Processing Systems Datasets
+  and Benchmarks Track}, 2021.
+
+\bibitem[Peng et~al.(2021)Peng, Rashid, de~Witt, Kamienny, Torr, B{\"o}hmer,
+  and Whiteson]{peng2021facmac}
+Peng, B., Rashid, T., de~Witt, C. A.~S., Kamienny, P.-A., Torr, P. H.~S.,
+  B{\"o}hmer, W., and Whiteson, S.
+\newblock {FACMAC}: Factored multi-agent centralised policy gradients.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~34, pp.\  12208--12221, 2021.
+
+\bibitem[Rashid et~al.(2018)Rashid, Samvelyan, Schroeder, Farquhar, Foerster,
+  and Whiteson]{rashid2018qmix}
+Rashid, T., Samvelyan, M., Schroeder, C., Farquhar, G., Foerster, J., and
+  Whiteson, S.
+\newblock {QMIX}: Monotonic value function factorisation for deep multi-agent
+  reinforcement learning.
+\newblock In \emph{Proceedings of the 35th International Conference on Machine
+  Learning}, volume~80 of \emph{Proceedings of Machine Learning Research}, pp.\
+   4295--4304. PMLR, 2018.
+
+\bibitem[Rashid et~al.(2020)Rashid, Farquhar, Peng, and
+  Whiteson]{rashid2020weightedqmix}
+Rashid, T., Farquhar, G., Peng, B., and Whiteson, S.
+\newblock Weighted {QMIX}: Expanding monotonic value function factorisation for
+  deep multi-agent reinforcement learning.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~33, pp.\  10199--10210, 2020.
+
+\bibitem[Rumelhart et~al.(1986)Rumelhart, Hinton, and
+  Williams]{rumelhart1986learning}
+Rumelhart, D.~E., Hinton, G.~E., and Williams, R.~J.
+\newblock Learning representations by back-propagating errors.
+\newblock \emph{Nature}, 323:\penalty0 533--536, 1986.
+
+\bibitem[Samvelyan et~al.(2019)Samvelyan, Rashid, de~Witt, Farquhar, Nardelli,
+  Rudner, Hung, Torr, Foerster, and Whiteson]{samvelyan2019smac}
+Samvelyan, M., Rashid, T., de~Witt, C.~S., Farquhar, G., Nardelli, N., Rudner,
+  T. G.~J., Hung, C.-M., Torr, P. H.~S., Foerster, J., and Whiteson, S.
+\newblock The starcraft multi-agent challenge.
+\newblock In \emph{Proceedings of the 18th International Conference on
+  Autonomous Agents and MultiAgent Systems}, pp.\  2186--2188, 2019.
+
+\bibitem[Schulman et~al.(2017)Schulman, Wolski, Dhariwal, Radford, and
+  Klimov]{schulman2017ppo}
+Schulman, J., Wolski, F., Dhariwal, P., Radford, A., and Klimov, O.
+\newblock Proximal policy optimization algorithms.
+\newblock \emph{arXiv preprint arXiv:1707.06347}, 2017.
+
+\bibitem[Shapley(1953)]{shapley1953stochastic}
+Shapley, L.~S.
+\newblock Stochastic games.
+\newblock \emph{Proceedings of the National Academy of Sciences}, 39\penalty0
+  (10):\penalty0 1095--1100, 1953.
+
+\bibitem[Son et~al.(2019)Son, Kim, Kang, Hostallero, and Yi]{son2019qtran}
+Son, K., Kim, D., Kang, W.~J., Hostallero, D., and Yi, Y.
+\newblock {QTRAN}: Learning to factorize with transformation for cooperative
+  multi-agent reinforcement learning.
+\newblock In \emph{Proceedings of the 36th International Conference on Machine
+  Learning}, volume~97 of \emph{Proceedings of Machine Learning Research}, pp.\
+   5887--5896. PMLR, 2019.
+
+\bibitem[Su et~al.(2021)Su, Adams, and Beling]{su2021vdac}
+Su, J., Adams, S., and Beling, P.~A.
+\newblock Value-decomposition multi-agent actor-critics.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}, pp.\  11352--11360, 2021.
+
+\bibitem[Sukhbaatar et~al.(2016)Sukhbaatar, Szlam, and
+  Fergus]{sukhbaatar2016commnet}
+Sukhbaatar, S., Szlam, A., and Fergus, R.
+\newblock Learning multiagent communication with backpropagation.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~29, 2016.
+
+\bibitem[Sunehag et~al.(2018)Sunehag, Lever, Gruslys, Czarnecki, Zambaldi,
+  Jaderberg, Lanctot, Sonnerat, Leibo, Tuyls, and Graepel]{sunehag2018vdn}
+Sunehag, P., Lever, G., Gruslys, A., Czarnecki, W.~M., Zambaldi, V., Jaderberg,
+  M., Lanctot, M., Sonnerat, N., Leibo, J.~Z., Tuyls, K., and Graepel, T.
+\newblock Value-decomposition networks for cooperative multi-agent learning.
+\newblock In \emph{Proceedings of the 17th International Conference on
+  Autonomous Agents and MultiAgent Systems}, pp.\  2085--2087, 2018.
+
+\bibitem[Sutton(1988)]{sutton1988td}
+Sutton, R.~S.
+\newblock Learning to predict by the methods of temporal differences.
+\newblock \emph{Machine Learning}, 3:\penalty0 9--44, 1988.
+
+\bibitem[Tampuu et~al.(2017)Tampuu, Matiisen, Kodelja, Kuzovkin, Korjus, Aru,
+  Aru, and Vicente]{tampuu2017multiagent}
+Tampuu, A., Matiisen, T., Kodelja, D., Kuzovkin, I., Korjus, K., Aru, J., Aru,
+  J., and Vicente, R.
+\newblock Multiagent cooperation and competition with deep reinforcement
+  learning.
+\newblock \emph{PLOS ONE}, 12\penalty0 (4):\penalty0 e0172395, 2017.
+
+\bibitem[Tan(1993)]{tan1993multiagent}
+Tan, M.
+\newblock Multi-agent reinforcement learning: Independent vs. cooperative
+  agents.
+\newblock In \emph{Proceedings of the 10th International Conference on Machine
+  Learning}, pp.\  330--337, 1993.
+
+\bibitem[van Hasselt et~al.(2016)van Hasselt, Guez, and
+  Silver]{vanhasselt2016double}
+van Hasselt, H., Guez, A., and Silver, D.
+\newblock Deep reinforcement learning with double {Q}-learning.
+\newblock In \emph{Proceedings of the AAAI Conference on Artificial
+  Intelligence}, 2016.
+
+\bibitem[Veli{\v{c}}kovi{\'c} et~al.(2018)Veli{\v{c}}kovi{\'c}, Cucurull,
+  Casanova, Romero, Li{\`o}, and Bengio]{velickovic2018gat}
+Veli{\v{c}}kovi{\'c}, P., Cucurull, G., Casanova, A., Romero, A., Li{\`o}, P.,
+  and Bengio, Y.
+\newblock Graph attention networks.
+\newblock In \emph{International Conference on Learning Representations}, 2018.
+
+\bibitem[Wang et~al.(2021{\natexlab{a}})Wang, Ren, Liu, Yu, and
+  Zhang]{wang2021qplex}
+Wang, J., Ren, Z., Liu, T., Yu, Y., and Zhang, C.
+\newblock {QPLEX}: Duplex dueling multi-agent {Q}-learning.
+\newblock In \emph{International Conference on Learning Representations},
+  2021{\natexlab{a}}.
+
+\bibitem[Wang et~al.(2021{\natexlab{b}})Wang, Han, Wang, Dong, and
+  Zhang]{wang2021dop}
+Wang, Y., Han, B., Wang, T., Dong, H., and Zhang, C.
+\newblock Off-policy multi-agent decomposed policy gradients.
+\newblock In \emph{International Conference on Learning Representations},
+  2021{\natexlab{b}}.
+
+\bibitem[Watkins \& Dayan(1992)Watkins and Dayan]{watkins1992qlearning}
+Watkins, C. J. C.~H. and Dayan, P.
+\newblock {Q}-learning.
+\newblock \emph{Machine Learning}, 8:\penalty0 279--292, 1992.
+
+\bibitem[Yang et~al.(2020)Yang, Hao, Liao, Shao, Chen, Liu, and
+  Tang]{yang2020qatten}
+Yang, Y., Hao, J., Liao, B., Shao, K., Chen, G., Liu, W., and Tang, H.
+\newblock {Qatten}: A general framework for cooperative multiagent
+  reinforcement learning.
+\newblock In \emph{Proceedings of the 37th International Conference on Machine
+  Learning}, volume 119 of \emph{Proceedings of Machine Learning Research},
+  pp.\  10709--10719. PMLR, 2020.
+
+\bibitem[Yu et~al.(2022)Yu, Velu, Vinitsky, Gao, Wang, Bayen, and
+  Wu]{yu2022mappo}
+Yu, C., Velu, A., Vinitsky, E., Gao, Y., Wang, Y., Bayen, A., and Wu, Y.
+\newblock The surprising effectiveness of {PPO} in cooperative multi-agent
+  games.
+\newblock In \emph{Advances in Neural Information Processing Systems},
+  volume~35, pp.\  24611--24624, 2022.
+
+\bibitem[Zhang et~al.(2021)Zhang, Yang, and Basar]{zhang2021marl}
+Zhang, K., Yang, Z., and Basar, T.
+\newblock Multi-agent reinforcement learning: A selective overview of theories
+  and algorithms.
+\newblock \emph{Handbook of Reinforcement Learning and Control}, pp.\
+  321--384, 2021.
+
+\end{thebibliography}
