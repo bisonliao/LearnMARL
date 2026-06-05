@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-clean_KAN-QMIX.py - single-file KAN-QMIX for PyMARL2 SMAC/SMACv2-style tasks.
+clean_KAN-QMIX.py - single-file clean QMIX / KAN-QMIX for PyMARL2 SMAC tasks.
 
 This file keeps the experiment readable on purpose:
   - it reuses this repository's StarCraft/SMAC environment wrapper;
@@ -35,8 +35,8 @@ plotted and compared across tasks; the state-dependent gates explain when each
 curve is used more strongly.
 
 Example:
-  python clean/clean_KAN-QMIX.py --map 3m --t-max 50000 --batch-size-run 4
-  python clean/clean_KAN-QMIX.py --map 2s3z --save-edge-curves --device cuda
+  python clean/clean_KAN-QMIX.py --map 3m --mixer-type qmix
+  python clean/clean_KAN-QMIX.py --map 2s3z --mixer-type kan --save-edge-curves --device cuda
   python clean/clean_KAN-QMIX.py --map 10gen_terran --env-arg capability_config='{"n_units": 5}'
 """
 
@@ -74,7 +74,7 @@ from envs import REGISTRY as ENV_REGISTRY  # noqa: E402
 @dataclass
 class KANQMIXConfig:
     # Environment. Names mirror src/config/envs/sc2.yaml where possible.
-    map_name: str = "2s3z"
+    map_name: str = "3m"
     difficulty: str = "7"
     step_mul: int = 8
     env_obs_last_action: bool = False
@@ -90,7 +90,8 @@ class KANQMIXConfig:
     obs_agent_id: bool = True
     use_layer_norm: bool = False
 
-    # Monotone KAN mixer.
+    # Mixer. Defaults intentionally match the original PyMARL2 QMIX baseline.
+    mixer_type: str = "qmix"  # qmix | kan
     mixing_embed_dim: int = 32
     hypernet_embed: int = 64
     kan_grid_size: int = 17
@@ -98,6 +99,8 @@ class KANQMIXConfig:
     kan_q_max: float = 10.0
     kan_slope_beta: float = 1.0
     positive_func: str = "softplus"  # softplus | abs | quadratic
+    qmix_pos_func: str = "abs"  # abs | softplus | quadratic; only used by --mixer-type qmix
+    qmix_pos_func_beta: float = 1.0
     edge_init_scale: float = 0.02
     kan_edge_scale: float = 1.0
     gate_eps: float = 1e-4
@@ -113,7 +116,7 @@ class KANQMIXConfig:
     optim_eps: float = 1e-5
     grad_norm_clip: float = 10.0
     target_update_interval: int = 200
-    train_steps_per_rollout: int = 8
+    train_steps_per_rollout: int = 2
 
     # Epsilon-greedy action selection.
     epsilon_start: float = 1.0
@@ -126,20 +129,20 @@ class KANQMIXConfig:
     batch_size_run: int = 8
     buffer_size: int = 5000
     batch_size: int = 128
-    t_max: int = 4_050_000
-    test_interval: int = 10_000
+    t_max: int = 10_050_000
+    test_interval: int = 100_000
     test_nepisode: int = 40
-    log_interval: int = 2_000
+    log_interval: int = 10_000
     seed: int = 1
     device: str = "cuda"
     use_cuda: bool = True
 
     # Output.
     save_model: bool = False
-    save_model_interval: int = 500_000
+    save_model_interval: int = 2_000_000
     save_edge_curves: bool = False
     edge_curve_interval: int = 50_000
-    task_hyperparams: bool = True
+    task_hyperparams: bool = False
     task_override_notes: List[str] = field(default_factory=list)
 
 
@@ -184,14 +187,15 @@ def apply_task_hyperparameter_overrides(cfg: KANQMIXConfig, cli_overrides: set) 
         _override_if_not_cli(cfg, cli_overrides, "batch_size", 64, "qmix_high_sample_efficiency schedule")
         # 5m_vs_6m 早期胜率为 0 很常见，延长探索期通常比快速降到 0.05 更稳。
         _override_if_not_cli(cfg, cli_overrides, "epsilon_anneal_time", 500_000, "longer exploration for hard SMAC map")
-        # KAN 边函数去中心化去掉后，初始 Q_tot 尺度可能偏大；缩小 mixer hidden 维度和
-        # 边函数 Q 轴范围，让初始输出更接近普通 QMIX mixer 的尺度，避免 return 早期坍缩。
-        _override_if_not_cli(cfg, cli_overrides, "mixing_embed_dim", 16, "KAN scale control for hard map")
-        _override_if_not_cli(cfg, cli_overrides, "kan_q_min", -5.0, "KAN scale control for hard map")
-        _override_if_not_cli(cfg, cli_overrides, "kan_q_max", 5.0, "KAN scale control for hard map")
-        _override_if_not_cli(cfg, cli_overrides, "edge_init_scale", 0.05, "smoother initial KAN edge diversity")
-        _override_if_not_cli(cfg, cli_overrides, "kan_edge_scale", 0.05, "keep initial KAN mixer output near QMIX scale")
-        _override_if_not_cli(cfg, cli_overrides, "lr", 5e-4, "slower KAN mixer optimization on hard map")
+        if cfg.mixer_type == "kan":
+            # KAN 专用数值控制。普通 qmix 对照不使用这些覆盖，否则就无法判断 clean
+            # runner/learner/MAC 与项目原始 QMIX 的差异。
+            _override_if_not_cli(cfg, cli_overrides, "mixing_embed_dim", 16, "KAN scale control for hard map")
+            _override_if_not_cli(cfg, cli_overrides, "kan_q_min", -5.0, "KAN scale control for hard map")
+            _override_if_not_cli(cfg, cli_overrides, "kan_q_max", 5.0, "KAN scale control for hard map")
+            _override_if_not_cli(cfg, cli_overrides, "edge_init_scale", 0.05, "smoother initial KAN edge diversity")
+            _override_if_not_cli(cfg, cli_overrides, "kan_edge_scale", 0.05, "keep initial KAN mixer output near QMIX scale")
+            _override_if_not_cli(cfg, cli_overrides, "lr", 5e-4, "slower KAN mixer optimization on hard map")
 
     elif task == "6h_vs_8z":
         _override_if_not_cli(cfg, cli_overrides, "td_lambda", 0.3, "PyMARL2 qmix.yaml note for 6h_vs_8z")
@@ -504,6 +508,72 @@ class KANQMixer(nn.Module):
         np.savez(path, q_grid=q_grid, edge_values=vals)
 
 
+class CleanQMixer(nn.Module):
+    """
+    普通 QMIX mixer 的单文件实现，用于和 KAN-QMIX 在同一 runner/learner/MAC 下对照。
+
+    结构对齐 src/modules/mixers/nmix.py：
+      Q_tot = hyper_w2(s)^+ * ELU(Q_i * hyper_w1(s)^+ + b1(s)) + b2(s)
+    其中 ^+ 表示 abs/softplus/quadratic 正值化，用来保证 dQ_tot/dQ_i >= 0。
+    """
+
+    def __init__(
+        self,
+        n_agents: int,
+        state_dim: int,
+        embed_dim: int,
+        hypernet_embed: int,
+        positive_func: str = "abs",
+        positive_beta: float = 1.0,
+    ):
+        super().__init__()
+        self.n_agents = n_agents
+        self.state_dim = int(state_dim)
+        self.embed_dim = embed_dim
+        self.positive_func = positive_func
+        self.positive_beta = positive_beta
+
+        self.hyper_w1 = nn.Sequential(
+            nn.Linear(self.state_dim, hypernet_embed),
+            nn.ReLU(inplace=True),
+            nn.Linear(hypernet_embed, n_agents * embed_dim),
+        )
+        self.hyper_b1 = nn.Sequential(nn.Linear(self.state_dim, embed_dim))
+        self.hyper_w2 = nn.Sequential(
+            nn.Linear(self.state_dim, hypernet_embed),
+            nn.ReLU(inplace=True),
+            nn.Linear(hypernet_embed, embed_dim),
+        )
+        self.hyper_b2 = nn.Sequential(
+            nn.Linear(self.state_dim, embed_dim),
+            nn.ReLU(inplace=True),
+            nn.Linear(embed_dim, 1),
+        )
+
+    def pos_func(self, x: th.Tensor) -> th.Tensor:
+        if self.positive_func == "softplus":
+            return F.softplus(x, beta=self.positive_beta)
+        if self.positive_func == "quadratic":
+            return 0.5 * x.pow(2)
+        if self.positive_func == "abs":
+            return x.abs()
+        raise ValueError(f"Unknown qmix_pos_func={self.positive_func}")
+
+    def forward(self, agent_qs: th.Tensor, states: th.Tensor) -> th.Tensor:
+        b, t, _ = agent_qs.shape
+        qvals = agent_qs.reshape(b * t, 1, self.n_agents)
+        states = states.reshape(b * t, self.state_dim)
+
+        w1 = self.pos_func(self.hyper_w1(states)).view(-1, self.n_agents, self.embed_dim)
+        b1 = self.hyper_b1(states).view(-1, 1, self.embed_dim)
+        hidden = F.elu(th.bmm(qvals, w1) + b1)
+
+        w2 = self.pos_func(self.hyper_w2(states)).view(-1, self.embed_dim, 1)
+        b2 = self.hyper_b2(states).view(-1, 1, 1)
+        y = th.bmm(hidden, w2) + b2
+        return y.view(b, t, 1)
+
+
 class RNNQAgent(nn.Module):
     def __init__(self, input_dim: int, n_actions: int, hidden_dim: int, use_layer_norm: bool):
         super().__init__()
@@ -600,7 +670,7 @@ class ReplayBuffer:
         for i, ep in enumerate(eps):
             for k, v in ep.data.items():
                 out.data[k][i].copy_(v[0].to(device))
-        max_t = min(out.max_t_filled() + 1, out.max_seq_length)
+        max_t = min(out.max_t_filled(), out.max_seq_length)
         if max_t > 1:
             for k in out.data:
                 out.data[k] = out.data[k][:, :max_t]
@@ -875,8 +945,7 @@ def collect_parallel_rollout(
                 batch.data["obs"][b, t + 1] = _to_tensor(data["obs"], device)
                 batch.data["state"][b, t + 1] = _to_tensor(data["state"], device)
                 batch.data["avail_actions"][b, t + 1] = _to_tensor(data["avail_actions"], device)
-                if not env_done:
-                    batch.data["filled"][b, t + 1, 0] = 1.0
+                batch.data["filled"][b, t + 1, 0] = 1.0
             if env_done:
                 terminated[b] = True
         t += 1
@@ -972,6 +1041,7 @@ class KANQMIXLearner:
         }
         if (
             self.cfg.monotonicity_probe_interval > 0
+            and hasattr(self.mixer, "monotonicity_probe")
             and self.train_steps % self.cfg.monotonicity_probe_interval == 0
         ):
             try:
@@ -1057,26 +1127,38 @@ def train(cfg: KANQMIXConfig) -> None:
 
     agent = RNNQAgent(input_dim, n_actions, cfg.rnn_hidden_dim, cfg.use_layer_norm).to(device)
     mac = KANQMIXMac(agent, cfg, n_agents, n_actions, obs_shape, device)
-    mixer = KANQMixer(
-        n_agents=n_agents,
-        state_dim=state_shape,
-        embed_dim=cfg.mixing_embed_dim,
-        hypernet_embed=cfg.hypernet_embed,
-        grid_size=cfg.kan_grid_size,
-        q_min=cfg.kan_q_min,
-        q_max=cfg.kan_q_max,
-        slope_beta=cfg.kan_slope_beta,
-        positive_func=cfg.positive_func,
-        edge_init_scale=cfg.edge_init_scale,
-        edge_scale=cfg.kan_edge_scale,
-        gate_eps=cfg.gate_eps,
-    ).to(device)
+    if cfg.mixer_type == "kan":
+        mixer = KANQMixer(
+            n_agents=n_agents,
+            state_dim=state_shape,
+            embed_dim=cfg.mixing_embed_dim,
+            hypernet_embed=cfg.hypernet_embed,
+            grid_size=cfg.kan_grid_size,
+            q_min=cfg.kan_q_min,
+            q_max=cfg.kan_q_max,
+            slope_beta=cfg.kan_slope_beta,
+            positive_func=cfg.positive_func,
+            edge_init_scale=cfg.edge_init_scale,
+            edge_scale=cfg.kan_edge_scale,
+            gate_eps=cfg.gate_eps,
+        ).to(device)
+    elif cfg.mixer_type == "qmix":
+        mixer = CleanQMixer(
+            n_agents=n_agents,
+            state_dim=state_shape,
+            embed_dim=cfg.mixing_embed_dim,
+            hypernet_embed=cfg.hypernet_embed,
+            positive_func=cfg.qmix_pos_func,
+            positive_beta=cfg.qmix_pos_func_beta,
+        ).to(device)
+    else:
+        raise ValueError(f"Unknown mixer_type={cfg.mixer_type}")
     learner = KANQMIXLearner(mac, mixer, cfg, device)
     pool = ParallelSC2Pool(cfg, env_fn, env_args)
     buffer = ReplayBuffer(cfg.buffer_size)
     eps_schedule = EpsilonSchedule(cfg.epsilon_start, cfg.epsilon_finish, cfg.epsilon_anneal_time)
 
-    run_name = f"kan_qmix_{cfg.map_name}_seed{cfg.seed}_{int(time.time())}"
+    run_name = f"{cfg.mixer_type}_clean_qmix_{cfg.map_name}_seed{cfg.seed}_{int(time.time())}"
     log_dir = os.path.join(_REPO_ROOT, "results", "tb_logs", run_name)
     os.makedirs(log_dir, exist_ok=True)
     writer = SummaryWriter(log_dir)
@@ -1086,11 +1168,17 @@ def train(cfg: KANQMIXConfig) -> None:
         f"[clean_KAN-QMIX] agents={n_agents}, actions={n_actions}, obs={obs_shape}, "
         f"state={state_shape}, limit={episode_limit}"
     )
-    print(
-        f"[clean_KAN-QMIX] KAN mixer: embed={cfg.mixing_embed_dim}, grid={cfg.kan_grid_size}, "
-        f"q_range=[{cfg.kan_q_min}, {cfg.kan_q_max}], edge_scale={cfg.kan_edge_scale}, "
-        f"positive={cfg.positive_func}"
-    )
+    if cfg.mixer_type == "kan":
+        print(
+            f"[clean_KAN-QMIX] KAN mixer: embed={cfg.mixing_embed_dim}, grid={cfg.kan_grid_size}, "
+            f"q_range=[{cfg.kan_q_min}, {cfg.kan_q_max}], edge_scale={cfg.kan_edge_scale}, "
+            f"positive={cfg.positive_func}"
+        )
+    else:
+        print(
+            f"[clean_KAN-QMIX] QMIX mixer: embed={cfg.mixing_embed_dim}, "
+            f"hypernet_embed={cfg.hypernet_embed}, pos={cfg.qmix_pos_func}"
+        )
     if cfg.task_override_notes:
         print("[clean_KAN-QMIX] task hyperparameter overrides:")
         for note in cfg.task_override_notes:
@@ -1099,7 +1187,7 @@ def train(cfg: KANQMIXConfig) -> None:
 
     t_env = 0
     episode_num = 0
-    last_test_t = -cfg.test_interval
+    last_test_t = -cfg.test_interval - 1
     last_log_t = 0
     last_save_t = 0
     last_curve_t = -cfg.edge_curve_interval
@@ -1109,19 +1197,21 @@ def train(cfg: KANQMIXConfig) -> None:
 
     try:
         while t_env < cfg.t_max:
-            batch, returns, n_steps, infos = collect_parallel_rollout(
-                mac,
-                pool,
-                episode_limit,
-                obs_shape,
-                state_shape,
-                n_agents,
-                n_actions,
-                device,
-                t_env,
-                eps_schedule,
-                test_mode=False,
-            )
+            with th.no_grad():
+                batch, returns, n_steps, infos = collect_parallel_rollout(
+                    mac,
+                    pool,
+                    episode_limit,
+                    obs_shape,
+                    state_shape,
+                    n_agents,
+                    n_actions,
+                    device,
+                    t_env,
+                    eps_schedule,
+                    test_mode=False,
+                )
+            train_episode_num = episode_num
             t_env += n_steps
             episode_num += len(returns)
             last_returns = returns
@@ -1131,7 +1221,7 @@ def train(cfg: KANQMIXConfig) -> None:
             if buffer.can_sample(cfg.batch_size):
                 for _ in range(cfg.train_steps_per_rollout):
                     sample = buffer.sample(cfg.batch_size, device)
-                    last_train_log = learner.train(sample, t_env, episode_num)
+                    last_train_log = learner.train(sample, t_env, train_episode_num)
 
             if t_env - last_log_t >= cfg.log_interval:
                 train_return = float(np.mean(last_returns)) if last_returns else 0.0
@@ -1149,12 +1239,12 @@ def train(cfg: KANQMIXConfig) -> None:
                 )
                 last_log_t = t_env
 
-            if cfg.save_edge_curves and t_env - last_curve_t >= cfg.edge_curve_interval:
+            if cfg.mixer_type == "kan" and cfg.save_edge_curves and t_env - last_curve_t >= cfg.edge_curve_interval:
                 curve_path = os.path.join(log_dir, "edge_curves", f"t_{t_env}.npz")
                 mixer.save_edge_curves(curve_path)
                 last_curve_t = t_env
 
-            if t_env - last_test_t >= cfg.test_interval:
+            if (t_env - last_test_t) / cfg.test_interval >= 1.0:
                 stats = evaluate(
                     mac,
                     pool,
@@ -1189,7 +1279,7 @@ def train(cfg: KANQMIXConfig) -> None:
             os.makedirs(save_dir, exist_ok=True)
             th.save(mac.agent.state_dict(), os.path.join(save_dir, "agent.pt"))
             th.save(mixer.state_dict(), os.path.join(save_dir, "mixer.pt"))
-        if cfg.save_edge_curves:
+        if cfg.mixer_type == "kan" and cfg.save_edge_curves:
             mixer.save_edge_curves(os.path.join(log_dir, "edge_curves", "final.npz"))
         pool.close()
         writer.close()
@@ -1216,7 +1306,7 @@ def _parse_env_arg(item: str) -> Tuple[str, object]:
 
 def parse_args() -> KANQMIXConfig:
     p = argparse.ArgumentParser(description="Clean KAN-QMIX on PyMARL2 SMAC/SMACv2-style maps")
-    p.add_argument("--map", default="2s3z")
+    p.add_argument("--map", default="3m")
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--device", choices=["cuda", "cpu"], default="cuda")
     p.add_argument("--no-cuda", action="store_true")
@@ -1235,6 +1325,7 @@ def parse_args() -> KANQMIXConfig:
     p.add_argument("--target-update-interval", type=int, default=None)
     p.add_argument("--epsilon-anneal-time", type=int, default=None)
     p.add_argument("--epsilon-finish", type=float, default=None)
+    p.add_argument("--mixer-type", choices=["kan", "qmix"], default=None)
     p.add_argument("--mixing-embed-dim", type=int, default=None)
     p.add_argument("--hypernet-embed", type=int, default=None)
     p.add_argument("--kan-grid-size", type=int, default=None)
@@ -1244,6 +1335,8 @@ def parse_args() -> KANQMIXConfig:
     p.add_argument("--kan-edge-scale", type=float, default=None)
     p.add_argument("--monotonicity-probe-interval", type=int, default=None)
     p.add_argument("--positive-func", choices=["softplus", "abs", "quadratic"], default=None)
+    p.add_argument("--qmix-pos-func", choices=["abs", "softplus", "quadratic"], default=None)
+    p.add_argument("--qmix-pos-func-beta", type=float, default=None)
     p.add_argument("--mac-obs-last-action", action="store_true")
     p.add_argument("--no-mac-obs-last-action", action="store_true")
     p.add_argument("--env-obs-last-action", action="store_true")
@@ -1252,13 +1345,14 @@ def parse_args() -> KANQMIXConfig:
     p.add_argument("--save-model", action="store_true")
     p.add_argument("--save-edge-curves", action="store_true")
     p.add_argument("--edge-curve-interval", type=int, default=None)
+    p.add_argument("--task-hyperparams", action="store_true", help="enable map-name based hyperparameter overrides")
     p.add_argument("--no-task-hyperparams", action="store_true", help="disable map-name based hyperparameter overrides")
     args = p.parse_args()
 
     cfg = KANQMIXConfig(map_name=args.map, seed=args.seed, device=args.device)
     cfg.use_cuda = (args.device == "cuda") and not args.no_cuda
     cfg.env_extra_args = dict(args.env_arg)
-    cfg.task_hyperparams = not args.no_task_hyperparams
+    cfg.task_hyperparams = bool(args.task_hyperparams and not args.no_task_hyperparams)
     cli_overrides = set()
 
     for arg_name, field_name in [
@@ -1277,6 +1371,7 @@ def parse_args() -> KANQMIXConfig:
         ("target_update_interval", "target_update_interval"),
         ("epsilon_anneal_time", "epsilon_anneal_time"),
         ("epsilon_finish", "epsilon_finish"),
+        ("mixer_type", "mixer_type"),
         ("mixing_embed_dim", "mixing_embed_dim"),
         ("hypernet_embed", "hypernet_embed"),
         ("kan_grid_size", "kan_grid_size"),
@@ -1286,6 +1381,8 @@ def parse_args() -> KANQMIXConfig:
         ("kan_edge_scale", "kan_edge_scale"),
         ("monotonicity_probe_interval", "monotonicity_probe_interval"),
         ("positive_func", "positive_func"),
+        ("qmix_pos_func", "qmix_pos_func"),
+        ("qmix_pos_func_beta", "qmix_pos_func_beta"),
         ("edge_curve_interval", "edge_curve_interval"),
     ]:
         value = getattr(args, arg_name)
