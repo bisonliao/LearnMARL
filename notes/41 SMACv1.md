@@ -1,5 +1,7 @@
 **SMACv1** 
 
+NeurIPS'2019
+
 这篇论文提出了 StarCraft Multi-Agent Challenge，简称 SMAC，作为合作型多智能体强化学习的标准化 benchmark。论文认为，部分可观测、合作式、多智能体学习是 MARL 中特别重要也特别困难的一类问题：多个 agent 必须在只能看到自己局部观测的情况下学会协作。相比 general-sum 问题，合作式任务更容易评估，因为所有 agent 共享团队目标，不需要纠结“应该和哪些对手评估”这类问题。
 
 论文指出，当时单智能体强化学习已经有 ALE、MuJoCo 这样的标准环境，但合作式 MARL 缺少同等地位的标准 benchmark。已有多智能体测试环境包括 Poker、Pong、Keepaway Soccer、gridworld-like environments 等，但它们要么过于简单，要么缺少复杂动力学、部分可观测性和高维观测空间。因此，SMAC 的目标是填补这个空缺，用 StarCraft II 构造更复杂、更标准化的合作式多智能体微操任务。

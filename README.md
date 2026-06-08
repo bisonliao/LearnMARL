@@ -108,3 +108,28 @@ https://github.com/TimeBreaker/ 整理了很多MARL相关的资料！！
 
 
 
+我按你的标准筛：**高手团队 + 有官方代码/框架 + 后续容易被当 baseline/工具使用 + 对你做 KAN-QMIX 有帮助**。我推荐先读这 5 篇，顺序也按优先级排好了。
+
+| 优先级 | two.md ID | 推荐论文                                                     | 为什么值得读                                                 |
+| ------ | --------: | ------------------------------------------------------------ | ------------------------------------------------------------ |
+| 1      |        13 | **SMACv1: The StarCraft Multi-Agent Challenge**              | 这是 QMIX/VDN/COMA/MAPPO 等合作 MARL 的核心实验环境。官方 GitHub 明确说 SMAC 与 PyMARL 一起发布，PyMARL 含 QMIX、COMA 等实现。你现在做 KAN-QMIX，必须真正理解 SMAC 的任务设定、reward、partial observability、SC2 版本坑。 |
+| 2      |         7 | **JaxMARL: Multi-Agent RL Environments and Algorithms in JAX** | Oxford/Foerster/Whiteson/Rocktaschel 等强团队，官方代码 `FLAIROx/JaxMARL`。它不只是环境库，还包含常用 MARL environments 和 baseline algorithms，并提出 SMAX。对你后续做快速多 seed、评测协议、SMAC 替代环境非常有帮助。 |
+| 3      |        12 | **OpenSpiel: A Framework for Reinforcement Learning in Games** | Google DeepMind 官方库。虽然不是专门合作 MARL，但它是博弈/RL/搜索/规划的基础框架，支持 zero-sum、cooperative、general-sum、perfect/imperfect information 等。适合补“博弈视角”，避免只会 SMAC/QMIX 这一条线。 |
+| 4      |         8 | **Off-the-Grid MARL: Datasets and Baselines for Offline MARL** | 官方 GitHub `instadeepai/og-marl`，提供 offline MARL datasets + baselines + unified API。你现在做的是 online KAN-QMIX，但 offline MARL 的 baseline/评测思维很值得学，尤其是“数据质量、baseline 是否强、评测是否公平”。 |
+| 5      |  29 或 34 | **Towards a Standardised Performance Evaluation Protocol for Cooperative MARL** / **Dispelling the Mirage of Progress in Offline MARL** | 如果你只能选一篇，先读 ID 29；如果你对 offline 也有兴趣，再读 ID 34。它们不是新算法，但非常适合你当前困境：KAN-QMIX 是否真的比 baselines 好，不能只看单 seed 或少数地图。标准化评测论文会直接提高你写 ICML 实验章节的质量。 |
+
+**我最建议的阅读路线：**
+
+1. 先读 **SMACv1**，因为你现在的实验成败就在 SMAC hard maps 上。
+2. 再读 **JaxMARL**，学习现代 MARL benchmark/library 怎么组织 baseline 和大规模评测。
+3. 然后读 **Evaluation Protocol / Mirage**，把“怎么证明自己方法强”这件事搞清楚。
+4. 最后读 **OpenSpiel** 和 **OG-MARL**，扩展博弈和离线视角。
+
+我暂时不推荐你优先读 CADP、TACO、DAVE、AlberDICE 这类“看起来有方法点”的论文，原因是：它们可能有启发，但不一定满足你这次定的标准，尤其是**官方代码、被库收录、baseline 复用度**这三点没有上面几篇稳。
+
+Sources: [SMAC GitHub](https://github.com/oxwhirl/smac), [PyMARL GitHub](https://github.com/oxwhirl/pymarl), [JaxMARL GitHub](https://github.com/FLAIROx/JaxMARL), [JaxMARL paper](https://arxiv.org/abs/2311.10090), [OpenSpiel GitHub](https://github.com/google-deepmind/open_spiel), [OG-MARL GitHub](https://github.com/instadeepai/og-marl), [Standardised MARL Protocol](https://arxiv.org/abs/2209.10485), [Mirage Offline MARL](https://arxiv.org/abs/2406.09068).
+
+
+
+
+
