@@ -1,0 +1,24 @@
+{
+  // 不要用右上角/右键的「Debug Python File」——它不按本文件启动，args 不会生效。
+  // 正确方式：左侧「运行和调试」→ 顶部下拉框选中「Python: EPyMARL main」→ F5 或绿色三角。
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Python: EPyMARL main",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/src/main.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "args": [
+        "--config=qmix",
+        "--env-config=gymma",
+        "with",
+        "env_args.time_limit=150",
+        "env_args.key=vmas-balance",
+        "runner=parallel",
+        "batch_size_run=8"
+      ]
+    }
+  ]
+}

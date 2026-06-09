@@ -1,0 +1,58 @@
+# --- KAN-QMIX specific parameters ---
+
+# use epsilon greedy action selector
+action_selector: "epsilon_greedy"
+epsilon_start: 1.0
+epsilon_finish: 0.05
+epsilon_anneal_time: 100000 # 500000 for 6h_vs_8z
+
+runner: "parallel"
+batch_size_run: 4
+buffer_size: 2500
+batch_size: 64
+optimizer: 'adam'
+
+t_max: 5050000
+
+# update the target network every {} episodes
+target_update_interval: 200
+
+# Reuse the original PyMARL2 QMIX training stack; only replace the mixer.
+mac: "n_mac"
+agent: "n_rnn"
+agent_output_type: q
+
+learner: "nq_learner"
+mixer: "kan_qmix"
+mixing_embed_dim: 32
+hypernet_embed: 64
+lr: 0.001 # Learning rate for agents
+td_lambda: 0.5 # 0.3 for 6h_vs_8z and 5m_vs_6m
+optimizer: 'adam'
+q_lambda: False
+
+# KAN-QMIX mixer parameters
+kan_grid_size: 17
+kan_q_min: -10.0
+kan_q_max: 10.0
+kan_slope_beta: 1.0
+kan_positive_func: "softplus"
+kan_positive_beta: 1.0
+kan_edge_init_scale: 0.02
+kan_edge_scale: 0.05
+kan_gate_eps: 0.0001
+
+# rnn layer normalization
+use_layer_norm: False
+
+# orthogonal init for DNN
+use_orthogonal: False
+gain: 0.01
+
+# Priority experience replay
+use_per: False
+per_alpha: 0.6
+per_beta: 0.4
+return_priority: False
+
+name: "kan_qmix"

@@ -1,0 +1,5 @@
+{
+  "python.defaultInterpreterPath": "/home/bison/.conda/envs/pymarl2/bin/python",
+  "python.terminal.activateEnvironment": true
+
+}
