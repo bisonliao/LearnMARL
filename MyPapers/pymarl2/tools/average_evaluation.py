@@ -28,6 +28,7 @@
     - 中间统计结果：
         results/figures/average_evaluation_summary.json
     - 矢量图：
+        每个地图单独生成一张图，图中叠加多个方法的曲线。
         results/figures/<地图名>_test_battle_won_mean.svg/.pdf
         results/figures/<地图名>_test_return_mean.svg/.pdf
 """
