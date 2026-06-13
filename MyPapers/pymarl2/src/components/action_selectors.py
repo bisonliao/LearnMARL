@@ -80,11 +80,10 @@ class MultinomialActionSelector():
 
         self.test_greedy = getattr(args, "test_greedy", True)
         self.save_probs = getattr(self.args, 'save_probs', False)
+        self.prob_eps = getattr(args, "policy_prob_eps", 1e-10)
 
     def select_action(self, agent_inputs, avail_actions, t_env, test_mode=False):
-        masked_policies = agent_inputs.clone()
-        masked_policies[avail_actions == 0] = 0
-        masked_policies = masked_policies / (masked_policies.sum(-1, keepdim=True) + 1e-8)
+        masked_policies = self._normalise_available_probs(agent_inputs, avail_actions)
 
         if test_mode and self.test_greedy:
             picked_actions = masked_policies.max(dim=2)[1]
@@ -95,6 +94,7 @@ class MultinomialActionSelector():
             masked_policies = ((1 - self.epsilon) * masked_policies
                         + avail_actions * self.epsilon/epsilon_action_num)
             masked_policies[avail_actions == 0] = 0
+            masked_policies = self._normalise_available_probs(masked_policies, avail_actions)
             
             picked_actions = Categorical(masked_policies).sample().long()
 
@@ -102,6 +102,18 @@ class MultinomialActionSelector():
             return picked_actions, masked_policies
         else:
             return picked_actions
+
+    def _normalise_available_probs(self, probs, avail_actions):
+        avail_actions = avail_actions.float()
+        probs = th.where(th.isfinite(probs), probs, th.zeros_like(probs))
+        probs = probs.clamp_min(0.0) * avail_actions
+        probs_sum = probs.sum(dim=-1, keepdim=True)
+        avail_sum = avail_actions.sum(dim=-1, keepdim=True)
+        uniform = avail_actions / avail_sum.clamp_min(1.0)
+        first_action = th.zeros_like(uniform)
+        first_action[..., 0] = 1.0
+        uniform = th.where(avail_sum > 0, uniform, first_action)
+        return th.where(probs_sum > self.prob_eps, probs / probs_sum.clamp_min(self.prob_eps), uniform)
 
 REGISTRY["multinomial"] = MultinomialActionSelector
 

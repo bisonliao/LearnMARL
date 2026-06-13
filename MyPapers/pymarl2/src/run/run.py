@@ -14,6 +14,7 @@ from runners import REGISTRY as r_REGISTRY
 from controllers import REGISTRY as mac_REGISTRY
 from components.episode_buffer import ReplayBuffer
 from components.transforms import OneHot
+from utils.interpret import maybe_log_interpretation
 
 from smac.env import StarCraft2Env
 
@@ -70,10 +71,14 @@ def run(_run, _config, _log):
     os._exit(os.EX_OK)
 
 
-def evaluate_sequential(args, runner):
+def evaluate_sequential(args, runner, learner=None, logger=None):
+    test_batches = []
 
     for _ in range(args.test_nepisode):
-        runner.run(test_mode=True)
+        test_batches.append(runner.run(test_mode=True))
+
+    if logger is not None:
+        maybe_log_interpretation(args, learner, test_batches, logger, runner.t_env, final=True)
 
     if args.save_replay:
         runner.save_replay()
@@ -169,7 +174,7 @@ def run_sequential(args, logger):
         runner.t_env = timestep_to_load
 
         if args.evaluate or args.save_replay:
-            evaluate_sequential(args, runner)
+            evaluate_sequential(args, runner, learner, logger)
             return
 
     # start training
@@ -218,8 +223,10 @@ def run_sequential(args, logger):
             last_time = time.time()
 
             last_test_T = runner.t_env
+            test_batches = []
             for _ in range(n_test_runs):
-                runner.run(test_mode=True)
+                test_batches.append(runner.run(test_mode=True))
+            maybe_log_interpretation(args, learner, test_batches, logger, runner.t_env)
 
         if args.save_model and (runner.t_env - model_save_time >= args.save_model_interval or model_save_time == 0):
             model_save_time = runner.t_env
