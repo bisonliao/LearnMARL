@@ -40,7 +40,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 
-METHODS = ["kan_qmix_harder"]
+METHODS = ["kan_qmix_harder", "vdn"]
 COLORS = [
     "#e41a1c",  # red
     "#ff7f00",  # orange
