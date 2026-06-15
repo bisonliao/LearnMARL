@@ -1,0 +1,127 @@
+{
+  "run": {
+    "method": "kan_qmix_harder",
+    "map": "2s3z",
+    "seed": 42,
+    "timestamp": "2026-06-15_08-36-24",
+    "run_id": "kan_qmix_harder__2s3z__seed=42__2026-06-15_08-36-24",
+    "event_file": "/home/bison/pymarl2/results/tb_logs/kan_qmix_harder__2s3z__seed=42__2026-06-15_08-36-24/events.out.tfevents.1781483784.DESKTOP-131BM3V",
+    "edge_dir": "/home/bison/pymarl2/results/interpret/kan_qmix_harder__2s3z__seed=42__2026-06-15_08-36-24/edge_curves"
+  },
+  "figures": {
+    "learning": "/home/bison/pymarl2/KAN_QMIX_ICML/figures/kan_qmix_2s3z_learning.pdf",
+    "credit": "/home/bison/pymarl2/KAN_QMIX_ICML/figures/kan_qmix_2s3z_credit.pdf",
+    "edge_residuals": "/home/bison/pymarl2/KAN_QMIX_ICML/figures/kan_qmix_2s3z_edge_residuals.pdf",
+    "edge_slope_variability": "/home/bison/pymarl2/KAN_QMIX_ICML/figures/kan_qmix_2s3z_edge_slope_variability.pdf"
+  },
+  "progression_rows": [
+    {
+      "step": 205.0,
+      "win": 0.0,
+      "return": 0.545649528503418,
+      "grad_min": 0.08754134923219681,
+      "grad_mean": 0.09494733065366745,
+      "credit_entropy": 0.9998860359191895
+    },
+    {
+      "step": 100304.0,
+      "win": 0.3125,
+      "return": 14.911917686462402,
+      "grad_min": 0.06032120808959007,
+      "grad_mean": 0.10122378915548325,
+      "credit_entropy": 0.9912005662918091
+    },
+    {
+      "step": 300633.0,
+      "win": 0.25,
+      "return": 15.276041984558105,
+      "grad_min": 0.07561130076646805,
+      "grad_mean": 0.2599070966243744,
+      "credit_entropy": 0.9962840676307678
+    },
+    {
+      "step": 500913.0,
+      "win": 0.75,
+      "return": 18.701440811157227,
+      "grad_min": 0.11639302223920822,
+      "grad_mean": 0.31996122002601624,
+      "credit_entropy": 0.9943470358848572
+    },
+    {
+      "step": 701204.0,
+      "win": 0.875,
+      "return": 19.168964385986328,
+      "grad_min": 0.12914106249809265,
+      "grad_mean": 0.33864736557006836,
+      "credit_entropy": 0.9909447431564331
+    },
+    {
+      "step": 901396.0,
+      "win": 1.0,
+      "return": 20.007659912109375,
+      "grad_min": 0.12272190302610397,
+      "grad_mean": 0.33776700496673584,
+      "credit_entropy": 0.9856153726577759
+    }
+  ],
+  "agent_rows": [
+    {
+      "agent": 0.0,
+      "grad_mean": 0.2575956881046295,
+      "grad_std": 0.05324222147464752,
+      "grad_max": 0.47198277711868286,
+      "alpha_mean": 1.8745932579040527,
+      "edge_range": 0.021631726995110512
+    },
+    {
+      "agent": 1.0,
+      "grad_mean": 0.25708362460136414,
+      "grad_std": 0.0479360893368721,
+      "grad_max": 0.4365912973880768,
+      "alpha_mean": 1.8847730159759521,
+      "edge_range": 0.021260734647512436
+    },
+    {
+      "agent": 2.0,
+      "grad_mean": 0.36091142892837524,
+      "grad_std": 0.061000291258096695,
+      "grad_max": 0.5533027052879333,
+      "alpha_mean": 2.5299532413482666,
+      "edge_range": 0.02604517713189125
+    },
+    {
+      "agent": 3.0,
+      "grad_mean": 0.44825753569602966,
+      "grad_std": 0.1127222403883934,
+      "grad_max": 0.6837567687034607,
+      "alpha_mean": 3.1535651683807373,
+      "edge_range": 0.024654269218444824
+    },
+    {
+      "agent": 4.0,
+      "grad_mean": 0.3649868667125702,
+      "grad_std": 0.07895562052726746,
+      "grad_max": 0.5224798917770386,
+      "alpha_mean": 2.638354778289795,
+      "edge_range": 0.014075325801968575
+    }
+  ],
+  "edge_summary": {
+    "early_step": 205,
+    "late_step": 901396,
+    "n_agents": 5,
+    "hidden_channels": 32,
+    "points": 201,
+    "q_min": -20.0,
+    "q_max": 20.0,
+    "early_all_slope_std": 0.009779154995111528,
+    "late_all_slope_std": 0.019147899089294897,
+    "late_agent_slope_std": [
+      0.009825748757495853,
+      0.010607532943992571,
+      0.017899713686598463,
+      0.02260443896838351,
+      0.011230783951371899
+    ]
+  }
+}

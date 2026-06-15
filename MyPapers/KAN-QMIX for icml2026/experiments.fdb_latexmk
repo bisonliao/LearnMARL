@@ -1,0 +1,13 @@
+# Fdb version 4
+["pdflatex"] 1781493594.75391 "experiments.tex" "experiments.pdf" "experiments" 1781493594.84524 2
+  "/etc/texmf/web2c/texmf.cnf" 1781493332.6203 475 c0e671620eb5563b2130f56340a5fde8 ""
+  "/usr/share/texlive/texmf-dist/web2c/texmf.cnf" 1707919699 40399 f2c302f7d2af602abb742093540a5834 ""
+  "/usr/share/texmf/web2c/texmf.cnf" 1707919699 40399 f2c302f7d2af602abb742093540a5834 ""
+  "/var/lib/texmf/web2c/pdftex/pdflatex.fmt" 1781493342 6831067 fb00e7a6397583ee231c6c626760ac5a ""
+  "experiments.aux" 1781493594.75117 32 3985256e7290058c681f74d7a3565a19 "pdflatex"
+  "experiments.tex" 1781492411.20507 9187 88053559f1902f10fd93bfcb7147a634 ""
+  (generated)
+  "experiments.aux"
+  "experiments.log"
+  "experiments.pdf"
+  (rewritten before read)
