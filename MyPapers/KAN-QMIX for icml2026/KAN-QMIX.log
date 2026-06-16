@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.2) (preloaded format=pdflatex 2026.4.7)  16 JUN 2026 14:42
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.2) (preloaded format=pdflatex 2026.4.7)  16 JUN 2026 20:51
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -643,11 +643,11 @@ Underfull \hbox (badness 2644) in paragraph at lines 104--105
 
 pdfTeX warning: pdflatex.exe (file ./figures/kan_qmix_arch.pdf): PDF inclusion:
  found PDF version <1.7>, but at most version <1.5> allowed
-<figures/kan_qmix_arch.pdf, id=168, 1024.2767pt x 483.65694pt>
+<figures/kan_qmix_arch.pdf, id=168, 1024.32687pt x 483.70712pt>
 File: figures/kan_qmix_arch.pdf Graphic file (type pdf)
 <use figures/kan_qmix_arch.pdf>
 Package pdftex.def Info: figures/kan_qmix_arch.pdf  used on input line 156.
-(pdftex.def)             Requested size: 478.06395pt x 225.73947pt.
+(pdftex.def)             Requested size: 478.06395pt x 225.74812pt.
 [4]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
@@ -684,19 +684,19 @@ Underfull \hbox (badness 10000) in paragraph at lines 13--19
 \OT1/pcr/m/n/10 sc2withenv _ args . map _ name = 2s3zt _ max =
  []
 
-<figures/kan_qmix_2s3z_learning.pdf, id=288, 514.32103pt x 156.58452pt>
+<figures/kan_qmix_2s3z_learning.pdf, id=286, 514.32103pt x 156.58452pt>
 File: figures/kan_qmix_2s3z_learning.pdf Graphic file (type pdf)
 <use figures/kan_qmix_2s3z_learning.pdf>
 Package pdftex.def Info: figures/kan_qmix_2s3z_learning.pdf  used on input line
  35.
 (pdftex.def)             Requested size: 487.8225pt x 148.5179pt.
-<figures/kan_qmix_2s3z_credit.pdf, id=291, 514.32103pt x 160.19801pt>
+<figures/kan_qmix_2s3z_credit.pdf, id=289, 514.32103pt x 160.19801pt>
 File: figures/kan_qmix_2s3z_credit.pdf Graphic file (type pdf)
 <use figures/kan_qmix_2s3z_credit.pdf>
 Package pdftex.def Info: figures/kan_qmix_2s3z_credit.pdf  used on input line 8
 4.
 (pdftex.def)             Requested size: 234.8775pt x 73.15909pt.
-<figures/kan_qmix_2s3z_edge_curves.pdf, id=294, 514.31331pt x 192.71953pt>
+<figures/kan_qmix_2s3z_edge_curves.pdf, id=292, 514.31331pt x 192.71953pt>
 File: figures/kan_qmix_2s3z_edge_curves.pdf Graphic file (type pdf)
 <use figures/kan_qmix_2s3z_edge_curves.pdf>
 Package pdftex.def Info: figures/kan_qmix_2s3z_edge_curves.pdf  used on input l
@@ -705,7 +705,7 @@ ine 132.
 [8
 
 ]
-<figures/kan_qmix_2s3z_edge_slope_variability.pdf, id=313, 160.4157pt x 187.112
+<figures/kan_qmix_2s3z_edge_slope_variability.pdf, id=311, 160.4157pt x 187.112
 34pt>
 File: figures/kan_qmix_2s3z_edge_slope_variability.pdf Graphic file (type pdf)
 <use figures/kan_qmix_2s3z_edge_slope_variability.pdf>
@@ -777,9 +777,9 @@ tall/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb><C:/install/MiKTeX/f
 onts/type1/urw/courier/ucrr8a.pfb><C:/install/MiKTeX/fonts/type1/urw/times/utmb
 8a.pfb><C:/install/MiKTeX/fonts/type1/urw/times/utmr8a.pfb><C:/install/MiKTeX/f
 onts/type1/urw/times/utmri8a.pfb>
-Output written on KAN-QMIX.pdf (13 pages, 519055 bytes).
+Output written on KAN-QMIX.pdf (13 pages, 510605 bytes).
 PDF statistics:
- 495 PDF objects out of 1000 (max. 8388607)
+ 493 PDF objects out of 1000 (max. 8388607)
  108 named destinations out of 1000 (max. 500000)
  53274 words of extra memory for PDF output out of 61914 (max. 10000000)
 
