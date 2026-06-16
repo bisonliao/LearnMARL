@@ -153,7 +153,7 @@ In KAN-QMIX, the edge-function view is especially natural because the inputs to 
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.98\textwidth]{arch.pdf}
+  \includegraphics[width=0.98\textwidth]{figures/kan_qmix_arch.pdf}
   \caption{KAN-QMIX architecture. The center panel shows the overall CTDE value-factorisation flow: recurrent agents produce per-agent utilities, the centralised KAN mixer combines them with the global state during training, and decentralised greedy action selection uses only local utilities at execution. The left panel expands the KAN mixing network, where monotone spline edge functions $\phi_{i,h}(Q_i)$ transform each agent utility before state-conditioned positive gates and output weights aggregate them into $Q_{\mathrm{tot}}$. The right panel expands a single recurrent agent Q-network.}
   \label{fig:kan-qmix-architecture}
 \end{figure*}

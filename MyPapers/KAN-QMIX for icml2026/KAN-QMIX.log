@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.2) (preloaded format=pdflatex 2026.4.7)  4 JUN 2026 08:57
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.2) (preloaded format=pdflatex 2026.4.7)  16 JUN 2026 14:42
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -499,7 +499,15 @@ File: ot1ptm.fd 2001/06/04 font definitions for OT1/ptm.
 (C:\install\MiKTeX\tex/latex/l3backend\l3backend-pdftex.def
 File: l3backend-pdftex.def 2025-10-09 L3 backend support: PDF output (pdfTeX)
 \l__color_backend_stack_int=\count335
-) (KAN-QMIX.aux)
+) (KAN-QMIX.aux
+(experiments.aux
+
+LaTeX Warning: Label `sec:experiments' multiply defined.
+
+
+LaTeX Warning: Label `sec:experiments@cref' multiply defined.
+
+))
 \openout1 = `KAN-QMIX.aux'.
 
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 25.
@@ -537,8 +545,7 @@ Package microtype Info: Patching command `\showhyphens'.
 Package microtype Info: No adjustment of tracking.
 Package microtype Info: No adjustment of interword spacing.
 Package microtype Info: No adjustment of character kerning.
-
-(C:\install\MiKTeX\tex/latex/microtype\mt-ptm.cfg
+ (C:\install\MiKTeX\tex/latex/microtype\mt-ptm.cfg
 File: mt-ptm.cfg 2006/04/20 v1.7 microtype config. file: Times (RS)
 )
 (C:\install\MiKTeX\tex/context/base/mkii\supp-pdf.mkii
@@ -633,47 +640,129 @@ Underfull \hbox (badness 2644) in paragraph at lines 104--105
  []
 
 [3]
-<arch.pdf, id=168, 963.57593pt x 542.025pt>
-File: arch.pdf Graphic file (type pdf)
-<use arch.pdf>
-Package pdftex.def Info: arch.pdf  used on input line 156.
-(pdftex.def)             Requested size: 478.06395pt x 268.91936pt.
- [4]
-Underfull \vbox (badness 3250) has occurred while \output is active []
 
- [5 <./arch.pdf>] [6]
+pdfTeX warning: pdflatex.exe (file ./figures/kan_qmix_arch.pdf): PDF inclusion:
+ found PDF version <1.7>, but at most version <1.5> allowed
+<figures/kan_qmix_arch.pdf, id=168, 1024.2767pt x 483.65694pt>
+File: figures/kan_qmix_arch.pdf Graphic file (type pdf)
+<use figures/kan_qmix_arch.pdf>
+Package pdftex.def Info: figures/kan_qmix_arch.pdf  used on input line 156.
+(pdftex.def)             Requested size: 478.06395pt x 225.73947pt.
+[4]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
-
+ [5 <./figures/kan_qmix_arch.pdf>] [6]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
  [7]
+\openout2 = `experiments.aux'.
+
+
+(experiments.tex
+LaTeX Font Info:    Trying to load font information for OT1+pcr on input line 5
+.
+ (C:\install\MiKTeX\tex/latex/psnfss\ot1pcr.fd
+File: ot1pcr.fd 2001/06/04 font definitions for OT1/pcr.
+)
+Package microtype Info: Loading generic protrusion settings for font family
+(microtype)             `pcr' (encoding: OT1).
+(microtype)             For optimal results, create family-specific settings.
+(microtype)             See the microtype manual for details.
+
+Underfull \hbox (badness 10000) in paragraph at lines 13--19
+\OT1/ptm/m/n/10 (+20) com-mand was $\OT1/pcr/m/n/10 pythonsrc / main . py-[]-[]
+config =
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 13--19
+\OT1/pcr/m/n/10 kan _ qmix _ harder-[]-[]env-[]config =
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 13--19
+\OT1/pcr/m/n/10 sc2withenv _ args . map _ name = 2s3zt _ max =
+ []
+
+<figures/kan_qmix_2s3z_learning.pdf, id=288, 514.32103pt x 156.58452pt>
+File: figures/kan_qmix_2s3z_learning.pdf Graphic file (type pdf)
+<use figures/kan_qmix_2s3z_learning.pdf>
+Package pdftex.def Info: figures/kan_qmix_2s3z_learning.pdf  used on input line
+ 35.
+(pdftex.def)             Requested size: 487.8225pt x 148.5179pt.
+<figures/kan_qmix_2s3z_credit.pdf, id=291, 514.32103pt x 160.19801pt>
+File: figures/kan_qmix_2s3z_credit.pdf Graphic file (type pdf)
+<use figures/kan_qmix_2s3z_credit.pdf>
+Package pdftex.def Info: figures/kan_qmix_2s3z_credit.pdf  used on input line 8
+4.
+(pdftex.def)             Requested size: 234.8775pt x 73.15909pt.
+<figures/kan_qmix_2s3z_edge_curves.pdf, id=294, 514.31331pt x 192.71953pt>
+File: figures/kan_qmix_2s3z_edge_curves.pdf Graphic file (type pdf)
+<use figures/kan_qmix_2s3z_edge_curves.pdf>
+Package pdftex.def Info: figures/kan_qmix_2s3z_edge_curves.pdf  used on input l
+ine 132.
+(pdftex.def)             Requested size: 487.8225pt x 182.80313pt.
+[8
+
+]
+<figures/kan_qmix_2s3z_edge_slope_variability.pdf, id=313, 160.4157pt x 187.112
+34pt>
+File: figures/kan_qmix_2s3z_edge_slope_variability.pdf Graphic file (type pdf)
+<use figures/kan_qmix_2s3z_edge_slope_variability.pdf>
+Package pdftex.def Info: figures/kan_qmix_2s3z_edge_slope_variability.pdf  used
+ on input line 165.
+(pdftex.def)             Requested size: 159.71498pt x 186.30386pt.
+
+
+Package caption Warning: The option `hypcap=true' will be ignored for this
+(caption)                particular \caption on input line 168.
+See the caption package documentation for explanation.
+
+
+Underfull \hbox (badness 2080) in paragraph at lines 168--168
+[]\OT1/ptm/m/it/9 (+20) Figure 5. |[]\OT1/ptm/m/n/9 (+20) KAN edge-slope vari-a
+bil-ity.
+ []
+
+
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [8]
-(KAN-QMIX.bbl
+
+Underfull \vbox (badness 7522) has occurred while \output is active []
+
+ [9 <./figures/kan_qmix_2s3z_learning.pdf> <./figures/kan_qmix_2s3z_credit.pdf>
+ <./figures/kan_qmix_2s3z_edge_slope_variability.pdf>]) [10
+
+ <./figures/kan_qmix_2s3z_edge_curves.pdf>] (KAN-QMIX.bbl
 Underfull \hbox (badness 1533) in paragraph at lines 138--142
 []\OT1/ptm/m/n/10 (+20) Liu, Z., Wang, Y., Vaidya, S., Ruehle, F., Halver-
  []
 
-[9] [10]) [11
+[11
 
-] (KAN-QMIX.aux)
+
+] [12]) [13
+
+] (KAN-QMIX.aux (experiments.aux))
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
+
+
+LaTeX Warning: There were multiply-defined labels.
+
 Package rerunfilecheck Info: File `KAN-QMIX.out' has not changed.
 (rerunfilecheck)             Checksum: D41D8CD98F00B204E9800998ECF8427E;0.
  ) 
 Here is how much of TeX's memory you used:
- 17886 strings out of 467867
- 293541 string characters out of 5431322
- 788670 words of memory out of 5000000
- 46156 multiletter control sequences out of 15000+600000
- 664829 words of font info for 273 fonts, out of 8000000 for 9000
+ 18055 strings out of 467867
+ 297881 string characters out of 5431322
+ 791670 words of memory out of 5000000
+ 46266 multiletter control sequences out of 15000+600000
+ 667493 words of font info for 298 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 75i,11n,79p,1374b,651s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,12n,79p,1374b,651s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/install/MiKTeX/fonts/type1/public/amsfonts/cm/cmbx10.pfb><C:/install/MiKT
 eX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/install/MiKTeX/fonts/type1/pub
 lic/amsfonts/cm/cmmi10.pfb><C:/install/MiKTeX/fonts/type1/public/amsfonts/cm/cm
@@ -685,11 +774,12 @@ ll/MiKTeX/fonts/type1/public/amsfonts/cm/cmr7.pfb><C:/install/MiKTeX/fonts/type
 1/public/amsfonts/cm/cmr9.pfb><C:/install/MiKTeX/fonts/type1/public/amsfonts/cm
 /cmsy10.pfb><C:/install/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy7.pfb><C:/ins
 tall/MiKTeX/fonts/type1/public/amsfonts/symbols/msbm10.pfb><C:/install/MiKTeX/f
-onts/type1/urw/times/utmb8a.pfb><C:/install/MiKTeX/fonts/type1/urw/times/utmr8a
-.pfb><C:/install/MiKTeX/fonts/type1/urw/times/utmri8a.pfb>
-Output written on KAN-QMIX.pdf (11 pages, 296509 bytes).
+onts/type1/urw/courier/ucrr8a.pfb><C:/install/MiKTeX/fonts/type1/urw/times/utmb
+8a.pfb><C:/install/MiKTeX/fonts/type1/urw/times/utmr8a.pfb><C:/install/MiKTeX/f
+onts/type1/urw/times/utmri8a.pfb>
+Output written on KAN-QMIX.pdf (13 pages, 519055 bytes).
 PDF statistics:
- 371 PDF objects out of 1000 (max. 8388607)
- 93 named destinations out of 1000 (max. 500000)
- 52230 words of extra memory for PDF output out of 61914 (max. 10000000)
+ 495 PDF objects out of 1000 (max. 8388607)
+ 108 named destinations out of 1000 (max. 500000)
+ 53274 words of extra memory for PDF output out of 61914 (max. 10000000)
 
