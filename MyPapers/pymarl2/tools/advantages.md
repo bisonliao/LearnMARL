@@ -782,3 +782,63 @@ dQ_tot/dQ_i
 ```text
 alpha_{i,h}(s) 和 w_h(s)
 ```
+
+## 9. KAN-QMIX Mixer 的 Mermaid 架构框图
+
+下面的 Mermaid 图对应 8.2 中 `KANQMixer.forward(qvals, states)` 的实际数据流。它突出三条核心路径：
+
+- `qvals` 经过 `MonotonePWLEdges` 得到可解释的一维 KAN edge contribution。
+- `states` 经过 hypernetwork 生成状态条件化的 `alpha`、`b`、`w` 和 `V(s)`。
+- KAN edge 与 state gate 共同进入 hidden 聚合，最后得到 `Q_tot`。
+
+```mermaid
+flowchart TD
+    QIn["qvals<br/>[B,T,n_agents]"] --> QFlat["reshape<br/>[BT,n_agents]"]
+    SIn["states<br/>[B,T,state_dim]"] --> SFlat["reshape<br/>[BT,state_dim]"]
+
+    subgraph KANEdge["KAN edge branch: agent Q -> interpretable edge"]
+        QFlat --> Edges["MonotonePWLEdges<br/>one monotone PWL edge per agent-hidden pair"]
+        Edges --> Phi["raw edge values<br/>phi_i_h(Q_i)<br/>[BT,n_agents,H]"]
+        Phi --> EdgeScale["multiply kan_edge_scale"]
+        EdgeScale --> EdgeVals["edge_vals<br/>[BT,n_agents,H]"]
+    end
+
+    subgraph StateHyper["state-conditioned hypernetworks"]
+        SFlat --> HyperAlpha["hyper_alpha(s)<br/>Linear -> ReLU -> Linear"]
+        HyperAlpha --> AlphaRaw["reshape<br/>[BT,n_agents,H]"]
+        AlphaRaw --> AlphaPos["positive map + eps"]
+        AlphaPos --> Alpha["alpha_i_h(s)<br/>[BT,n_agents,H]"]
+
+        SFlat --> HyperB["hyper_b(s)"]
+        HyperB --> Bias["b_h(s)<br/>[BT,H]"]
+
+        SFlat --> HyperW["hyper_w(s)<br/>Linear -> ReLU -> Linear"]
+        HyperW --> WPos["positive map + eps"]
+        WPos --> W["w_h(s)<br/>[BT,H,1]"]
+
+        SFlat --> VNet["v(s)<br/>Linear -> ReLU -> Linear"]
+        VNet --> VState["V(s)<br/>[BT,1,1]"]
+    end
+
+    subgraph HiddenAgg["monotone gated hidden aggregation"]
+        EdgeVals --> GateMul["alpha * edge_vals"]
+        Alpha --> GateMul
+        GateMul --> SumAgents["sum over agents<br/>z_pre_bias [BT,H]"]
+        Bias --> AddBias["z_pre_bias + b_h(s)"]
+        SumAgents --> AddBias
+        AddBias --> ELU["ELU"]
+        ELU --> Hidden["hidden<br/>[BT,H]"]
+    end
+
+    subgraph OutputAgg["output aggregation"]
+        Hidden --> HiddenCol["view hidden<br/>[BT,1,H]"]
+        W --> Dot["hidden^T w"]
+        HiddenCol --> Dot
+        VState --> AddV["add V(s)"]
+        Dot --> AddV
+        AddV --> Y["y<br/>[BT,1,1]"]
+        Y --> QTot["reshape<br/>Q_tot [B,T,1]"]
+    end
+
+    QTot --> LossUse["learner uses Q_tot<br/>for TD target and TD loss"]
+```

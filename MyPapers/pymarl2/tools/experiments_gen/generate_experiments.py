@@ -316,7 +316,11 @@ def plot_credit(scalars: Dict[str, Tuple[np.ndarray, np.ndarray]], n_agents: int
     plt.close(fig)
 
 
-def plot_edge_curves(edge_files: Sequence[Path], residual_output_path: Path, slope_output_path: Path) -> Dict[str, object]:
+def plot_edge_curves(
+    edge_files: Sequence[Path],
+    edge_curves_output_path: Path,
+    slope_output_path: Path,
+) -> Dict[str, object]:
     if len(edge_files) < 1:
         raise ValueError("No t_*.npz edge snapshots found")
 
@@ -359,29 +363,54 @@ def plot_edge_curves(edge_files: Sequence[Path], residual_output_path: Path, slo
     mean_agent_slope_stds_arr = agent_slope_stds_arr.mean(axis=1)
     all_slope_stds_arr = np.asarray(all_slope_stds, dtype=float)
 
-    residual_fig, top_axes = plt.subplots(1, n_agents, figsize=(7.0, 1.45), constrained_layout=True)
+    curves_fig, axes = plt.subplots(2, n_agents, figsize=(7.0, 2.55), constrained_layout=True)
     if n_agents == 1:
-        top_axes = [top_axes]
+        axes = np.asarray(axes).reshape(2, 1)
+
+    raw_ylim = (
+        min(float(early_mean.min()), float(late_mean.min())),
+        max(float(early_mean.max()), float(late_mean.max())),
+    )
+    raw_pad = max((raw_ylim[1] - raw_ylim[0]) * 0.04, 1e-6)
+
+    for agent_id in range(n_agents):
+        color = COLORS[agent_id % len(COLORS)]
+        ax = axes[0, agent_id]
+        ax.plot(late_q, late_mean[:, agent_id], color=color, linestyle="-", linewidth=1.2, alpha=0.72, label="final", zorder=2)
+        ax.plot(
+            early_q,
+            early_mean[:, agent_id],
+            color="#222222",
+            linestyle=(0, (3.0, 2.0)),
+            linewidth=1.05,
+            label="initial",
+            zorder=3,
+        )
+        ax.set_title("agent {}".format(agent_id), pad=2)
+        ax.set_ylim(raw_ylim[0] - raw_pad, raw_ylim[1] + raw_pad)
+        ax.grid(True, linewidth=0.25, alpha=0.28)
+        if agent_id == 0:
+            ax.set_ylabel(r"raw $\bar{\phi}_i$")
+            ax.legend(frameon=False, loc="upper left")
+        ax.tick_params(axis="both", length=2, pad=1)
 
     residual_ylim = max(float(np.max(np.abs(early_residual))), float(np.max(np.abs(late_residual))), 1e-6) * 1.12
 
     for agent_id in range(n_agents):
         color = COLORS[agent_id % len(COLORS)]
-        ax = top_axes[agent_id]
+        ax = axes[1, agent_id]
         ax.plot(early_q, early_residual[:, agent_id], color="#7f7f7f", linestyle="--", linewidth=0.9, label="initial")
         ax.plot(late_q, late_residual[:, agent_id], color=color, linestyle="-", linewidth=1.15, label="final")
         ax.axhline(0.0, color="black", linewidth=0.35, alpha=0.35)
-        ax.set_title("agent {}".format(agent_id), pad=2)
         ax.set_xlabel(r"$Q_i$")
         ax.set_ylim(-residual_ylim, residual_ylim)
         ax.grid(True, linewidth=0.25, alpha=0.28)
         if agent_id == 0:
-            ax.set_ylabel("edge residual")
-            ax.legend(frameon=False, loc="upper left")
+            ax.set_ylabel("residual")
         ax.tick_params(axis="both", length=2, pad=1)
 
-    residual_fig.savefig(residual_output_path, bbox_inches="tight")
-    plt.close(residual_fig)
+    curves_fig.savefig(edge_curves_output_path, bbox_inches="tight")
+    plt.close(curves_fig)
 
     with plt.rc_context(
         {
@@ -559,7 +588,7 @@ def build_experiments_tex(
 
     fig_learning = "{}/{}_learning.pdf".format(figure_dir_name, figure_prefix)
     fig_credit = "{}/{}_credit.pdf".format(figure_dir_name, figure_prefix)
-    fig_edge_residuals = "{}/{}_edge_residuals.pdf".format(figure_dir_name, figure_prefix)
+    fig_edge_curves = "{}/{}_edge_curves.pdf".format(figure_dir_name, figure_prefix)
     fig_edge_slopes = "{}/{}_edge_slope_variability.pdf".format(figure_dir_name, figure_prefix)
     run_path = latex_path(run_info.run_id)
 
@@ -686,19 +715,34 @@ one-dimensional edge functions.
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{%s}
-  \caption{KAN edge-shape residuals. Each agent's hidden-averaged edge curve is
-  shown after subtracting that curve's best linear fit, making the small learned
-  shape differences visible; dashed curves are initial and solid curves are
-  final. The raw edge curves remain monotone, but the residual view shows that
-  they become less identical across agents.}
-  \label{fig:kan-qmix-%s-edge-residuals}
+  \caption{KAN edge-curve diagnostics. Top row: raw hidden-averaged edge
+  functions $\bar{\phi}_i(Q_i)$, making the learned monotone credit curves
+  directly visible. Because the raw initial and final curves nearly overlap,
+  the initial dashed curve is drawn on top of the final coloured curve. Bottom
+  row: the same curves after subtracting each agent curve's best linear fit,
+  which magnifies small learned shape differences.}
+  \label{fig:kan-qmix-%s-edge-curves}
 \end{figure*}
 
-\Cref{fig:kan-qmix-%s-edge-residuals} visualises the main interpretability object
-produced by KAN-QMIX. At initialisation the hidden-averaged edge curves are
-almost linear and nearly identical across agents. Because this common linear
-trend dominates the raw curves, the figure plots residual shapes rather than
-only overlaying the raw edge functions.
+\Cref{fig:kan-qmix-%s-edge-curves} visualises the primary interpretability object
+produced by KAN-QMIX: the learned scalar transformations
+$Q_i \mapsto \bar{\phi}_i(Q_i)$. This raw view is useful because it shows that
+the mixer really contains readable monotone edge functions rather than only
+opaque state-conditioned weights. In this run, however, the raw curves are
+almost straight monotone lines: at the final checkpoint, the fitted slopes of
+the hidden-averaged curves lie in a narrow range from 0.697 to 0.707. The initial
+and final raw curves therefore nearly overlap at this scale. This suggests that
+most of the learned credit differentiation comes from state-conditioned gates
+$\alpha_{i,h}(s)$ and output weights $w_h(s)$, together with small edge-slope
+variations, rather than from strongly nonlinear hidden-averaged edge
+transformations alone.
+
+The residual row in \cref{fig:kan-qmix-%s-edge-curves} complements the raw view
+by removing each agent curve's best linear fit. The purpose is diagnostic rather
+than cosmetic: because the common monotone linear trend dominates the raw
+curves, the residual view makes small learned curvature and cross-agent shape
+differences visible without hiding the fact that the underlying edge functions
+are monotone.
 
 \begin{center}
   \begin{minipage}{0.68\columnwidth}
@@ -720,11 +764,13 @@ slope variation appears for agent %d, whose curve has slope standard deviation
 %s; this matches the gradient-based view that the mixer learns non-uniform
 credit assignment.
 
-This diagnostic is qualitatively different from a standard QMIX hypernetwork
-weight summary: it directly exposes the learned scalar transformations
-$Q_i \mapsto \phi_{i,h}(Q_i)$. In this run, the curves remain close to linear on
-average, but the slope diagnostics still reveal non-uniform agent sensitivities
-and increasing edge-shape diversity.
+Together, the three diagnostics are qualitatively different from a standard QMIX
+hypernetwork weight summary. The raw curves expose the learned scalar
+transformations themselves, the residuals show the small non-linear deviations
+from a common linear trend, and the slope statistics quantify how edge diversity
+changes during training. In this run, the curves remain close to linear on
+average, but the slope diagnostics and gate-weighted gradients still reveal
+non-uniform agent sensitivities and increasing edge-shape diversity.
 
 \subsection{Scope and Limitations}
 
@@ -783,7 +829,8 @@ hypernetwork-weight summaries for QMIX, and the KAN edge curves for KAN-QMIX.
         format_step(final_step),
         sanitize_filename(run_info.map_name),
         credit_table(agent_rows),
-        fig_edge_residuals,
+        fig_edge_curves,
+        sanitize_filename(run_info.map_name),
         sanitize_filename(run_info.map_name),
         sanitize_filename(run_info.map_name),
         fig_edge_slopes,
@@ -917,11 +964,11 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
 
     learning_fig = figure_dir / "{}_learning.pdf".format(figure_prefix)
     credit_fig = figure_dir / "{}_credit.pdf".format(figure_prefix)
-    edge_residuals_fig = figure_dir / "{}_edge_residuals.pdf".format(figure_prefix)
+    edge_curves_fig = figure_dir / "{}_edge_curves.pdf".format(figure_prefix)
     edge_slopes_fig = figure_dir / "{}_edge_slope_variability.pdf".format(figure_prefix)
 
     plot_learning(scalars, learning_fig)
-    edge_summary = plot_edge_curves(edge_files, edge_residuals_fig, edge_slopes_fig)
+    edge_summary = plot_edge_curves(edge_files, edge_curves_fig, edge_slopes_fig)
     plot_credit(scalars, int(edge_summary["n_agents"]), credit_fig)
 
     progression_rows = make_progression_rows(scalars)
@@ -945,7 +992,12 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
         run_info,
         event_file,
         edge_dir,
-        {"learning": learning_fig, "credit": credit_fig, "edge_residuals": edge_residuals_fig, "edge_slope_variability": edge_slopes_fig},
+        {
+            "learning": learning_fig,
+            "credit": credit_fig,
+            "edge_curves": edge_curves_fig,
+            "edge_slope_variability": edge_slopes_fig,
+        },
         progression_rows,
         agent_rows,
         edge_summary,
@@ -955,7 +1007,7 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
     print("Wrote {}".format(summary_path))
     print("Wrote {}".format(learning_fig))
     print("Wrote {}".format(credit_fig))
-    print("Wrote {}".format(edge_residuals_fig))
+    print("Wrote {}".format(edge_curves_fig))
     print("Wrote {}".format(edge_slopes_fig))
 
     if args.compile_pdf:

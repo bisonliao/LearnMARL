@@ -33,7 +33,7 @@ Outputs:
 - `KAN_QMIX_ICML/experiments.pdf` when `--compile-pdf` is used
 - `KAN_QMIX_ICML/figures/<prefix>_learning.pdf`
 - `KAN_QMIX_ICML/figures/<prefix>_credit.pdf`
-- `KAN_QMIX_ICML/figures/<prefix>_edge_residuals.pdf`
+- `KAN_QMIX_ICML/figures/<prefix>_edge_curves.pdf`
 - `KAN_QMIX_ICML/figures/<prefix>_edge_slope_variability.pdf`
 
 ## Prompt template for Codex
