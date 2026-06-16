@@ -129,20 +129,35 @@ one-dimensional edge functions.
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=\textwidth]{figures/kan_qmix_2s3z_edge_residuals.pdf}
-  \caption{KAN edge-shape residuals. Each agent's hidden-averaged edge curve is
-  shown after subtracting that curve's best linear fit, making the small learned
-  shape differences visible; dashed curves are initial and solid curves are
-  final. The raw edge curves remain monotone, but the residual view shows that
-  they become less identical across agents.}
-  \label{fig:kan-qmix-2s3z-edge-residuals}
+  \includegraphics[width=\textwidth]{figures/kan_qmix_2s3z_edge_curves.pdf}
+  \caption{KAN edge-curve diagnostics. Top row: raw hidden-averaged edge
+  functions $\bar{\phi}_i(Q_i)$, making the learned monotone credit curves
+  directly visible. Because the raw initial and final curves nearly overlap,
+  the initial dashed curve is drawn on top of the final coloured curve. Bottom
+  row: the same curves after subtracting each agent curve's best linear fit,
+  which magnifies small learned shape differences.}
+  \label{fig:kan-qmix-2s3z-edge-curves}
 \end{figure*}
 
-\Cref{fig:kan-qmix-2s3z-edge-residuals} visualises the main interpretability object
-produced by KAN-QMIX. At initialisation the hidden-averaged edge curves are
-almost linear and nearly identical across agents. Because this common linear
-trend dominates the raw curves, the figure plots residual shapes rather than
-only overlaying the raw edge functions.
+\Cref{fig:kan-qmix-2s3z-edge-curves} visualises the primary interpretability object
+produced by KAN-QMIX: the learned scalar transformations
+$Q_i \mapsto \bar{\phi}_i(Q_i)$. This raw view is useful because it shows that
+the mixer really contains readable monotone edge functions rather than only
+opaque state-conditioned weights. In this run, however, the raw curves are
+almost straight monotone lines: at the final checkpoint, the fitted slopes of
+the hidden-averaged curves lie in a narrow range from 0.697 to 0.707. The initial
+and final raw curves therefore nearly overlap at this scale. This suggests that
+most of the learned credit differentiation comes from state-conditioned gates
+$\alpha_{i,h}(s)$ and output weights $w_h(s)$, together with small edge-slope
+variations, rather than from strongly nonlinear hidden-averaged edge
+transformations alone.
+
+The residual row in \cref{fig:kan-qmix-2s3z-edge-curves} complements the raw view
+by removing each agent curve's best linear fit. The purpose is diagnostic rather
+than cosmetic: because the common monotone linear trend dominates the raw
+curves, the residual view makes small learned curvature and cross-agent shape
+differences visible without hiding the fact that the underlying edge functions
+are monotone.
 
 \begin{center}
   \begin{minipage}{0.68\columnwidth}
@@ -164,11 +179,13 @@ slope variation appears for agent 3, whose curve has slope standard deviation
 0.0226; this matches the gradient-based view that the mixer learns non-uniform
 credit assignment.
 
-This diagnostic is qualitatively different from a standard QMIX hypernetwork
-weight summary: it directly exposes the learned scalar transformations
-$Q_i \mapsto \phi_{i,h}(Q_i)$. In this run, the curves remain close to linear on
-average, but the slope diagnostics still reveal non-uniform agent sensitivities
-and increasing edge-shape diversity.
+Together, the three diagnostics are qualitatively different from a standard QMIX
+hypernetwork weight summary. The raw curves expose the learned scalar
+transformations themselves, the residuals show the small non-linear deviations
+from a common linear trend, and the slope statistics quantify how edge diversity
+changes during training. In this run, the curves remain close to linear on
+average, but the slope diagnostics and gate-weighted gradients still reveal
+non-uniform agent sensitivities and increasing edge-shape diversity.
 
 \subsection{Scope and Limitations}
 

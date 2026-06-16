@@ -11,7 +11,7 @@
   "figures": {
     "learning": "/home/bison/pymarl2/KAN_QMIX_ICML/figures/kan_qmix_2s3z_learning.pdf",
     "credit": "/home/bison/pymarl2/KAN_QMIX_ICML/figures/kan_qmix_2s3z_credit.pdf",
-    "edge_residuals": "/home/bison/pymarl2/KAN_QMIX_ICML/figures/kan_qmix_2s3z_edge_residuals.pdf",
+    "edge_curves": "/home/bison/pymarl2/KAN_QMIX_ICML/figures/kan_qmix_2s3z_edge_curves.pdf",
     "edge_slope_variability": "/home/bison/pymarl2/KAN_QMIX_ICML/figures/kan_qmix_2s3z_edge_slope_variability.pdf"
   },
   "progression_rows": [
