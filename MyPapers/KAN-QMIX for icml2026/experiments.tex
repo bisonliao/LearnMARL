@@ -1,14 +1,113 @@
 \section{Experiments}
 \label{sec:experiments}
 
-This section reports a focused interpretability case study for KAN-QMIX on the
-SMAC \texttt{2s3z} micromanagement task. The goal is not yet to establish
-multi-seed superiority over value-factorisation baselines. Instead, we ask
-whether the trained KAN-QMIX mixer produces the diagnostic objects that motivate
-the method: monotone marginal sensitivities, agent-level credit statistics, and
-readable one-dimensional KAN edge curves.
+This section evaluates KAN-QMIX from two complementary perspectives. We first
+compare its task performance against representative value-factorisation
+baselines on four SMACv2 micromanagement maps. We then report a focused
+interpretability case study on \texttt{2s3z}, asking whether the trained
+KAN-QMIX mixer produces the diagnostic objects that motivate the method:
+monotone marginal sensitivities, agent-level credit statistics, and readable
+one-dimensional KAN edge curves.
 
-\subsection{Experimental Setup}
+\subsection{Experimental Design}
+
+\paragraph{Testbeds.}
+The main comparison uses four SMACv2 StarCraft II micromanagement maps:
+\texttt{5m\_vs\_6m}, \texttt{2c\_vs\_64zg}, \texttt{bane\_vs\_bane}, and
+\texttt{MMM2}. These tasks cover homogeneous combat, asymmetric unit
+composition, fragile splash-damage control, and heterogeneous late-game
+coordination. Each algorithm is trained with five random seeds on each map,
+giving 20 runs per algorithm. We report greedy evaluation win rate
+(\texttt{test\_battle\_won\_mean}) as the primary metric and use evaluation
+return as a secondary diagnostic in the generated logs.
+
+\paragraph{Baselines.}
+Because KAN-QMIX changes only the monotonic mixer, the most relevant baselines
+are value-factorisation methods that share the same CTDE training pipeline. We
+therefore compare against VDN~\citep{sunehag2018vdn}, which uses an additive
+mixer; QMIX~\citep{rashid2018qmix}, which uses a state-conditioned monotonic
+MLP mixer; and VMIX/VDAC~\citep{su2021vdac}, which provides a policy-gradient
+factorisation baseline implemented in the same PyMARL2-style codebase. This
+selection isolates the effect of replacing the QMIX mixer with monotone KAN
+edge functions while keeping the comparison anchored to standard MARL
+baselines.
+
+\paragraph{Evaluation Protocol.}
+For every method-map pair, we train five independent runs with different random
+seeds. Learning curves report the mean greedy evaluation win rate across these
+five seeds, and shaded regions denote 95\% confidence intervals over seeds. This
+multi-seed aggregation is important because individual SMACv2 runs can be noisy
+and may differ in when they reach a stable policy. To summarise performance
+across maps without relying on a single final checkpoint, we also report a
+performance profile: for each win-rate threshold $v$, it measures the fraction
+of runs that reach at least $v$ in five or more evaluation points.
+
+\subsection{Performance on SMACv2}
+
+\begin{figure*}[t]
+  \centering
+  \begin{subfigure}{0.49\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/5m_vs_6m_test_battle_won_mean.pdf}
+    \caption{\texttt{5m\_vs\_6m}}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.49\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/2c_vs_64zg_test_battle_won_mean.pdf}
+    \caption{\texttt{2c\_vs\_64zg}}
+  \end{subfigure}
+  \vspace{0.5em}
+  \begin{subfigure}{0.49\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/bane_vs_bane_test_battle_won_mean.pdf}
+    \caption{\texttt{bane\_vs\_bane}}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.49\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/MMM2_test_battle_won_mean.pdf}
+    \caption{\texttt{MMM2}}
+  \end{subfigure}
+  \caption{SMACv2 learning curves. Each curve reports the mean greedy
+  evaluation win rate over five seeds, with shaded 95\% confidence intervals.
+  KAN-QMIX closely tracks QMIX across the four maps and is substantially more
+  reliable than VMIX. Compared with VDN, KAN-QMIX is strongest in aggregate and
+  especially on the heterogeneous \texttt{MMM2} map, while VDN remains
+  competitive on \texttt{5m\_vs\_6m}.}
+  \label{fig:smacv2-learning-curves}
+\end{figure*}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/performance_profiles_test_battle_won_mean.pdf}
+  \caption{Performance profile over all 20 runs per algorithm. The profile
+  reports the fraction of runs whose greedy evaluation win rate reaches each
+  threshold in at least five evaluation points. KAN-QMIX has an area of 0.899,
+  close to QMIX at 0.911 and above VDN at 0.805 and VMIX at 0.508.}
+  \label{fig:smacv2-performance-profile}
+\end{figure}
+
+\Cref{fig:smacv2-learning-curves} shows that KAN-QMIX preserves the practical
+competitiveness of QMIX while exposing a more interpretable mixer. Across the
+four maps, its learning curves closely track QMIX rather than showing the
+instability or collapse observed for VMIX on \texttt{5m\_vs\_6m} and
+\texttt{MMM2}. Compared with VDN, KAN-QMIX is similar on the easier saturated
+maps and is clearly stronger on \texttt{MMM2}, where heterogeneous unit roles
+make credit assignment more demanding. The curve-level view is more informative
+than ranking algorithms by a single last evaluation point, because it reflects
+both learning dynamics and stability over training.
+
+The aggregate performance profile in
+\cref{fig:smacv2-performance-profile} gives the same qualitative picture. Across
+20 runs, KAN-QMIX reaches win-rate thresholds up to 0.70 in 95\% of runs, 0.80
+in 80\% of runs, and 0.95 in 65\% of runs. These numbers are close to QMIX and
+higher than VDN or VMIX at the stricter thresholds. Taken together, the results
+support the main design goal: replacing the opaque QMIX mixer with monotone KAN
+edge functions yields comparable task performance while enabling the credit
+visualisations analysed below.
+
+\subsection{Interpretability Setup}
 
 We use the run identifier \nolinkurl{kan_qmix_harder__2s3z__seed=42__2026-06-15_08-36-24}. The training command was \nolinkurl{python src/main.py --config=kan_qmix_harder --env-config=sc2 with env_args.map_name=2s3z t_max=1000000 seed=42}. It uses a KAN-QMIX mixer with 5 agents,
 32 hidden channels, 9 spline knots, and a fixed edge input range $[-20,20]$.
@@ -189,12 +288,13 @@ non-uniform agent sensitivities and increasing edge-shape diversity.
 
 \subsection{Scope and Limitations}
 
-This experiment should be read as an interpretability case study rather than a
-complete empirical evaluation. It uses one map and one random seed, and it does
-not compare final performance against QMIX, VDN, QPLEX, or Weighted QMIX.
-Consequently, the results support the claim that KAN-QMIX can export meaningful
-credit diagnostics during a successful training run, but they do not yet support
-claims about average performance, sample efficiency, or statistical robustness.
-The next empirical step is to repeat the same analysis across multiple seeds and
-include matched baseline diagnostics: fixed unit weights for VDN, gradient and
-hypernetwork-weight summaries for QMIX, and the KAN edge curves for KAN-QMIX.
+The performance comparison covers four maps and five seeds per method, but it is
+still an initial empirical suite rather than an exhaustive benchmark. The
+baselines are limited to VDN, QMIX, and VMIX; future work should add QPLEX,
+Weighted QMIX, Qatten, and strong actor-critic baselines under matched training
+budgets. The interpretability analysis is intentionally narrower: it uses one
+\texttt{2s3z} KAN-QMIX run to demonstrate the exported diagnostic objects. Thus,
+the results support the claim that KAN-QMIX can preserve QMIX-level performance
+while exporting meaningful credit diagnostics, but broader claims about
+statistical robustness of the explanations require repeating the same analysis
+across maps, seeds, and matched baseline diagnostics.

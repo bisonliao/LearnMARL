@@ -1,21 +1,28 @@
 \relax 
 \providecommand\hyper@newdestlabel[2]{}
-\newlabel{sec:experiments}{{6}{8}{}{section.6}{}}
-\newlabel{sec:experiments@cref}{{[section][6][]6}{[1][8][]8}{}{}{}}
-\newlabel{tab:kan-qmix-2s3z-progression}{{1}{8}{Progression of policy performance and mixer sensitivity on \texttt {2s3z}. Entropy is the normalised entropy of the agent-mean gradient distribution; lower values indicate more uneven credit allocation}{table.caption.3}{}}
-\newlabel{tab:kan-qmix-2s3z-progression@cref}{{[table][1][]1}{[1][8][]8}{}{}{}}
-\newlabel{tab:kan-qmix-2s3z-credit}{{2}{8}{Final agent-level diagnostics at step 901,396. Gradients are measured as $\partial Q_{\mathrm {tot}}/\partial Q_i$ on valid evaluation transitions}{table.caption.5}{}}
-\newlabel{tab:kan-qmix-2s3z-credit@cref}{{[table][2][]2}{[1][8][]8}{}{}{}}
-\newlabel{fig:kan-qmix-2s3z-learning}{{2}{9}{Learning and monotonicity diagnostics for the \texttt {2s3z} KAN-QMIX run. The policy reaches a final greedy evaluation win rate of 1.000. Throughout the interpretability checkpoints, the sampled minimum gradient $\min _i \partial Q_{\mathrm {tot}}/\partial Q_i$ remains positive, matching the intended monotone value-factorisation constraint}{figure.caption.2}{}}
-\newlabel{fig:kan-qmix-2s3z-learning@cref}{{[figure][2][]2}{[1][8][]9}{}{}{}}
-\newlabel{fig:kan-qmix-2s3z-credit}{{3}{9}{Final agent-level credit statistics at step 901,396. Agent 3 has the largest mean marginal sensitivity, and agent 3 has the largest state-conditioned gate mean}{figure.caption.4}{}}
-\newlabel{fig:kan-qmix-2s3z-credit@cref}{{[figure][3][]3}{[1][8][]9}{}{}{}}
-\newlabel{fig:kan-qmix-2s3z-edge-slopes}{{5}{9}{KAN edge-slope variability. Coloured solid lines show agent-level hidden-averaged curves; black dashed is their mean, and grey dotted is all agent-channel slopes}{figure.5}{}}
-\newlabel{fig:kan-qmix-2s3z-edge-slopes@cref}{{[figure][5][]5}{[1][9][]9}{}{}{}}
-\newlabel{fig:kan-qmix-2s3z-edge-curves}{{4}{10}{KAN edge-curve diagnostics. Top row: raw hidden-averaged edge functions $\bar {\phi }_i(Q_i)$, making the learned monotone credit curves directly visible. Because the raw initial and final curves nearly overlap, the initial dashed curve is drawn on top of the final coloured curve. Bottom row: the same curves after subtracting each agent curve's best linear fit, which magnifies small learned shape differences}{figure.caption.6}{}}
-\newlabel{fig:kan-qmix-2s3z-edge-curves@cref}{{[figure][4][]4}{[1][8][]10}{}{}{}}
+\citation{sunehag2018vdn}
+\citation{rashid2018qmix}
+\citation{su2021vdac}
+\newlabel{sec:experiments}{{5}{8}{}{section.5}{}}
+\newlabel{sec:experiments@cref}{{[section][5][]5}{[1][8][]8}{}{}{}}
+\newlabel{fig:smacv2-learning-curves}{{2}{9}{SMACv2 learning curves. Each curve reports the mean greedy evaluation win rate over five seeds, with shaded 95\% confidence intervals. KAN-QMIX closely tracks QMIX across the four maps and is substantially more reliable than VMIX. Compared with VDN, KAN-QMIX is strongest in aggregate and especially on the heterogeneous \texttt {MMM2} map, while VDN remains competitive on \texttt {5m\_vs\_6m}}{figure.caption.2}{}}
+\newlabel{fig:smacv2-learning-curves@cref}{{[figure][2][]2}{[1][8][]9}{}{}{}}
+\newlabel{tab:kan-qmix-2s3z-progression}{{1}{9}{Progression of policy performance and mixer sensitivity on \texttt {2s3z}. Entropy is the normalised entropy of the agent-mean gradient distribution; lower values indicate more uneven credit allocation}{table.caption.5}{}}
+\newlabel{tab:kan-qmix-2s3z-progression@cref}{{[table][1][]1}{[1][9][]9}{}{}{}}
+\newlabel{fig:smacv2-performance-profile}{{3}{10}{Performance profile over all 20 runs per algorithm. The profile reports the fraction of runs whose greedy evaluation win rate reaches each threshold in at least five evaluation points. KAN-QMIX has an area of 0.899, close to QMIX at 0.911 and above VDN at 0.805 and VMIX at 0.508}{figure.caption.3}{}}
+\newlabel{fig:smacv2-performance-profile@cref}{{[figure][3][]3}{[1][8][]10}{}{}{}}
+\newlabel{tab:kan-qmix-2s3z-credit}{{2}{10}{Final agent-level diagnostics at step 901,396. Gradients are measured as $\partial Q_{\mathrm {tot}}/\partial Q_i$ on valid evaluation transitions}{table.caption.7}{}}
+\newlabel{tab:kan-qmix-2s3z-credit@cref}{{[table][2][]2}{[1][9][]10}{}{}{}}
+\newlabel{fig:kan-qmix-2s3z-edge-slopes}{{7}{10}{KAN edge-slope variability. Coloured solid lines show agent-level hidden-averaged curves; black dashed is their mean, and grey dotted is all agent-channel slopes}{figure.7}{}}
+\newlabel{fig:kan-qmix-2s3z-edge-slopes@cref}{{[figure][7][]7}{[1][10][]10}{}{}{}}
+\newlabel{fig:kan-qmix-2s3z-learning}{{4}{11}{Learning and monotonicity diagnostics for the \texttt {2s3z} KAN-QMIX run. The policy reaches a final greedy evaluation win rate of 1.000. Throughout the interpretability checkpoints, the sampled minimum gradient $\min _i \partial Q_{\mathrm {tot}}/\partial Q_i$ remains positive, matching the intended monotone value-factorisation constraint}{figure.caption.4}{}}
+\newlabel{fig:kan-qmix-2s3z-learning@cref}{{[figure][4][]4}{[1][8][]11}{}{}{}}
+\newlabel{fig:kan-qmix-2s3z-credit}{{5}{11}{Final agent-level credit statistics at step 901,396. Agent 3 has the largest mean marginal sensitivity, and agent 3 has the largest state-conditioned gate mean}{figure.caption.6}{}}
+\newlabel{fig:kan-qmix-2s3z-credit@cref}{{[figure][5][]5}{[1][9][]11}{}{}{}}
+\newlabel{fig:kan-qmix-2s3z-edge-curves}{{6}{12}{KAN edge-curve diagnostics. Top row: raw hidden-averaged edge functions $\bar {\phi }_i(Q_i)$, making the learned monotone credit curves directly visible. Because the raw initial and final curves nearly overlap, the initial dashed curve is drawn on top of the final coloured curve. Bottom row: the same curves after subtracting each agent curve's best linear fit, which magnifies small learned shape differences}{figure.caption.8}{}}
+\newlabel{fig:kan-qmix-2s3z-edge-curves@cref}{{[figure][6][]6}{[1][10][]12}{}{}{}}
 \@setckpt{experiments}{
-\setcounter{page}{11}
+\setcounter{page}{13}
 \setcounter{equation}{14}
 \setcounter{enumi}{3}
 \setcounter{enumii}{0}
@@ -24,12 +31,12 @@
 \setcounter{footnote}{0}
 \setcounter{mpfootnote}{0}
 \setcounter{part}{0}
-\setcounter{section}{6}
-\setcounter{subsection}{5}
+\setcounter{section}{5}
+\setcounter{subsection}{7}
 \setcounter{subsubsection}{0}
 \setcounter{paragraph}{0}
 \setcounter{subparagraph}{0}
-\setcounter{figure}{5}
+\setcounter{figure}{7}
 \setcounter{table}{2}
 \setcounter{caption@flags}{2}
 \setcounter{continuedfloat}{0}
