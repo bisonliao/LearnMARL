@@ -1,5 +1,6 @@
 from envs import REGISTRY as env_REGISTRY
 from functools import partial
+from copy import deepcopy
 from components.episode_buffer import EpisodeBatch
 from multiprocessing import Pipe, Process
 import numpy as np
@@ -20,8 +21,9 @@ class ParallelRunner:
         env_fn = env_REGISTRY[self.args.env]
         self.ps = []
         for i, worker_conn in enumerate(self.worker_conns):
+            env_args = self._worker_env_args(i)
             ps = Process(target=env_worker, 
-                    args=(worker_conn, CloudpickleWrapper(partial(env_fn, **self.args.env_args))))
+                    args=(worker_conn, CloudpickleWrapper(partial(env_fn, **env_args))))
             self.ps.append(ps)
 
         for p in self.ps:
@@ -42,6 +44,13 @@ class ParallelRunner:
         self.test_stats = {}
 
         self.log_train_stats_t = -100000
+
+    def _worker_env_args(self, worker_id):
+        env_args = deepcopy(self.args.env_args)
+        seed_with_worker = env_args.pop("seed_with_worker", False)
+        if seed_with_worker and isinstance(env_args.get("seed", None), int):
+            env_args["seed"] = env_args["seed"] + worker_id
+        return env_args
 
     def setup(self, scheme, groups, preprocess, mac):
         self.new_batch = partial(EpisodeBatch, scheme, groups, self.batch_size, self.episode_limit + 1,
@@ -276,4 +285,3 @@ class CloudpickleWrapper():
     def __setstate__(self, ob):
         import pickle
         self.x = pickle.loads(ob)
-

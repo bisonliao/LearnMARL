@@ -1,5 +1,6 @@
 import numpy as np
 import gfootball.env as football_env
+from gfootball.env import config as football_config
 from gfootball.env import observation_preprocessing
 from ..multiagentenv import MultiAgentEnv
 import gym
@@ -26,6 +27,7 @@ class GoogleFootballEnv(MultiAgentEnv):
         write_video=False,
         number_of_right_players_agent_controls=0,
         seed=0,
+        state_last_action=False,
     ):
         self.dense_reward = dense_reward
         self.write_full_episode_dumps = write_full_episode_dumps
@@ -43,7 +45,9 @@ class GoogleFootballEnv(MultiAgentEnv):
         self.write_video = write_video
         self.number_of_right_players_agent_controls = number_of_right_players_agent_controls
         self.seed = seed
+        self.state_last_action = state_last_action
 
+        self._validate_player_controls()
         self.env = football_env.create_environment(
             write_full_episode_dumps=self.write_full_episode_dumps,
             write_goal_dumps=self.write_goal_dumps,
@@ -60,17 +64,62 @@ class GoogleFootballEnv(MultiAgentEnv):
             channel_dimensions=(observation_preprocessing.SMM_WIDTH, observation_preprocessing.SMM_HEIGHT))
         self.env.seed(self.seed)
 
-        obs_space_low = self.env.observation_space.low[0]
-        obs_space_high = self.env.observation_space.high[0]
+        action_space = self.env.action_space
+        if hasattr(action_space, "nvec"):
+            self.n_actions = int(action_space.nvec[0])
+        else:
+            self.n_actions = int(action_space.n)
 
-        self.action_space = [gym.spaces.Discrete(
-            self.env.action_space.nvec[1]) for _ in range(self.n_agents)]
+        self.action_space = [gym.spaces.Discrete(self.n_actions) for _ in range(self.n_agents)]
+        obs_space = self.env.observation_space
+        if self.n_agents == 1:
+            obs_space_low = obs_space.low
+            obs_space_high = obs_space.high
+        else:
+            obs_space_low = obs_space.low[0]
+            obs_space_high = obs_space.high[0]
         self.observation_space = [
-            gym.spaces.Box(low=obs_space_low, high=obs_space_high, dtype=self.env.observation_space.dtype) for _ in range(self.n_agents)
+            gym.spaces.Box(low=obs_space_low, high=obs_space_high, dtype=obs_space.dtype)
+            for _ in range(self.n_agents)
         ]
 
-        self.n_actions = self.action_space[0].n
         self.obs = None
+        self.last_action = np.zeros((self.n_agents, self.n_actions), dtype=np.float32)
+        self._episode_score_reward = 0.0
+        self._stats = {
+            "battle_won": 0,
+            "draw": 0,
+            "football_goal_diff": 0.0,
+        }
+
+    def _validate_player_controls(self):
+        scenario_config = football_config.Config({"level": self.env_name}).ScenarioConfig()
+        max_left_players = int(scenario_config.controllable_left_players)
+        max_right_players = int(scenario_config.controllable_right_players)
+        if self.n_agents < 1:
+            raise ValueError("gfootball env_args.num_agents must be at least 1.")
+        if self.n_agents > max_left_players:
+            raise ValueError(
+                "gfootball map '{}' supports at most {} controllable left players, "
+                "but env_args.num_agents={} was requested. Set env_args.num_agents "
+                "to <= {} or choose a multi-player scenario such as "
+                "academy_3_vs_1_with_keeper / academy_counterattack_easy / "
+                "academy_counterattack_hard.".format(
+                    self.env_name,
+                    max_left_players,
+                    self.n_agents,
+                    max_left_players,
+                )
+            )
+        if self.number_of_right_players_agent_controls > max_right_players:
+            raise ValueError(
+                "gfootball map '{}' supports at most {} controllable right players, "
+                "but number_of_right_players_agent_controls={} was requested.".format(
+                    self.env_name,
+                    max_right_players,
+                    self.number_of_right_players_agent_controls,
+                )
+            )
 
     def step(self, _actions):
         """Returns reward, terminated, info."""
@@ -79,14 +128,65 @@ class GoogleFootballEnv(MultiAgentEnv):
         else:
             actions = _actions
         self.time_step += 1
-        obs, rewards, done, infos = self.env.step(actions.tolist())
+        actions = np.asarray(actions).reshape(-1)
+        if self.n_agents == 1 and self.number_of_right_players_agent_controls == 0:
+            env_actions = int(actions[0])
+        else:
+            env_actions = actions.tolist()
+        self.last_action = np.eye(self.n_actions, dtype=np.float32)[actions.astype(np.int64)]
+        obs, rewards, done, infos = self.env.step(env_actions)
+        infos = dict(infos)
 
         self.obs = obs
+        self._episode_score_reward += self._to_float(infos.get("score_reward", 0.0))
 
-        if self.time_step >= self.episode_limit:
+        if not done and self.time_step >= self.episode_limit:
             done = True
+            infos["episode_limit"] = True
 
-        return sum(rewards), done, infos
+        if done:
+            self._add_episode_stats(infos)
+
+        return self._reward_sum(rewards), done, infos
+
+    def _reward_sum(self, rewards):
+        return float(np.asarray(rewards, dtype=np.float32).sum())
+
+    def _to_float(self, value):
+        return float(np.asarray(value).reshape(-1)[0])
+
+    def _extract_score(self):
+        try:
+            raw_obs = self.env.unwrapped.observation()
+        except Exception:
+            return None
+        if isinstance(raw_obs, (list, tuple)) and raw_obs:
+            raw_obs = raw_obs[0]
+        if isinstance(raw_obs, dict) and "score" in raw_obs:
+            score = np.asarray(raw_obs["score"]).reshape(-1)
+            if score.size >= 2:
+                return int(score[0]), int(score[1])
+        return None
+
+    def _add_episode_stats(self, infos):
+        score = self._extract_score()
+        if score is None:
+            goal_diff = self._episode_score_reward
+        else:
+            left_score, right_score = score
+            infos["football_left_score"] = float(left_score)
+            infos["football_right_score"] = float(right_score)
+            goal_diff = float(left_score - right_score)
+
+        battle_won = float(goal_diff > 0.0)
+        draw = float(goal_diff == 0.0)
+        infos["football_goal_diff"] = goal_diff
+        infos["battle_won"] = battle_won
+        infos["draw"] = draw
+
+        self._stats["battle_won"] += int(battle_won)
+        self._stats["draw"] += int(draw)
+        self._stats["football_goal_diff"] += goal_diff
 
     def get_obs(self):
         """Returns all agent observations in a list."""
@@ -98,11 +198,13 @@ class GoogleFootballEnv(MultiAgentEnv):
 
     def get_obs_size(self):
         """Returns the size of the observation."""
-        obs_size = np.array(self.env.observation_space.shape[1:])
-        return int(obs_size.prod())
+        return int(np.prod(self.observation_space[0].shape))
 
     def get_global_state(self):
-        return self.obs.flatten()
+        state = self.obs.flatten()
+        if self.state_last_action:
+            state = np.append(state, self.last_action.flatten())
+        return state.astype(np.float32)
 
     def get_state(self):
         """Returns the global state."""
@@ -110,7 +212,10 @@ class GoogleFootballEnv(MultiAgentEnv):
 
     def get_state_size(self):
         """Returns the size of the global state."""
-        return self.get_obs_size() * self.n_agents
+        state_size = self.get_obs_size() * self.n_agents
+        if self.state_last_action:
+            state_size += self.n_agents * self.n_actions
+        return state_size
 
     def get_avail_actions(self):
         """Returns the available actions of all agents in a list."""
@@ -127,9 +232,11 @@ class GoogleFootballEnv(MultiAgentEnv):
     def reset(self):
         """Returns initial observations and states."""
         self.time_step = 0
+        self._episode_score_reward = 0.0
+        self.last_action = np.zeros((self.n_agents, self.n_actions), dtype=np.float32)
         self.obs = self.env.reset()
 
-        return self.get_obs(), self.get_global_state()
+        return self.get_obs(), self.get_state()
 
     def render(self):
         pass
@@ -145,4 +252,4 @@ class GoogleFootballEnv(MultiAgentEnv):
         pass
 
     def get_stats(self):
-        return  {}
+        return dict(self._stats)

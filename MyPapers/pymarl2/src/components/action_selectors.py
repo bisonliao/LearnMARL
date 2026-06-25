@@ -1,4 +1,3 @@
-from matplotlib.pyplot import xcorr
 import torch as th
 from torch.distributions import Categorical
 from torch.distributions.one_hot_categorical import OneHotCategorical

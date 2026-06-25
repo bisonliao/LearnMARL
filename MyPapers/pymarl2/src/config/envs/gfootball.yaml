@@ -26,14 +26,14 @@
 env: gfootball
 
 env_args:
-  map_name: "academy_counterattack_hard"
+  map_name: "academy_counterattack_easy"
   representation: "simple115"
   num_agents: 4
   time_limit: 150
 
 test_greedy: True
-test_nepisode: 32
-test_interval: 10000
+test_nepisode: 16
+test_interval: 100000
 log_interval: 10000
 runner_log_interval: 10000
 learner_log_interval: 10000

@@ -3,6 +3,16 @@ import logging
 import numpy as np
 import torch as th
 
+
+def _silence_noisy_third_party_loggers():
+    logging.getLogger("absl").setLevel(logging.WARNING)
+    try:
+        from absl import logging as absl_logging
+        absl_logging.set_verbosity(absl_logging.WARNING)
+    except Exception:
+        pass
+
+
 class Logger:
     def __init__(self, console_logger):
         self.console_logger = console_logger
@@ -63,6 +73,6 @@ def get_logger():
     ch.setFormatter(formatter)
     logger.addHandler(ch)
     logger.setLevel('DEBUG')
+    _silence_noisy_third_party_loggers()
 
     return logger
-

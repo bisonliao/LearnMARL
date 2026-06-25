@@ -1,0 +1,58 @@
+# --- KAN-QMIX 2c_vs_64zg exploration ablation ---
+
+# use epsilon greedy action selector
+action_selector: "epsilon_greedy"
+epsilon_start: 1.0
+epsilon_finish: 0.05
+epsilon_anneal_time: 500000
+
+runner: "parallel"
+batch_size_run: 8
+buffer_size: 5000
+batch_size: 128
+optimizer: 'adam'
+
+t_max: 5050000
+
+# update the target network every {} episodes
+target_update_interval: 200
+
+# Reuse the original PyMARL2 QMIX training stack; only replace the mixer.
+mac: "n_mac"
+agent: "n_rnn"
+agent_output_type: q
+
+learner: "nq_learner"
+mixer: "kan_qmix"
+mixing_embed_dim: 32
+hypernet_embed: 64
+lr: 0.001 # Learning rate for agents
+td_lambda: 0.6
+optimizer: 'adam'
+q_lambda: False
+
+# KAN-QMIX mixer parameters kept identical to kan_qmix_harder.
+kan_grid_size: 9
+kan_q_min: -20.0
+kan_q_max: 20.0
+kan_slope_beta: 1.0
+kan_positive_func: "softplus"
+kan_positive_beta: 1.0
+kan_edge_init_scale: 0.02
+kan_edge_scale: 0.01
+kan_gate_eps: 0.0001
+
+# rnn layer normalization
+use_layer_norm: False
+
+# orthogonal init for DNN
+use_orthogonal: False
+gain: 0.01
+
+# Priority experience replay
+use_per: False
+per_alpha: 0.6
+per_beta: 0.4
+return_priority: False
+
+name: "kan_qmix_2c_explore"

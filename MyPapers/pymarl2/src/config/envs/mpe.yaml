@@ -1,0 +1,33 @@
+env: mpe
+
+env_args:
+  map_name: "simple_spread_v3"
+  scenario_args:
+    N: 3
+    local_ratio: 0.5
+    max_cycles: 25
+    continuous_actions: False
+  reward_aggregation: "mean"
+  reward_shaping:
+    mode: "none"
+  state_mode: "entity"
+  battle_won_enable: True
+  battle_won_config:
+    simple_reference_v3:
+      goal_distance: 0.1
+    simple_spread_v3:
+      landmark_cover_distance: 0.1
+      diagnostic_cover_distances: [0.15, 0.2, 0.25]
+      require_no_final_collision: False
+  seed: null
+  seed_with_worker: True
+
+test_greedy: True
+test_nepisode: 16
+test_interval: 10000
+log_interval: 10000
+runner_log_interval: 10000
+learner_log_interval: 10000
+t_max: 1000000
+obs_agent_id: True
+obs_last_action: True
