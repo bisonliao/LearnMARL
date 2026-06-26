@@ -16,6 +16,7 @@
     3. 当前统计指标为 test_battle_won_mean 和 test_return_mean。
     4. 不同 seed 的记录步数可能略有差异，因此先把每条曲线插值到所有 seed 的 step 并集上。
     5. 在每个 step 上计算跨 seed 的均值、样本标准差，以及 95% CI。
+    6. 额外把每个方法的所有（地图，seed）run 合并，输出全场景均值曲线和 95% CI。
 
 95% CI 当前采用常见的正态近似：
     mean +/- 1.96 * std / sqrt(n)
@@ -31,6 +32,13 @@
         每个地图单独生成一张图，图中叠加多个方法的曲线。
         results/figures/<地图名>_test_battle_won_mean.svg/.pdf
         results/figures/<地图名>_test_return_mean.svg/.pdf
+        results/figures/all_scenarios_test_battle_won_mean.svg/.pdf
+        results/figures/all_scenarios_test_return_mean.svg/.pdf
+
+关于横坐标点位并不完全对齐的情况下的处理方式：
+- 先把某个 (方法, 地图) 组合下所有 seeds 的 runs的横坐标 step 取并集，得到一个更密、更长的统一横轴。
+- 对每个 run，把它自己的曲线映射到这个统一横轴上。
+- 如果某个统一 step 在这个 run 原本的两个已有点之间，就用两边点做线性插值。
 """
 
 from __future__ import annotations
@@ -56,8 +64,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-METHODS = ["kan_qmix_harder", "vdn"]
-MAPS = ["5m_vs_6m"]
+METHODS = ["kan_qmix_harder", "qmix"] #, "vdn", "vmix", "iql"
+MAPS = ["5m_vs_6m", "2c_vs_64zg", "bane_vs_bane", "MMM2", "academy_3_vs_1_with_keeper"]#
 COLORS = [
     "#e41a1c",  # red
     "#ff7f00",  # orange
@@ -70,6 +78,7 @@ COLORS = [
 
 METRICS = ["test_battle_won_mean", "test_return_mean"]
 SUMMARY_PATH = FIGURE_ROOT / "average_evaluation_summary.json"
+ALL_SCENARIOS_KEY = "all_scenarios"
 
 
 def strip_outer_quotes(name: str) -> str:
@@ -107,19 +116,19 @@ def load_scalar_series(event_dir: Path, tag: str) -> Tuple[np.ndarray, np.ndarra
     return steps[order], values[order]
 
 
-def align_series(series_by_seed: Dict[int, Tuple[np.ndarray, np.ndarray]]) -> Tuple[np.ndarray, np.ndarray]:
-    all_steps = sorted({float(step) for steps, _ in series_by_seed.values() for step in steps})
+def align_series(series_by_run: Dict[object, Tuple[np.ndarray, np.ndarray]]) -> Tuple[np.ndarray, np.ndarray]:
+    all_steps = sorted({float(step) for steps, _ in series_by_run.values() for step in steps})
     common_steps = np.array(all_steps, dtype=np.float64)
 
     aligned = []
-    for _, (steps, values) in sorted(series_by_seed.items()):
+    for _, (steps, values) in sorted(series_by_run.items()):
         aligned.append(np.interp(common_steps, steps, values))
 
     return common_steps, np.stack(aligned, axis=0)
 
 
-def aggregate_metric(series_by_seed: Dict[int, Tuple[np.ndarray, np.ndarray]]) -> Dict[str, List[float]]:
-    steps, aligned = align_series(series_by_seed)
+def aggregate_metric(series_by_run: Dict[object, Tuple[np.ndarray, np.ndarray]]) -> Dict[str, object]:
+    steps, aligned = align_series(series_by_run)
     mean = aligned.mean(axis=0)
     std = aligned.std(axis=0, ddof=1) if aligned.shape[0] > 1 else np.zeros_like(mean)
     ci95 = 1.96 * std / math.sqrt(aligned.shape[0]) if aligned.shape[0] > 0 else np.zeros_like(mean)
@@ -129,10 +138,11 @@ def aggregate_metric(series_by_seed: Dict[int, Tuple[np.ndarray, np.ndarray]]) -
         "mean": mean.tolist(),
         "std": std.tolist(),
         "ci95": ci95.tolist(),
+        "num_series": int(aligned.shape[0]),
     }
 
 
-def collect_results() -> Dict[str, Dict[str, Dict[str, Dict[str, List[float]]]]]:
+def collect_results() -> Dict[str, Dict[str, Dict[str, object]]]:
     run_dirs = [path for path in TB_LOG_ROOT.iterdir() if path.is_dir()]
     grouped: Dict[Tuple[str, str], Dict[int, Tuple[str, str]]] = defaultdict(dict)
 
@@ -146,9 +156,12 @@ def collect_results() -> Dict[str, Dict[str, Dict[str, Dict[str, List[float]]]]]
         if current is None or run_dir.name > current[0]:
             grouped[key][seed] = (run_dir.name, str(run_dir), map_name)
 
-    results: Dict[str, Dict[str, Dict[str, Dict[str, List[float]]]]] = {}
+    results: Dict[str, Dict[str, Dict[str, object]]] = {}
     for method in METHODS:
         results[method] = {}
+        all_scenarios_by_metric: Dict[str, Dict[Tuple[str, int], Tuple[np.ndarray, np.ndarray]]] = {
+            metric: {} for metric in METRICS
+        }
         for map_name in MAPS:
             key = (method, map_name)
             seed_dirs = grouped.get(key, {})
@@ -168,16 +181,30 @@ def collect_results() -> Dict[str, Dict[str, Dict[str, Dict[str, List[float]]]]]
             }
             results[method][map_name]["seeds"] = sorted(seed_dirs.keys())
 
+            for metric, series_by_seed in per_metric.items():
+                for seed, series in series_by_seed.items():
+                    all_scenarios_by_metric[metric][(map_name, seed)] = series
+
+        results[method][ALL_SCENARIOS_KEY] = {
+            metric: aggregate_metric(series_by_run)
+            for metric, series_by_run in all_scenarios_by_metric.items()
+        }
+        results[method][ALL_SCENARIOS_KEY]["maps"] = list(MAPS)
+        results[method][ALL_SCENARIOS_KEY]["runs"] = [
+            {"map": map_name, "seed": seed}
+            for map_name, seed in sorted(next(iter(all_scenarios_by_metric.values())).keys())
+        ]
+
     return results
 
 
-def save_summary(results: Dict[str, Dict[str, Dict[str, Dict[str, List[float]]]]]) -> None:
+def save_summary(results: Dict[str, Dict[str, Dict[str, object]]]) -> None:
     FIGURE_ROOT.mkdir(parents=True, exist_ok=True)
     with SUMMARY_PATH.open("w", encoding="utf-8") as f:
         json.dump(results, f, ensure_ascii=False, indent=2)
 
 
-def plot_metric(results: Dict[str, Dict[str, Dict[str, Dict[str, List[float]]]]], metric: str) -> None:
+def plot_metric(results: Dict[str, Dict[str, Dict[str, object]]], metric: str) -> None:
     FIGURE_ROOT.mkdir(parents=True, exist_ok=True)
 
     for map_name in MAPS:
@@ -186,9 +213,7 @@ def plot_metric(results: Dict[str, Dict[str, Dict[str, Dict[str, List[float]]]]]
             metric_data = results[method][map_name][metric]
             steps = np.asarray(metric_data["steps"], dtype=np.float64)
             mean = np.asarray(metric_data["mean"], dtype=np.float64)
-            std = np.asarray(metric_data["std"], dtype=np.float64)
-            seed_count = len(results[method][map_name]["seeds"])
-            ci95 = 1.96 * std / math.sqrt(seed_count) if seed_count > 0 else np.zeros_like(std)
+            ci95 = np.asarray(metric_data["ci95"], dtype=np.float64)
             color = COLORS[idx % len(COLORS)]
 
             ax.plot(steps, mean, color=color, linewidth=2.0, label=method)
@@ -205,11 +230,38 @@ def plot_metric(results: Dict[str, Dict[str, Dict[str, Dict[str, List[float]]]]]
         plt.close(fig)
 
 
+def plot_all_scenarios_metric(results: Dict[str, Dict[str, Dict[str, object]]], metric: str) -> None:
+    FIGURE_ROOT.mkdir(parents=True, exist_ok=True)
+
+    fig, ax = plt.subplots(figsize=(7.2, 4.6))
+    for idx, method in enumerate(METHODS):
+        metric_data = results[method][ALL_SCENARIOS_KEY][metric]
+        steps = np.asarray(metric_data["steps"], dtype=np.float64)
+        mean = np.asarray(metric_data["mean"], dtype=np.float64)
+        ci95 = np.asarray(metric_data["ci95"], dtype=np.float64)
+        num_series = int(metric_data["num_series"])
+        color = COLORS[idx % len(COLORS)]
+
+        ax.plot(steps, mean, color=color, linewidth=2.0, label=f"{method} (n={num_series})")
+        ax.fill_between(steps, mean - ci95, mean + ci95, color=color, alpha=0.18, linewidth=0)
+
+    ax.set_title(f"{metric} across all scenarios")
+    ax.set_xlabel("t_env")
+    ax.set_ylabel(metric)
+    ax.grid(True, alpha=0.25)
+    ax.legend(frameon=False)
+    fig.tight_layout()
+    fig.savefig(FIGURE_ROOT / f"{ALL_SCENARIOS_KEY}_{metric}.svg", bbox_inches="tight")
+    fig.savefig(FIGURE_ROOT / f"{ALL_SCENARIOS_KEY}_{metric}.pdf", bbox_inches="tight")
+    plt.close(fig)
+
+
 def main() -> None:
     results = collect_results()
     save_summary(results)
-    plot_metric(results, "test_battle_won_mean")
-    plot_metric(results, "test_return_mean")
+    for metric in METRICS:
+        plot_metric(results, metric)
+        plot_all_scenarios_metric(results, metric)
     print(f"Saved summary to {SUMMARY_PATH}")
     print(f"Saved figures to {FIGURE_ROOT}")
 
