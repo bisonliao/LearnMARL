@@ -64,8 +64,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-METHODS = ["kan_qmix_harder", "qmix"] #, "vdn", "vmix", "iql"
-MAPS = ["5m_vs_6m", "2c_vs_64zg", "bane_vs_bane", "MMM2", "academy_3_vs_1_with_keeper"]#
+METHODS = ["kan_qmix_harder", "qmix", "kan_qmix_2c_edge"] #, "vdn", "vmix", "iql"
+#MAPS = ["5m_vs_6m", "2c_vs_64zg", "bane_vs_bane", "MMM2", "academy_3_vs_1_with_keeper"]#
+MAPS = ["academy_3_vs_1_with_keeper"]
 COLORS = [
     "#e41a1c",  # red
     "#ff7f00",  # orange

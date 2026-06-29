@@ -1,0 +1,31 @@
+env: ma_atari
+runner: "parallel"
+
+env_args:
+  map_name: "space_invaders_v2"
+  scenario_args: {}
+  obs_type: "ram"
+  full_action_space: False
+  max_cycles: 1000
+  reward_mode: null
+  state_mode: "ram"
+  state_last_action: True
+  state_timestep_number: False
+  normalize_obs: True
+  ram_stack: 4
+  random_noop_max: 30
+  reward_scale: 1.0
+  reward_clip: null
+  auto_rom_install_path: ".roms/atari"
+  seed: null
+  seed_with_worker: True
+
+test_greedy: True
+test_nepisode: 16
+test_interval: 10000
+log_interval: 10000
+runner_log_interval: 10000
+learner_log_interval: 10000
+t_max: 1000000
+obs_agent_id: True
+obs_last_action: True

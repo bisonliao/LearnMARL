@@ -1,0 +1,54 @@
+# --- QMIX parameters tuned for PettingZoo Multi-Agent Atari RAM tasks ---
+
+# Atari episodes are long (default ma_atari max_cycles=1000), so the SC2 QMIX
+# defaults train too late and anneal exploration too early.
+action_selector: "epsilon_greedy"
+epsilon_start: 1.0
+epsilon_finish: 0.10
+epsilon_anneal_time: 10000000
+
+runner: "parallel"
+batch_size_run: 4
+buffer_size: 2000
+batch_size: 32
+optimizer: 'adam'
+
+t_max: 50050000
+
+# update the target network every {} episodes
+target_update_interval: 200
+
+# use the Q_Learner to train
+mac: "n_mac"
+agent: "n_rnn"
+agent_output_type: q
+
+learner: "nq_learner"
+mixer: "qmix"
+mixing_embed_dim: 32
+hypernet_embed: 64
+lr: 0.0005
+td_lambda: 0.6
+q_lambda: False
+
+# rnn layer normalization
+use_layer_norm: False
+
+# orthogonal init for DNN
+use_orthogonal: False
+gain: 0.01
+
+# Priority experience replay
+use_per: False
+per_alpha: 0.6
+per_beta: 0.4
+return_priority: False
+
+# Atari-specific logging cadence. Test less often because each test run is a
+# full 1000-step episode and deterministic greedy test is high-variance by point.
+test_interval: 100000
+runner_log_interval: 50000
+learner_log_interval: 50000
+log_interval: 50000
+
+name: "qmix_ma_atari"
