@@ -1,0 +1,1409 @@
+{
+  "sc2": {
+    "kan_qmix_harder": {
+      "testbed": "sc2",
+      "thresholds": [
+        0.05,
+        0.1,
+        0.15000000000000002,
+        0.2,
+        0.25,
+        0.3,
+        0.35000000000000003,
+        0.4,
+        0.45,
+        0.5,
+        0.55,
+        0.6000000000000001,
+        0.6500000000000001,
+        0.7000000000000001,
+        0.7500000000000001,
+        0.8,
+        0.8500000000000001,
+        0.9000000000000001,
+        0.9500000000000001,
+        1.0
+      ],
+      "fractions": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.84,
+        0.84,
+        0.84,
+        0.72,
+        0.72,
+        0.72
+      ],
+      "achieved_counts": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        21,
+        21,
+        21,
+        18,
+        18,
+        18
+      ],
+      "num_runs": 25,
+      "maps": [
+        "2c_vs_64zg",
+        "3s_vs_5z",
+        "5m_vs_6m",
+        "MMM2",
+        "bane_vs_bane"
+      ],
+      "runs": [
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/kan_qmix_harder__2c_vs_64zg__seed=132__2026-06-19_14-02-35",
+          "map": "2c_vs_64zg",
+          "seed": 132,
+          "time": "2026-06-19_14-02-35",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/kan_qmix_harder__2c_vs_64zg__seed=31__2026-06-18_19-13-11",
+          "map": "2c_vs_64zg",
+          "seed": 31,
+          "time": "2026-06-18_19-13-11",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/kan_qmix_harder__2c_vs_64zg__seed=42__2026-06-18_09-49-35",
+          "map": "2c_vs_64zg",
+          "seed": 42,
+          "time": "2026-06-18_09-49-35",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/kan_qmix_harder__2c_vs_64zg__seed=56__2026-06-19_23-48-59",
+          "map": "2c_vs_64zg",
+          "seed": 56,
+          "time": "2026-06-19_23-48-59",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/kan_qmix_harder__2c_vs_64zg__seed=7__2026-06-19_04-27-17",
+          "map": "2c_vs_64zg",
+          "seed": 7,
+          "time": "2026-06-19_04-27-17",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/kan_qmix_harder__3s_vs_5z__seed=132__2026-06-29_21-15-54",
+          "map": "3s_vs_5z",
+          "seed": 132,
+          "time": "2026-06-29_21-15-54",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/kan_qmix_harder__3s_vs_5z__seed=31__2026-06-29_04-11-54",
+          "map": "3s_vs_5z",
+          "seed": 31,
+          "time": "2026-06-29_04-11-54",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/kan_qmix_harder__3s_vs_5z__seed=42__2026-06-28_19-56-36",
+          "map": "3s_vs_5z",
+          "seed": 42,
+          "time": "2026-06-28_19-56-36",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/kan_qmix_harder__3s_vs_5z__seed=56__2026-06-30_05-36-10",
+          "map": "3s_vs_5z",
+          "seed": 56,
+          "time": "2026-06-30_05-36-10",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/kan_qmix_harder__3s_vs_5z__seed=7__2026-06-29_12-42-40",
+          "map": "3s_vs_5z",
+          "seed": 7,
+          "time": "2026-06-29_12-42-40",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/kan_qmix_harder__5m_vs_6m__seed=132__2026-06-10_11-39-07",
+          "map": "5m_vs_6m",
+          "seed": 132,
+          "time": "2026-06-10_11-39-07",
+          "num_points": 51,
+          "max_value": 0.75
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/kan_qmix_harder__5m_vs_6m__seed=31__2026-06-10_02-01-49",
+          "map": "5m_vs_6m",
+          "seed": 31,
+          "time": "2026-06-10_02-01-49",
+          "num_points": 51,
+          "max_value": 0.9375
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/kan_qmix_harder__5m_vs_6m__seed=42__2026-06-09_21-30-00",
+          "map": "5m_vs_6m",
+          "seed": 42,
+          "time": "2026-06-09_21-30-00",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/kan_qmix_harder__5m_vs_6m__seed=56__2026-06-10_16-29-15",
+          "map": "5m_vs_6m",
+          "seed": 56,
+          "time": "2026-06-10_16-29-15",
+          "num_points": 51,
+          "max_value": 0.875
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/kan_qmix_harder__5m_vs_6m__seed=7__2026-06-10_06-45-47",
+          "map": "5m_vs_6m",
+          "seed": 7,
+          "time": "2026-06-10_06-45-47",
+          "num_points": 51,
+          "max_value": 0.875
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/kan_qmix_harder__MMM2__seed=132__2026-06-14_18-34-40",
+          "map": "MMM2",
+          "seed": 132,
+          "time": "2026-06-14_18-34-40",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/kan_qmix_harder__MMM2__seed=31__2026-06-14_08-30-35",
+          "map": "MMM2",
+          "seed": 31,
+          "time": "2026-06-14_08-30-35",
+          "num_points": 51,
+          "max_value": 0.5
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/kan_qmix_harder__MMM2__seed=42__2026-06-14_02-44-04",
+          "map": "MMM2",
+          "seed": 42,
+          "time": "2026-06-14_02-44-04",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/kan_qmix_harder__MMM2__seed=56__2026-06-15_00-10-55",
+          "map": "MMM2",
+          "seed": 56,
+          "time": "2026-06-15_00-10-55",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/kan_qmix_harder__MMM2__seed=7__2026-06-14_13-03-50",
+          "map": "MMM2",
+          "seed": 7,
+          "time": "2026-06-14_13-03-50",
+          "num_points": 51,
+          "max_value": 0.9375
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/kan_qmix_harder__bane_vs_bane__seed=132__2026-06-13_20-08-27",
+          "map": "bane_vs_bane",
+          "seed": 132,
+          "time": "2026-06-13_20-08-27",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/kan_qmix_harder__bane_vs_bane__seed=31__2026-06-12_23-23-21",
+          "map": "bane_vs_bane",
+          "seed": 31,
+          "time": "2026-06-12_23-23-21",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/kan_qmix_harder__bane_vs_bane__seed=42__2026-06-12_05-14-18",
+          "map": "bane_vs_bane",
+          "seed": 42,
+          "time": "2026-06-12_05-14-18",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/kan_qmix_harder__bane_vs_bane__seed=56__2026-06-13_23-32-05",
+          "map": "bane_vs_bane",
+          "seed": 56,
+          "time": "2026-06-13_23-32-05",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/kan_qmix_harder__bane_vs_bane__seed=7__2026-06-13_18-02-03",
+          "map": "bane_vs_bane",
+          "seed": 7,
+          "time": "2026-06-13_18-02-03",
+          "num_points": 51,
+          "max_value": 1.0
+        }
+      ],
+      "min_points_above": 5,
+      "metric": "test_battle_won_mean"
+    },
+    "qmix": {
+      "testbed": "sc2",
+      "thresholds": [
+        0.05,
+        0.1,
+        0.15000000000000002,
+        0.2,
+        0.25,
+        0.3,
+        0.35000000000000003,
+        0.4,
+        0.45,
+        0.5,
+        0.55,
+        0.6000000000000001,
+        0.6500000000000001,
+        0.7000000000000001,
+        0.7500000000000001,
+        0.8,
+        0.8500000000000001,
+        0.9000000000000001,
+        0.9500000000000001,
+        1.0
+      ],
+      "fractions": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.92,
+        0.92,
+        0.84,
+        0.76,
+        0.76,
+        0.72,
+        0.56,
+        0.4,
+        0.4
+      ],
+      "achieved_counts": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        24,
+        24,
+        24,
+        24,
+        23,
+        23,
+        21,
+        19,
+        19,
+        18,
+        14,
+        10,
+        10
+      ],
+      "num_runs": 25,
+      "maps": [
+        "2c_vs_64zg",
+        "3s_vs_5z",
+        "5m_vs_6m",
+        "MMM2",
+        "bane_vs_bane"
+      ],
+      "runs": [
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/qmix__2c_vs_64zg__seed=132__2026-06-17_11-31-16",
+          "map": "2c_vs_64zg",
+          "seed": 132,
+          "time": "2026-06-17_11-31-16",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/qmix__2c_vs_64zg__seed=31__2026-06-16_18-38-08",
+          "map": "2c_vs_64zg",
+          "seed": 31,
+          "time": "2026-06-16_18-38-08",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/qmix__2c_vs_64zg__seed=42__2026-06-16_10-35-47",
+          "map": "2c_vs_64zg",
+          "seed": 42,
+          "time": "2026-06-16_10-35-47",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/qmix__2c_vs_64zg__seed=56__2026-06-17_19-59-31",
+          "map": "2c_vs_64zg",
+          "seed": 56,
+          "time": "2026-06-17_19-59-31",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/qmix__2c_vs_64zg__seed=7__2026-06-17_03-32-41",
+          "map": "2c_vs_64zg",
+          "seed": 7,
+          "time": "2026-06-17_03-32-41",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/qmix__3s_vs_5z__seed=132__2026-06-29_09-03-44",
+          "map": "3s_vs_5z",
+          "seed": 132,
+          "time": "2026-06-29_09-03-44",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/qmix__3s_vs_5z__seed=31__2026-06-29_00-16-34",
+          "map": "3s_vs_5z",
+          "seed": 31,
+          "time": "2026-06-29_00-16-34",
+          "num_points": 51,
+          "max_value": 0.9375
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/qmix__3s_vs_5z__seed=42__2026-06-28_19-54-05",
+          "map": "3s_vs_5z",
+          "seed": 42,
+          "time": "2026-06-28_19-54-05",
+          "num_points": 51,
+          "max_value": 0.9375
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/qmix__3s_vs_5z__seed=56__2026-06-29_13-36-46",
+          "map": "3s_vs_5z",
+          "seed": 56,
+          "time": "2026-06-29_13-36-46",
+          "num_points": 51,
+          "max_value": 0.4375
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/qmix__3s_vs_5z__seed=7__2026-06-29_04-48-06",
+          "map": "3s_vs_5z",
+          "seed": 7,
+          "time": "2026-06-29_04-48-06",
+          "num_points": 51,
+          "max_value": 0.6875
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/qmix__5m_vs_6m__seed=132__2026-06-15_23-49-43",
+          "map": "5m_vs_6m",
+          "seed": 132,
+          "time": "2026-06-15_23-49-43",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/qmix__5m_vs_6m__seed=31__2026-06-15_12-24-51",
+          "map": "5m_vs_6m",
+          "seed": 31,
+          "time": "2026-06-15_12-24-51",
+          "num_points": 51,
+          "max_value": 0.9375
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/qmix__5m_vs_6m__seed=42__2026-06-15_06-51-37",
+          "map": "5m_vs_6m",
+          "seed": 42,
+          "time": "2026-06-15_06-51-37",
+          "num_points": 51,
+          "max_value": 0.8125
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/qmix__5m_vs_6m__seed=56__2026-06-16_05-13-41",
+          "map": "5m_vs_6m",
+          "seed": 56,
+          "time": "2026-06-16_05-13-41",
+          "num_points": 51,
+          "max_value": 0.9375
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/qmix__5m_vs_6m__seed=7__2026-06-15_18-04-28",
+          "map": "5m_vs_6m",
+          "seed": 7,
+          "time": "2026-06-15_18-04-28",
+          "num_points": 51,
+          "max_value": 0.6875
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/qmix__MMM2__seed=132__2026-06-17_02-33-42",
+          "map": "MMM2",
+          "seed": 132,
+          "time": "2026-06-17_02-33-42",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/qmix__MMM2__seed=31__2026-06-16_19-07-37",
+          "map": "MMM2",
+          "seed": 31,
+          "time": "2026-06-16_19-07-37",
+          "num_points": 51,
+          "max_value": 0.875
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/qmix__MMM2__seed=42__2026-06-16_15-12-10",
+          "map": "MMM2",
+          "seed": 42,
+          "time": "2026-06-16_15-12-10",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/qmix__MMM2__seed=56__2026-06-17_06-30-24",
+          "map": "MMM2",
+          "seed": 56,
+          "time": "2026-06-17_06-30-24",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/qmix__MMM2__seed=7__2026-06-16_22-41-01",
+          "map": "MMM2",
+          "seed": 7,
+          "time": "2026-06-16_22-41-01",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/qmix__bane_vs_bane__seed=132__2026-06-17_03-34-09",
+          "map": "bane_vs_bane",
+          "seed": 132,
+          "time": "2026-06-17_03-34-09",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/qmix__bane_vs_bane__seed=31__2026-06-16_15-15-02",
+          "map": "bane_vs_bane",
+          "seed": 31,
+          "time": "2026-06-16_15-15-02",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/qmix__bane_vs_bane__seed=42__2026-06-16_09-50-24",
+          "map": "bane_vs_bane",
+          "seed": 42,
+          "time": "2026-06-16_09-50-24",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/qmix__bane_vs_bane__seed=56__2026-06-17_09-45-33",
+          "map": "bane_vs_bane",
+          "seed": 56,
+          "time": "2026-06-17_09-45-33",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/qmix__bane_vs_bane__seed=7__2026-06-16_21-23-50",
+          "map": "bane_vs_bane",
+          "seed": 7,
+          "time": "2026-06-16_21-23-50",
+          "num_points": 51,
+          "max_value": 1.0
+        }
+      ],
+      "min_points_above": 5,
+      "metric": "test_battle_won_mean"
+    },
+    "vdn": {
+      "testbed": "sc2",
+      "thresholds": [
+        0.05,
+        0.1,
+        0.15000000000000002,
+        0.2,
+        0.25,
+        0.3,
+        0.35000000000000003,
+        0.4,
+        0.45,
+        0.5,
+        0.55,
+        0.6000000000000001,
+        0.6500000000000001,
+        0.7000000000000001,
+        0.7500000000000001,
+        0.8,
+        0.8500000000000001,
+        0.9000000000000001,
+        0.9500000000000001,
+        1.0
+      ],
+      "fractions": [
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.84,
+        0.84,
+        0.84,
+        0.84,
+        0.84,
+        0.76,
+        0.68,
+        0.64,
+        0.64,
+        0.52,
+        0.48,
+        0.48,
+        0.48
+      ],
+      "achieved_counts": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        24,
+        21,
+        21,
+        21,
+        21,
+        21,
+        19,
+        17,
+        16,
+        16,
+        13,
+        12,
+        12,
+        12
+      ],
+      "num_runs": 25,
+      "maps": [
+        "2c_vs_64zg",
+        "3s_vs_5z",
+        "5m_vs_6m",
+        "MMM2",
+        "bane_vs_bane"
+      ],
+      "runs": [
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vdn__2c_vs_64zg__seed=132__2026-06-12_15-55-59",
+          "map": "2c_vs_64zg",
+          "seed": 132,
+          "time": "2026-06-12_15-55-59",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vdn__2c_vs_64zg__seed=31__2026-06-11_20-45-44",
+          "map": "2c_vs_64zg",
+          "seed": 31,
+          "time": "2026-06-11_20-45-44",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vdn__2c_vs_64zg__seed=42__2026-06-11_11-28-05",
+          "map": "2c_vs_64zg",
+          "seed": 42,
+          "time": "2026-06-11_11-28-05",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vdn__2c_vs_64zg__seed=56__2026-06-13_01-17-42",
+          "map": "2c_vs_64zg",
+          "seed": 56,
+          "time": "2026-06-13_01-17-42",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vdn__2c_vs_64zg__seed=7__2026-06-12_06-57-59",
+          "map": "2c_vs_64zg",
+          "seed": 7,
+          "time": "2026-06-12_06-57-59",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vdn__3s_vs_5z__seed=132__2026-06-29_18-32-14",
+          "map": "3s_vs_5z",
+          "seed": 132,
+          "time": "2026-06-29_18-32-14",
+          "num_points": 51,
+          "max_value": 0.0625
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vdn__3s_vs_5z__seed=31__2026-06-29_11-42-13",
+          "map": "3s_vs_5z",
+          "seed": 31,
+          "time": "2026-06-29_11-42-13",
+          "num_points": 51,
+          "max_value": 0.9375
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vdn__3s_vs_5z__seed=42__2026-06-29_07-59-32",
+          "map": "3s_vs_5z",
+          "seed": 42,
+          "time": "2026-06-29_07-59-32",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vdn__3s_vs_5z__seed=56__2026-06-29_21-41-18",
+          "map": "3s_vs_5z",
+          "seed": 56,
+          "time": "2026-06-29_21-41-18",
+          "num_points": 51,
+          "max_value": 0.875
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vdn__3s_vs_5z__seed=7__2026-06-29_15-16-21",
+          "map": "3s_vs_5z",
+          "seed": 7,
+          "time": "2026-06-29_15-16-21",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vdn__5m_vs_6m__seed=132__2026-06-11_01-56-59",
+          "map": "5m_vs_6m",
+          "seed": 132,
+          "time": "2026-06-11_01-56-59",
+          "num_points": 51,
+          "max_value": 0.9375
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vdn__5m_vs_6m__seed=31__2026-06-10_14-38-16",
+          "map": "5m_vs_6m",
+          "seed": 31,
+          "time": "2026-06-10_14-38-16",
+          "num_points": 51,
+          "max_value": 0.8125
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vdn__5m_vs_6m__seed=42__2026-06-10_09-59-35",
+          "map": "5m_vs_6m",
+          "seed": 42,
+          "time": "2026-06-10_09-59-35",
+          "num_points": 51,
+          "max_value": 0.875
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vdn__5m_vs_6m__seed=56__2026-06-11_07-06-35",
+          "map": "5m_vs_6m",
+          "seed": 56,
+          "time": "2026-06-11_07-06-35",
+          "num_points": 51,
+          "max_value": 0.9375
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vdn__5m_vs_6m__seed=7__2026-06-10_20-12-25",
+          "map": "5m_vs_6m",
+          "seed": 7,
+          "time": "2026-06-10_20-12-25",
+          "num_points": 51,
+          "max_value": 0.9375
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vdn__MMM2__seed=132__2026-06-15_18-05-09",
+          "map": "MMM2",
+          "seed": 132,
+          "time": "2026-06-15_18-05-09",
+          "num_points": 51,
+          "max_value": 0.8125
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vdn__MMM2__seed=31__2026-06-15_03-11-32",
+          "map": "MMM2",
+          "seed": 31,
+          "time": "2026-06-15_03-11-32",
+          "num_points": 51,
+          "max_value": 0.625
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vdn__MMM2__seed=42__2026-06-14_20-19-55",
+          "map": "MMM2",
+          "seed": 42,
+          "time": "2026-06-14_20-19-55",
+          "num_points": 51,
+          "max_value": 0.5
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vdn__MMM2__seed=56__2026-06-16_01-52-13",
+          "map": "MMM2",
+          "seed": 56,
+          "time": "2026-06-16_01-52-13",
+          "num_points": 51,
+          "max_value": 0.625
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vdn__MMM2__seed=7__2026-06-15_09-55-38",
+          "map": "MMM2",
+          "seed": 7,
+          "time": "2026-06-15_09-55-38",
+          "num_points": 51,
+          "max_value": 0.875
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vdn__bane_vs_bane__seed=132__2026-06-14_07-32-07",
+          "map": "bane_vs_bane",
+          "seed": 132,
+          "time": "2026-06-14_07-32-07",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vdn__bane_vs_bane__seed=31__2026-06-13_19-50-37",
+          "map": "bane_vs_bane",
+          "seed": 31,
+          "time": "2026-06-13_19-50-37",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vdn__bane_vs_bane__seed=42__2026-06-13_10-32-56",
+          "map": "bane_vs_bane",
+          "seed": 42,
+          "time": "2026-06-13_10-32-56",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vdn__bane_vs_bane__seed=56__2026-06-14_14-05-03",
+          "map": "bane_vs_bane",
+          "seed": 56,
+          "time": "2026-06-14_14-05-03",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vdn__bane_vs_bane__seed=7__2026-06-14_01-14-59",
+          "map": "bane_vs_bane",
+          "seed": 7,
+          "time": "2026-06-14_01-14-59",
+          "num_points": 51,
+          "max_value": 1.0
+        }
+      ],
+      "min_points_above": 5,
+      "metric": "test_battle_won_mean"
+    },
+    "vmix": {
+      "testbed": "sc2",
+      "thresholds": [
+        0.05,
+        0.1,
+        0.15000000000000002,
+        0.2,
+        0.25,
+        0.3,
+        0.35000000000000003,
+        0.4,
+        0.45,
+        0.5,
+        0.55,
+        0.6000000000000001,
+        0.6500000000000001,
+        0.7000000000000001,
+        0.7500000000000001,
+        0.8,
+        0.8500000000000001,
+        0.9000000000000001,
+        0.9500000000000001,
+        1.0
+      ],
+      "fractions": [
+        0.72,
+        0.44,
+        0.44,
+        0.44,
+        0.44,
+        0.44,
+        0.44,
+        0.44,
+        0.44,
+        0.44,
+        0.44,
+        0.44,
+        0.44,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4
+      ],
+      "achieved_counts": [
+        18,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "num_runs": 25,
+      "maps": [
+        "2c_vs_64zg",
+        "3s_vs_5z",
+        "5m_vs_6m",
+        "MMM2",
+        "bane_vs_bane"
+      ],
+      "runs": [
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vmix__2c_vs_64zg__seed=132__2026-06-12_16-34-52",
+          "map": "2c_vs_64zg",
+          "seed": 132,
+          "time": "2026-06-12_16-34-52",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vmix__2c_vs_64zg__seed=31__2026-06-11_23-44-44",
+          "map": "2c_vs_64zg",
+          "seed": 31,
+          "time": "2026-06-11_23-44-44",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vmix__2c_vs_64zg__seed=42__2026-06-11_15-28-49",
+          "map": "2c_vs_64zg",
+          "seed": 42,
+          "time": "2026-06-11_15-28-49",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vmix__2c_vs_64zg__seed=56__2026-06-13_01-03-02",
+          "map": "2c_vs_64zg",
+          "seed": 56,
+          "time": "2026-06-13_01-03-02",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vmix__2c_vs_64zg__seed=7__2026-06-12_07-58-38",
+          "map": "2c_vs_64zg",
+          "seed": 7,
+          "time": "2026-06-12_07-58-38",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vmix__3s_vs_5z__seed=132__2026-06-29_18-29-07",
+          "map": "3s_vs_5z",
+          "seed": 132,
+          "time": "2026-06-29_18-29-07",
+          "num_points": 51,
+          "max_value": 0.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vmix__3s_vs_5z__seed=31__2026-06-29_11-28-35",
+          "map": "3s_vs_5z",
+          "seed": 31,
+          "time": "2026-06-29_11-28-35",
+          "num_points": 51,
+          "max_value": 0.125
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vmix__3s_vs_5z__seed=42__2026-06-29_08-00-12",
+          "map": "3s_vs_5z",
+          "seed": 42,
+          "time": "2026-06-29_08-00-12",
+          "num_points": 51,
+          "max_value": 0.9375
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vmix__3s_vs_5z__seed=56__2026-06-29_21-51-28",
+          "map": "3s_vs_5z",
+          "seed": 56,
+          "time": "2026-06-29_21-51-28",
+          "num_points": 51,
+          "max_value": 0.0625
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vmix__3s_vs_5z__seed=7__2026-06-29_15-02-19",
+          "map": "3s_vs_5z",
+          "seed": 7,
+          "time": "2026-06-29_15-02-19",
+          "num_points": 51,
+          "max_value": 0.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vmix__5m_vs_6m__seed=132__2026-06-11_06-51-33",
+          "map": "5m_vs_6m",
+          "seed": 132,
+          "time": "2026-06-11_06-51-33",
+          "num_points": 51,
+          "max_value": 0.125
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vmix__5m_vs_6m__seed=31__2026-06-10_20-15-04",
+          "map": "5m_vs_6m",
+          "seed": 31,
+          "time": "2026-06-10_20-15-04",
+          "num_points": 51,
+          "max_value": 0.0625
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vmix__5m_vs_6m__seed=42__2026-06-10_14-16-45",
+          "map": "5m_vs_6m",
+          "seed": 42,
+          "time": "2026-06-10_14-16-45",
+          "num_points": 51,
+          "max_value": 0.125
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vmix__5m_vs_6m__seed=56__2026-06-11_11-07-59",
+          "map": "5m_vs_6m",
+          "seed": 56,
+          "time": "2026-06-11_11-07-59",
+          "num_points": 51,
+          "max_value": 0.125
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vmix__5m_vs_6m__seed=7__2026-06-11_01-47-47",
+          "map": "5m_vs_6m",
+          "seed": 7,
+          "time": "2026-06-11_01-47-47",
+          "num_points": 51,
+          "max_value": 0.0625
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vmix__MMM2__seed=132__2026-06-15_20-19-49",
+          "map": "MMM2",
+          "seed": 132,
+          "time": "2026-06-15_20-19-49",
+          "num_points": 51,
+          "max_value": 0.0625
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vmix__MMM2__seed=31__2026-06-15_05-38-31",
+          "map": "MMM2",
+          "seed": 31,
+          "time": "2026-06-15_05-38-31",
+          "num_points": 51,
+          "max_value": 0.0625
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vmix__MMM2__seed=42__2026-06-14_22-56-37",
+          "map": "MMM2",
+          "seed": 42,
+          "time": "2026-06-14_22-56-37",
+          "num_points": 51,
+          "max_value": 0.125
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vmix__MMM2__seed=56__2026-06-16_03-36-14",
+          "map": "MMM2",
+          "seed": 56,
+          "time": "2026-06-16_03-36-14",
+          "num_points": 51,
+          "max_value": 0.0625
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vmix__MMM2__seed=7__2026-06-15_12-47-36",
+          "map": "MMM2",
+          "seed": 7,
+          "time": "2026-06-15_12-47-36",
+          "num_points": 51,
+          "max_value": 0.125
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vmix__bane_vs_bane__seed=132__2026-06-14_09-47-11",
+          "map": "bane_vs_bane",
+          "seed": 132,
+          "time": "2026-06-14_09-47-11",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vmix__bane_vs_bane__seed=31__2026-06-13_20-05-30",
+          "map": "bane_vs_bane",
+          "seed": 31,
+          "time": "2026-06-13_20-05-30",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vmix__bane_vs_bane__seed=42__2026-06-13_14-48-31",
+          "map": "bane_vs_bane",
+          "seed": 42,
+          "time": "2026-06-13_14-48-31",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vmix__bane_vs_bane__seed=56__2026-06-14_16-22-06",
+          "map": "bane_vs_bane",
+          "seed": 56,
+          "time": "2026-06-14_16-22-06",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/vmix__bane_vs_bane__seed=7__2026-06-14_03-01-19",
+          "map": "bane_vs_bane",
+          "seed": 7,
+          "time": "2026-06-14_03-01-19",
+          "num_points": 51,
+          "max_value": 1.0
+        }
+      ],
+      "min_points_above": 5,
+      "metric": "test_battle_won_mean"
+    },
+    "iql": {
+      "testbed": "sc2",
+      "thresholds": [
+        0.05,
+        0.1,
+        0.15000000000000002,
+        0.2,
+        0.25,
+        0.3,
+        0.35000000000000003,
+        0.4,
+        0.45,
+        0.5,
+        0.55,
+        0.6000000000000001,
+        0.6500000000000001,
+        0.7000000000000001,
+        0.7500000000000001,
+        0.8,
+        0.8500000000000001,
+        0.9000000000000001,
+        0.9500000000000001,
+        1.0
+      ],
+      "fractions": [
+        0.68,
+        0.6,
+        0.6,
+        0.52,
+        0.52,
+        0.48,
+        0.44,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.4,
+        0.36,
+        0.36,
+        0.24,
+        0.24,
+        0.16,
+        0.16
+      ],
+      "achieved_counts": [
+        17,
+        15,
+        15,
+        13,
+        13,
+        12,
+        11,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        9,
+        9,
+        6,
+        6,
+        4,
+        4
+      ],
+      "num_runs": 25,
+      "maps": [
+        "2c_vs_64zg",
+        "3s_vs_5z",
+        "5m_vs_6m",
+        "MMM2",
+        "bane_vs_bane"
+      ],
+      "runs": [
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/iql__2c_vs_64zg__seed=132__2026-06-23_02-45-46",
+          "map": "2c_vs_64zg",
+          "seed": 132,
+          "time": "2026-06-23_02-45-46",
+          "num_points": 51,
+          "max_value": 0.875
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/iql__2c_vs_64zg__seed=31__2026-06-22_06-51-13",
+          "map": "2c_vs_64zg",
+          "seed": 31,
+          "time": "2026-06-22_06-51-13",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/iql__2c_vs_64zg__seed=42__2026-06-21_19-44-28",
+          "map": "2c_vs_64zg",
+          "seed": 42,
+          "time": "2026-06-21_19-44-28",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/iql__2c_vs_64zg__seed=56__2026-06-23_12-37-00",
+          "map": "2c_vs_64zg",
+          "seed": 56,
+          "time": "2026-06-23_12-37-00",
+          "num_points": 51,
+          "max_value": 0.9375
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/iql__2c_vs_64zg__seed=7__2026-06-22_17-13-50",
+          "map": "2c_vs_64zg",
+          "seed": 7,
+          "time": "2026-06-22_17-13-50",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/iql__3s_vs_5z__seed=132__2026-06-29_22-47-09",
+          "map": "3s_vs_5z",
+          "seed": 132,
+          "time": "2026-06-29_22-47-09",
+          "num_points": 51,
+          "max_value": 0.0625
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/iql__3s_vs_5z__seed=31__2026-06-29_13-02-04",
+          "map": "3s_vs_5z",
+          "seed": 31,
+          "time": "2026-06-29_13-02-04",
+          "num_points": 51,
+          "max_value": 0.125
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/iql__3s_vs_5z__seed=42__2026-06-29_07-56-53",
+          "map": "3s_vs_5z",
+          "seed": 42,
+          "time": "2026-06-29_07-56-53",
+          "num_points": 51,
+          "max_value": 0.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/iql__3s_vs_5z__seed=56__2026-06-30_03-29-33",
+          "map": "3s_vs_5z",
+          "seed": 56,
+          "time": "2026-06-30_03-29-33",
+          "num_points": 51,
+          "max_value": 0.125
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/iql__3s_vs_5z__seed=7__2026-06-29_17-55-07",
+          "map": "3s_vs_5z",
+          "seed": 7,
+          "time": "2026-06-29_17-55-07",
+          "num_points": 51,
+          "max_value": 0.0625
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/iql__5m_vs_6m__seed=132__2026-06-21_10-57-37",
+          "map": "5m_vs_6m",
+          "seed": 132,
+          "time": "2026-06-21_10-57-37",
+          "num_points": 51,
+          "max_value": 0.25
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/iql__5m_vs_6m__seed=31__2026-06-21_01-17-26",
+          "map": "5m_vs_6m",
+          "seed": 31,
+          "time": "2026-06-21_01-17-26",
+          "num_points": 51,
+          "max_value": 0.5
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/iql__5m_vs_6m__seed=42__2026-06-20_20-35-32",
+          "map": "5m_vs_6m",
+          "seed": 42,
+          "time": "2026-06-20_20-35-32",
+          "num_points": 51,
+          "max_value": 0.375
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/iql__5m_vs_6m__seed=56__2026-06-21_15-22-32",
+          "map": "5m_vs_6m",
+          "seed": 56,
+          "time": "2026-06-21_15-22-32",
+          "num_points": 51,
+          "max_value": 0.375
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/iql__5m_vs_6m__seed=7__2026-06-21_06-26-24",
+          "map": "5m_vs_6m",
+          "seed": 7,
+          "time": "2026-06-21_06-26-24",
+          "num_points": 51,
+          "max_value": 0.375
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/iql__MMM2__seed=132__2026-06-21_18-52-49",
+          "map": "MMM2",
+          "seed": 132,
+          "time": "2026-06-21_18-52-49",
+          "num_points": 51,
+          "max_value": 0.0625
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/iql__MMM2__seed=31__2026-06-21_10-36-32",
+          "map": "MMM2",
+          "seed": 31,
+          "time": "2026-06-21_10-36-32",
+          "num_points": 51,
+          "max_value": 0.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/iql__MMM2__seed=42__2026-06-21_06-46-14",
+          "map": "MMM2",
+          "seed": 42,
+          "time": "2026-06-21_06-46-14",
+          "num_points": 51,
+          "max_value": 0.0625
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/iql__MMM2__seed=56__2026-06-21_22-40-27",
+          "map": "MMM2",
+          "seed": 56,
+          "time": "2026-06-21_22-40-27",
+          "num_points": 51,
+          "max_value": 0.0625
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/iql__MMM2__seed=7__2026-06-21_14-39-24",
+          "map": "MMM2",
+          "seed": 7,
+          "time": "2026-06-21_14-39-24",
+          "num_points": 51,
+          "max_value": 0.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/iql__bane_vs_bane__seed=132__2026-06-24_07-09-49",
+          "map": "bane_vs_bane",
+          "seed": 132,
+          "time": "2026-06-24_07-09-49",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/iql__bane_vs_bane__seed=31__2026-06-21_21-27-36",
+          "map": "bane_vs_bane",
+          "seed": 31,
+          "time": "2026-06-21_21-27-36",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/iql__bane_vs_bane__seed=42__2026-06-21_06-41-09",
+          "map": "bane_vs_bane",
+          "seed": 42,
+          "time": "2026-06-21_06-41-09",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/iql__bane_vs_bane__seed=56__2026-06-23_22-56-01",
+          "map": "bane_vs_bane",
+          "seed": 56,
+          "time": "2026-06-23_22-56-01",
+          "num_points": 51,
+          "max_value": 1.0
+        },
+        {
+          "path": "/home/bison/pymarl2/results/tb_logs/iql__bane_vs_bane__seed=7__2026-06-22_16-12-48",
+          "map": "bane_vs_bane",
+          "seed": 7,
+          "time": "2026-06-22_16-12-48",
+          "num_points": 51,
+          "max_value": 1.0
+        }
+      ],
+      "min_points_above": 5,
+      "metric": "test_battle_won_mean"
+    }
+  }
+}
