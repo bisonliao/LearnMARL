@@ -1,47 +1,46 @@
 This is BibTeX, Version 0.99d (TeX Live 2023/Debian)
 Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: KAN-QMIX.aux
-A level-1 auxiliary file: experiments.aux
 The style file: icml2026.bst
 Database file #1: KAN-QMIX.bib
-You've used 45 entries,
+You've used 46 entries,
             2773 wiz_defined-function locations,
-            828 strings with 14252 characters,
-and the built_in function-call counts, 28818 in all, are:
-= -- 2464
-> -- 2114
-< -- 42
-+ -- 709
-- -- 663
-* -- 2473
-:= -- 4274
-add.period$ -- 143
-call.type$ -- 45
-change.case$ -- 355
-chr.to.int$ -- 44
-cite$ -- 90
-duplicate$ -- 1221
-empty$ -- 2080
-format.name$ -- 718
-if$ -- 6119
+            831 strings with 14299 characters,
+and the built_in function-call counts, 29110 in all, are:
+= -- 2486
+> -- 2124
+< -- 43
++ -- 713
+- -- 666
+* -- 2488
+:= -- 4322
+add.period$ -- 146
+call.type$ -- 46
+change.case$ -- 358
+chr.to.int$ -- 45
+cite$ -- 92
+duplicate$ -- 1241
+empty$ -- 2112
+format.name$ -- 722
+if$ -- 6180
 int.to.chr$ -- 2
 int.to.str$ -- 1
-missing$ -- 46
-newline$ -- 233
-num.names$ -- 180
-pop$ -- 774
+missing$ -- 48
+newline$ -- 238
+num.names$ -- 184
+pop$ -- 786
 preamble$ -- 1
-purify$ -- 311
+purify$ -- 314
 quote$ -- 0
-skip$ -- 1045
+skip$ -- 1057
 stack$ -- 0
-substring$ -- 1054
-swap$ -- 290
+substring$ -- 1056
+swap$ -- 291
 text.length$ -- 32
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 490
+type$ -- 496
 warning$ -- 0
-while$ -- 207
+while$ -- 210
 width$ -- 0
-write$ -- 598
+write$ -- 610

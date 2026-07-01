@@ -30,7 +30,7 @@ IQL~\citep{tan1993multiagent}, which trains independent agent utilities;
 VDN~\citep{sunehag2018vdn}, which uses an additive value decomposition;
 QMIX~\citep{rashid2018qmix}, which uses a state-conditioned monotonic MLP
 mixer; and VMIX/VDAC~\citep{su2021vdac}, which provides a policy-gradient
-factorisation baseline implemented in the same PyMARL2-style codebase. This
+factorisation baseline implemented in the same experimental codebase. This
 selection isolates whether replacing the QMIX mixer with monotone KAN edge
 functions preserves the practical performance of the original CTDE method while
 adding a more inspectable credit-assignment mechanism. In the logs and figures,
@@ -132,16 +132,18 @@ credit visualisations analysed below.
 
 \subsection{Interpretability Setup}
 
-We use the run identifier \nolinkurl{kan_qmix_harder__2s3z__seed=42__2026-06-15_08-36-24}. The training command was \nolinkurl{python src/main.py --config=kan_qmix_harder --env-config=sc2 with env_args.map_name=2s3z t_max=1000000 seed=42}. It uses a KAN-QMIX mixer with 5 agents,
-32 hidden channels, 9 spline knots, and a fixed edge input range $[-20,20]$.
-Interpretability metrics are logged during greedy evaluation. The structured
-edge-curve snapshots are saved as \texttt{.npz} files containing a grid
-\texttt{q\_grid} and an array \texttt{edge\_values} with shape $(201,5,32)$,
-corresponding to grid point, agent, and hidden channel.
+The interpretability case study uses one trained KAN-QMIX run on
+\texttt{2s3z}. The mixer has $n=5$ agents, $H=32$ hidden channels, $G=9$ spline
+knots, and a fixed edge input range $[-20,20]$. During greedy evaluation, we
+record two diagnostic objects. First, sampled states and selected utilities are
+passed through the trained mixer with gradients enabled, giving the actual
+marginal sensitivities $\partial Q_{\mathrm{tot}}/\partial Q_i$. These
+gradients support both the monotonicity check and the agent-level credit
+statistics.
 
-For each evaluation batch we compute the actual mixer gradient
-$\partial Q_{\mathrm{tot}}/\partial Q_i$ by automatic differentiation through
-the trained mixer. For the KAN curves, we average the hidden-channel edge
+Second, we export the KAN edge curves $\phi_{i,h}(q)$ on a 201-point utility
+grid. The saved tensor has shape $(201,5,32)$, corresponding to grid point,
+agent, and hidden channel. For visualisation, we average the hidden-channel edge
 functions,
 \begin{equation}
   \bar{\phi}_i(q) = \frac{1}{H}\sum_{h=1}^{H}\phi_{i,h}(q),
@@ -149,6 +151,12 @@ functions,
 for visualisation only; the mixer itself still uses the full set of
 agent-channel edges, state-conditioned gates $\alpha_{i,h}(s)$, and output
 weights $w_h(s)$.
+
+These diagnostics are not causal effects in the environment; they are learned
+quantities inside the value approximator. A steep edge curve or a large
+marginal gradient does not by itself prove that an agent is objectively more
+important. It identifies how the trained mixer transforms and weights that
+agent's learned utility under the evaluated states.
 
 \subsection{Learning and Monotonicity Diagnostics}
 
@@ -205,7 +213,7 @@ distinguish the influence of different agents while preserving monotonicity.
   \centering
   \includegraphics[width=\columnwidth]{figures/kan_qmix_2s3z_credit.pdf}
   \caption{Final agent-level credit statistics at step 901,396. Agent 3 has the
-  largest mean marginal sensitivity, and agent 3 has the largest
+  largest mean marginal sensitivity and the largest
   state-conditioned gate mean.}
   \label{fig:kan-qmix-2s3z-credit}
 \end{figure}
@@ -296,7 +304,8 @@ variation in finite slopes. In \cref{fig:kan-qmix-2s3z-edge-slopes}, the black
 dashed curve is the mean of the coloured agent-level curves, whereas the grey
 dotted curve is computed over all agent-channel edges before hidden averaging.
 Across all agent-channel edges, the standard deviation of
-finite slopes increases from 0.0098 at step 205 to 0.0191 at step 901,396. At the agent-averaged level, the largest final
+finite slopes increases from 0.0098 at step 205 to 0.0191 at step 901,396. At
+the agent-averaged level, the largest final
 slope variation appears for agent 3, whose curve has slope standard deviation
 0.0226; this matches the gradient-based view that the mixer learns non-uniform
 credit assignment.

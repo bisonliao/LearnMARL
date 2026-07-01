@@ -1,4 +1,4 @@
-\begin{thebibliography}{45}
+\begin{thebibliography}{46}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -33,6 +33,11 @@ Das, A., Gervet, T., Romoff, J., Batra, D., Parikh, D., Rabbat, M., and Pineau,
 \newblock In \emph{Proceedings of the 36th International Conference on Machine
   Learning}, volume~97 of \emph{Proceedings of Machine Learning Research}, pp.\
    1538--1546. PMLR, 2019.
+
+\bibitem[de~Boor(1978)]{deboor1978splines}
+de~Boor, C.
+\newblock \emph{A Practical Guide to Splines}.
+\newblock Springer, 1978.
 
 \bibitem[Ellis et~al.(2023)Ellis, Cook, Moalla, Samvelyan, Sun, Mahajan,
   Foerster, and Whiteson]{ellis2023smacv2}
