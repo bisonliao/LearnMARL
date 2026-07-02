@@ -2,7 +2,7 @@
 \label{sec:experiments}
 
 This section evaluates KAN-QMIX from two complementary perspectives. We first
-compare its task performance against representative value-factorisation
+compare its task performance against representative 
 baselines on five SMACv2 micromanagement maps. We then report a focused
 interpretability case study on \texttt{2s3z}, asking whether the trained
 KAN-QMIX mixer produces the diagnostic objects that motivate the method:
@@ -11,37 +11,33 @@ one-dimensional KAN edge curves.
 
 \subsection{Experimental Design}
 
-\paragraph{Testbeds.}
+
 The main comparison uses five SMACv2 StarCraft II micromanagement maps:
 \texttt{5m\_vs\_6m}, \texttt{2c\_vs\_64zg}, \texttt{bane\_vs\_bane},
-\texttt{MMM2}, and \texttt{3s\_vs\_5z}. These tasks cover homogeneous combat,
-asymmetric unit composition, fragile splash-damage control, heterogeneous
-late-game coordination, and mixed small-squad engagements. Each algorithm is
-trained with five random seeds on each map, giving 25 runs per algorithm and
-125 runs in total. We report greedy evaluation win rate
-(\texttt{test\_battle\_won\_mean}) as the primary metric and use evaluation
-return as a secondary diagnostic in the generated logs.
+\texttt{MMM2}, and \texttt{3s\_vs\_5z}. We choose these maps to cover distinct
+coordination stresses. In \texttt{2c\_vs\_64zg}, two allied colossi face 64
+zerglings; with six non-attack actions and one target-indexed attack action per
+enemy, each agent has 70 discrete actions, the largest action space in the
+standard SMAC map registry. \texttt{bane\_vs\_bane} contains 24 allied units and
+24 enemies, stressing coordination with many fragile splash-damage units.
+\texttt{5m\_vs\_6m} is asymmetric in team size: five allied marines fight six
+enemy marines, so the agents must win from a numerical disadvantage through
+precise movement and focus fire. \texttt{MMM2} tests heterogeneous coordination
+among Marines, Marauders, and Medivacs. Finally, \texttt{3s\_vs\_5z} requires
+three allied stalkers to kite five enemy zealots for much of the episode, often
+at least 100 timesteps before the decisive reward signal, creating a
+delayed-reward control problem~\citep{samvelyan2019smac}. 
 
-\paragraph{Baselines.}
-Because KAN-QMIX changes only the monotonic mixer, the most relevant baselines
-are methods that either share the same CTDE value-factorisation pipeline or
-serve as common decentralised references. We compare against
-IQL~\citep{tan1993multiagent}, which trains independent agent utilities;
+
+We compare against IQL~\citep{tan1993multiagent}, which trains independent agent utilities;
 VDN~\citep{sunehag2018vdn}, which uses an additive value decomposition;
 QMIX~\citep{rashid2018qmix}, which uses a state-conditioned monotonic MLP
 mixer; and VMIX/VDAC~\citep{su2021vdac}, which provides a policy-gradient
-factorisation baseline implemented in the same experimental codebase. This
-selection isolates whether replacing the QMIX mixer with monotone KAN edge
-functions preserves the practical performance of the original CTDE method while
-adding a more inspectable credit-assignment mechanism. In the logs and figures,
-KAN-QMIX corresponds to the implementation label \texttt{kan\_qmix\_harder}.
-
-\paragraph{Evaluation Protocol.}
-For every method-map pair, we train five independent runs with different random
-seeds. Because different seeds can emit evaluations at slightly different
-environment steps, we align curves by taking the union of evaluation steps for a
-method-map pair and linearly interpolating each seed onto this shared grid.
-Learning curves then report the mean greedy evaluation win rate across seeds,
+factorisation baseline. Each run is trained for 5,000,000 environment
+timesteps, with five random seeds for each algorithm-map pair, giving 25 runs
+per algorithm and 125 runs in total. We report greedy evaluation win rate as the primary metric and use evaluation
+return as a secondary diagnostic in the generated logs. Learning curves report 
+the mean greedy evaluation win rate across seeds,
 and shaded regions denote normal-approximation 95\% confidence intervals. We
 also pool all five maps for each method to obtain an all-scenario mean curve
 over 25 map-seed runs. Finally, to summarise reliability without depending on a
@@ -110,8 +106,7 @@ greedy evaluation win rate is at least $v$ in five or more evaluation points.
 \end{figure}
 
 \Cref{fig:smacv2-learning-curves} shows that KAN-QMIX preserves the practical
-competitiveness of QMIX while exposing a more interpretable mixer. The clearest
-conclusion is not that KAN-QMIX uniformly dominates QMIX, but that it reaches a
+competitiveness of QMIX. It reaches a
 similar performance regime across repeated SC2 experiments. At the final
 evaluation of the pooled all-map curve, KAN-QMIX obtains a mean win rate of
 0.892, close to QMIX at 0.868 and above VDN at 0.800, VMIX at 0.438, and IQL at
@@ -132,9 +127,11 @@ credit visualisations analysed below.
 
 \subsection{Interpretability Setup}
 
-The interpretability case study uses one trained KAN-QMIX run on
-\texttt{2s3z}. The mixer has $n=5$ agents, $H=32$ hidden channels, $G=9$ spline
-knots, and a fixed edge input range $[-20,20]$. During greedy evaluation, we
+The interpretability case study uses one KAN-QMIX run trained for 1,000,000
+environment timesteps on \texttt{2s3z}; step 901,396 is the final greedy
+evaluation checkpoint logged before training ends. The mixer has $n=5$ agents,
+$H=32$ hidden channels, $G=9$ spline knots, and a fixed edge input range
+$[-20,20]$. During greedy evaluation, we
 record two diagnostic objects. First, sampled states and selected utilities are
 passed through the trained mixer with gradients enabled, giving the actual
 marginal sensitivities $\partial Q_{\mathrm{tot}}/\partial Q_i$. These
@@ -214,7 +211,9 @@ distinguish the influence of different agents while preserving monotonicity.
   \includegraphics[width=\columnwidth]{figures/kan_qmix_2s3z_credit.pdf}
   \caption{Final agent-level credit statistics at step 901,396. Agent 3 has the
   largest mean marginal sensitivity and the largest
-  state-conditioned gate mean.}
+  state-conditioned gate mean. In the right panel, edge range is the max-min
+  range of the hidden-averaged KAN edge output on sampled evaluation
+  transitions; it is multiplied by 100 only for visual scale.}
   \label{fig:kan-qmix-2s3z-credit}
 \end{figure}
 
@@ -318,15 +317,12 @@ changes during training. In this run, the curves remain close to linear on
 average, but the slope diagnostics and gate-weighted gradients still reveal
 non-uniform agent sensitivities and increasing edge-shape diversity.
 
-\subsection{Scope and Limitations}
-
-The performance comparison covers five maps and five seeds per method, but it is
-still an initial empirical suite rather than an exhaustive benchmark. The
-baselines are limited to IQL, VDN, QMIX, and VMIX; future work should add QPLEX,
-Weighted QMIX, Qatten, and strong actor-critic baselines under matched training
-budgets. The interpretability analysis is intentionally narrower: it uses one
-\texttt{2s3z} KAN-QMIX run to demonstrate the exported diagnostic objects. Thus,
-the results support the claim that KAN-QMIX can preserve QMIX-level performance
-while exporting meaningful credit diagnostics, but broader claims about
-statistical robustness of the explanations require repeating the same analysis
-across maps, seeds, and matched baseline diagnostics.
+These diagnostics make the mixer a monitorable object rather than only a
+performance module. Besides reporting win rate, KAN-QMIX exposes which agents
+currently have the strongest marginal effect on the joint value, whether the
+monotonicity constraint remains active during training, and whether the learned
+edge functions diversify or collapse toward nearly identical linear maps. Such
+signals can help identify credit concentration, inactive agents, unstable
+state-conditioned gates, or runs whose good win rate hides a brittle credit
+allocation pattern. This diagnostic view is the main interpretability advantage
+of KAN-QMIX over a dense MLP mixer.

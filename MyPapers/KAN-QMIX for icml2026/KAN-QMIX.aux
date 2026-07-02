@@ -59,6 +59,7 @@
 \providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
 \newlabel{fig:kan-qmix-architecture}{{1}{5}{KAN-QMIX architecture. The center panel shows the overall CTDE value-factorisation flow: recurrent agents produce per-agent utilities, the centralised KAN mixer combines them with the global state during training, and decentralised greedy action selection uses only local utilities at execution. The left panel expands the KAN mixing network, where monotone spline edge functions $\phi _{i,h}(Q_i)$ transform each agent utility before state-conditioned positive gates and output weights aggregate them into $Q_{\mathrm {tot}}$. The right panel expands a single recurrent agent Q-network}{figure.caption.1}{}}
 \newlabel{fig:kan-qmix-architecture@cref}{{[figure][1][]1}{[1][4][]5}}
+\citation{samvelyan2019smac}
 \newlabel{alg:kan-qmix}{{1}{6}{KAN-QMIX Training Step}{algorithm.1}{}}
 \newlabel{alg:kan-qmix@cref}{{[algorithm][1][]1}{[1][6][]6}}
 \newlabel{sec:experiments}{{5}{6}{}{section.5}{}}
@@ -73,12 +74,12 @@
 \newlabel{fig:smacv2-performance-profile@cref}{{[figure][3][]3}{[1][7][]8}}
 \newlabel{tab:kan-qmix-2s3z-progression}{{1}{8}{Progression of policy performance and mixer sensitivity on \texttt {2s3z}. Entropy is the normalised entropy of the agent-mean gradient distribution; lower values indicate more uneven credit allocation}{table.caption.5}{}}
 \newlabel{tab:kan-qmix-2s3z-progression@cref}{{[table][1][]1}{[1][7][]8}}
+\newlabel{tab:kan-qmix-2s3z-credit}{{2}{8}{Final agent-level diagnostics at step 901,396. Gradients are measured as $\partial Q_{\mathrm {tot}}/\partial Q_i$ on valid evaluation transitions}{table.caption.7}{}}
+\newlabel{tab:kan-qmix-2s3z-credit@cref}{{[table][2][]2}{[1][8][]8}}
 \newlabel{fig:kan-qmix-2s3z-learning}{{4}{9}{Learning and monotonicity diagnostics for the \texttt {2s3z} KAN-QMIX run. The policy reaches a final greedy evaluation win rate of 1.000. Throughout the interpretability checkpoints, the sampled minimum gradient $\min _i \partial Q_{\mathrm {tot}}/\partial Q_i$ remains positive, matching the intended monotone value-factorisation constraint}{figure.caption.4}{}}
 \newlabel{fig:kan-qmix-2s3z-learning@cref}{{[figure][4][]4}{[1][7][]9}}
-\newlabel{fig:kan-qmix-2s3z-credit}{{5}{9}{Final agent-level credit statistics at step 901,396. Agent 3 has the largest mean marginal sensitivity and the largest state-conditioned gate mean}{figure.caption.6}{}}
+\newlabel{fig:kan-qmix-2s3z-credit}{{5}{9}{Final agent-level credit statistics at step 901,396. Agent 3 has the largest mean marginal sensitivity and the largest state-conditioned gate mean. In the right panel, edge range is the max-min range of the hidden-averaged KAN edge output on sampled evaluation transitions; it is multiplied by 100 only for visual scale}{figure.caption.6}{}}
 \newlabel{fig:kan-qmix-2s3z-credit@cref}{{[figure][5][]5}{[1][8][]9}}
-\newlabel{tab:kan-qmix-2s3z-credit}{{2}{9}{Final agent-level diagnostics at step 901,396. Gradients are measured as $\partial Q_{\mathrm {tot}}/\partial Q_i$ on valid evaluation transitions}{table.caption.7}{}}
-\newlabel{tab:kan-qmix-2s3z-credit@cref}{{[table][2][]2}{[1][8][]9}}
 \newlabel{fig:kan-qmix-2s3z-edge-slopes}{{7}{9}{KAN edge-slope variability. Coloured solid lines show agent-level hidden-averaged curves; black dashed is their mean, and grey dotted is all agent-channel slopes}{figure.7}{}}
 \newlabel{fig:kan-qmix-2s3z-edge-slopes@cref}{{[figure][7][]7}{[1][9][]9}}
 \bibdata{KAN-QMIX}
@@ -86,10 +87,10 @@
 \bibcite{busoniu2008survey}{{2}{2008}{{Busoniu et~al.}}{{Busoniu, Babuska, and De~Schutter}}}
 \bibcite{cybenko1989approximation}{{3}{1989}{{Cybenko}}{{}}}
 \bibcite{das2019tarmac}{{4}{2019}{{Das et~al.}}{{Das, Gervet, Romoff, Batra, Parikh, Rabbat, and Pineau}}}
-\newlabel{fig:kan-qmix-2s3z-edge-curves}{{6}{10}{KAN edge-curve diagnostics. Top row: raw hidden-averaged edge functions $\bar {\phi }_i(Q_i)$, making the learned monotone credit curves directly visible. Because the raw initial and final curves nearly overlap, the initial dashed curve is drawn on top of the final coloured curve. Bottom row: the same curves after subtracting each agent curve's best linear fit, which magnifies small learned shape differences}{figure.caption.8}{}}
-\newlabel{fig:kan-qmix-2s3z-edge-curves@cref}{{[figure][6][]6}{[1][9][]10}}
 \bibcite{deboor1978splines}{{5}{1978}{{de~Boor}}{{}}}
 \bibcite{ellis2023smacv2}{{6}{2023}{{Ellis et~al.}}{{Ellis, Cook, Moalla, Samvelyan, Sun, Mahajan, Foerster, and Whiteson}}}
+\newlabel{fig:kan-qmix-2s3z-edge-curves}{{6}{10}{KAN edge-curve diagnostics. Top row: raw hidden-averaged edge functions $\bar {\phi }_i(Q_i)$, making the learned monotone credit curves directly visible. Because the raw initial and final curves nearly overlap, the initial dashed curve is drawn on top of the final coloured curve. Bottom row: the same curves after subtracting each agent curve's best linear fit, which magnifies small learned shape differences}{figure.caption.8}{}}
+\newlabel{fig:kan-qmix-2s3z-edge-curves@cref}{{[figure][6][]6}{[1][9][]10}}
 \bibcite{foerster2016dial}{{7}{2016}{{Foerster et~al.}}{{Foerster, Assael, de~Freitas, and Whiteson}}}
 \bibcite{foerster2017stabilising}{{8}{2017}{{Foerster et~al.}}{{Foerster, Nardelli, Farquhar, Afouras, Torr, Kohli, and Whiteson}}}
 \bibcite{foerster2018coma}{{9}{2018}{{Foerster et~al.}}{{Foerster, Farquhar, Afouras, Nardelli, and Whiteson}}}
